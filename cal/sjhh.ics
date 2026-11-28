@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ontario Extern Tracker//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sjhh-20261201@extern-tracker.local
+DTSTAMP:20261128T120000Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:Closing date: St. Joseph's Healthcare Hamilton – Surgical Clinica
+ l Extern (Charlton Campus surgical units)
+DESCRIPTION:Closing date listed on the posting. Closing time not published
+ \, so apply early. Official posting: https://stjoes.wd10.myworkdayjobs.com
+ /STJOESHAM/job/Charlton-Campus-Hamilton-Downtown/Clinical-Extern_JR02838
+URL:https://stjoes.wd10.myworkdayjobs.com/STJOESHAM/job/Charlton-Campus-Ham
+ ilton-Downtown/Clinical-Extern_JR02838
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P3D
+DESCRIPTION:St. Joseph's Healthcare Hamilton extern closes in 3 days
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -112,8 +112,8 @@ test('status: open needs an https posting link that was reachable', () => {
 test('sortEntries: open first (positions, then unstated, then talent pools), nearest deadline first; closed last', () => {
   const ids = sortEntries(data.entries, '2026-11-23').map(e => e.id);
   // positions listed (dated first), then live postings by nearest deadline then name, then talent pools (shn has a closing date)
-  assert.deepEqual(ids.slice(0, 4), ['humber', 'mgh', 'mgh-help', 'mgh-hro']);  // vacancies stated, no date (Michael Garron re-checked by hand Nov 23)
-  assert.deepEqual(ids.slice(4, 8), ['sunnybrook', 'thp', 'shn', 'mackenzie']);
+  assert.deepEqual(ids.slice(0, 5), ['sjhh', 'humber', 'mgh', 'mgh-help', 'mgh-hro']);  // vacancies stated: dated (St. Joseph's, Dec 1) first, then no date
+  assert.deepEqual(ids.slice(5, 9), ['sunnybrook', 'thp', 'shn', 'mackenzie']);
   assert.ok(ids.indexOf('southlake') > ids.indexOf('hhs'));                       // removed before its end date (Nov 14)
   assert.ok(ids.indexOf('nygh') > ids.indexOf('hhs'));                            // removed before its closing date (Nov 12); board re-checked by hand Nov 23
   assert.ok(ids.indexOf('mackenzie') < ids.indexOf('cheo'));
@@ -244,8 +244,8 @@ test('ics: all-day event on the closing date, no invented time, CRLF line ending
 // ---------- Data file ----------
 test('data file passes validation', () => {
   assert.deepEqual(validateData(data), []);
-  assert.equal(data.entries.length, 17);
-  assert.equal(countHospitals(data.entries), 15); // Michael Garron has 3 listings
+  assert.equal(data.entries.length, 18);
+  assert.equal(countHospitals(data.entries), 16); // Michael Garron has 3 listings
 });
 
 test('validation catches the mistakes the rules forbid', () => {
@@ -464,7 +464,7 @@ test('data (Nov 23 release): Michael Garron x3 re-checked by hand: open, with th
   assert.equal(data.dataset_checked, '2026-11-23');            // every listing checked Nov 23
   assert.ok(data.dataset_checked <= data.entries.map(e => e.last_verified).sort()[0]);
   const sum = openSummary(data.entries, '2026-11-23');
-  assert.deepEqual(sum, { hospitals: 6, listings: 8, positions: 4, pools: 2, other: 2, unconfirmed: 0, nextDeadline: '2026-11-30' });
+  assert.deepEqual(sum, { hospitals: 7, listings: 9, positions: 5, pools: 2, other: 2, unconfirmed: 0, nextDeadline: '2026-11-30' }); // incl. St. Joseph's (added Nov 28)
   assert.equal(byId.wch.posting_type, 'closed');                // expired on its Nov 20 closing date
   assert.equal(byId.wch.deadline, null);                        // no stale date or calendar file left behind
 });
@@ -480,14 +480,31 @@ test('data (Nov 23 release): HHS is a verified search that found nothing, not an
   assert.deepEqual(data.entries.filter(x => status(x, '2026-11-23').key === 'unconfirmed').map(x => x.id), []);
 });
 
-test('page units reconcile: sections count listings; 17 listings at 15 hospitals', () => {
-  const t = '2026-11-23';
+test('page units reconcile: sections count listings; 18 listings at 16 hospitals', () => {
+  const t = '2026-11-28';
   const g = (n) => data.entries.filter(e => status(e, t).group === n).length;
   const sections = { taking: g(0), notOpenOrNoPosting: g(1) + g(2), unconfirmed: g(3), closed: g(4) };
-  assert.deepEqual(sections, { taking: 8, notOpenOrNoPosting: 4, unconfirmed: 0, closed: 5 });
+  assert.deepEqual(sections, { taking: 9, notOpenOrNoPosting: 4, unconfirmed: 0, closed: 5 });
   assert.equal(Object.values(sections).reduce((a, b) => a + b, 0), data.entries.length);
-  assert.equal(data.entries.length, 17);
-  assert.equal(countHospitals(data.entries), 15); // Michael Garron has 3 listings; the date line names both units
-  // Michael Garron's 3 open listings make hospitals (6) and listings (8) differ, so the headline adds "(8 listings)" (assets/app.js)
-  assert.deepEqual([openSummary(data.entries, t).hospitals, openSummary(data.entries, t).listings], [6, 8]);
+  assert.equal(data.entries.length, 18);
+  assert.equal(countHospitals(data.entries), 16); // Michael Garron has 3 listings; the date line names both units
+  // Michael Garron's 3 open listings make hospitals (7) and listings (9) differ, so the headline adds "(9 listings)" (assets/app.js)
+  assert.deepEqual([openSummary(data.entries, t).hospitals, openSummary(data.entries, t).listings], [7, 9]);
+});
+
+test("data (Nov 28): St. Joseph's Hamilton surgical extern, 1 posted vacancy, closes Dec 1", () => {
+  const e = byId.sjhh;
+  assert.equal(e.posting_type, 'open_vacancies');
+  assert.equal(e.positions_listed, 1);
+  assert.equal(e.deadline, '2026-12-01');
+  assert.equal(e.pay_text, '$27.80/hr');
+  assert.equal(e.last_verified, '2026-11-28');
+  assert.equal(status(e, '2026-11-28').detail, '1 position listed on the posting.');
+  assert.equal(status(e, '2026-12-01').key, 'open_vacancies');       // closing day is still open
+  assert.equal(status(e, '2026-12-02').key, 'closed');
+  assert.equal(data.dataset_checked, '2026-11-23');                  // only this entry was checked Nov 28, not a full re-check
+  assert.equal(eligibility(e, P('BSCN', 2)).verdict, 'meets');
+  assert.equal(eligibility(e, P('BSCN', 1)).verdict, 'not_met');
+  assert.equal(eligibility(e, P('PN', 2, { finalYear: true })).verdict, 'meets');
+  assert.equal(eligibility(e, P('PN', 1)).verdict, 'not_met');
 });

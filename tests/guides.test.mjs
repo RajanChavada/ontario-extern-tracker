@@ -112,7 +112,7 @@ test('the build-time headline matches the page script for the same data and date
   const t = '2026-11-23';
   const { standfirst, dateline } = staticIntro(data, t);
   assert.match(standfirst, /taking applications/);
-  assert.match(dateline, /^Last full check of all 17 listings at 15 hospitals/);
+  assert.match(dateline, /^Last full check of all 18 listings at 16 hospitals/);
 });
 
 test('drafts show on preview builds only', () => {

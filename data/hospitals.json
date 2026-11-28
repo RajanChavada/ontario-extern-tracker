@@ -610,6 +610,43 @@
         "also_listed": []
       },
       "short": "None on HHS job board (searched Nov 23)"
+    },
+    {
+      "id": "sjhh",
+      "hospital": "St. Joseph's Healthcare Hamilton",
+      "region": "hamilton",
+      "location": "Hamilton (Charlton Campus)",
+      "program_name": "Surgical Clinical Extern (Charlton Campus surgical units)",
+      "posting_type": "open_vacancies",
+      "positions_listed": 1,
+      "posted_text": "Req JR02838; posted Nov 24, 2026",
+      "deadline": "2026-12-01",
+      "pay_text": "$27.80/hr",
+      "source_url": "https://stjoes.wd10.myworkdayjobs.com/STJOESHAM/job/Charlton-Campus-Hamilton-Downtown/Clinical-Extern_JR02838",
+      "source_kind": "posting",
+      "source_ok": true,
+      "last_verified": "2026-11-28",
+      "eligibility": {
+        "listed": true,
+        "programs": {
+          "BSCN": {
+            "minYear": 2,
+            "maxYear": 4
+          },
+          "PN": {
+            "finalYearOnly": true
+          }
+        },
+        "bcls": null,
+        "also_listed": [
+          "Current BLS certificate required",
+          "Evidence of good academic standing",
+          "Posted for Surgical Unit 7 (Mary Grace); the posting also describes 6 Surgical and Chest/Head & Neck/Surgical Step-Down",
+          "Temporary casual, part-time, 4-month contract (as posted)",
+          "12-hour day and night shifts, including weekends and holidays; at least one 12-hour shift a week Sep–Apr, two a week May–Aug (as posted)"
+        ]
+      },
+      "short": "1 position listed (closes Dec 1)"
     }
   ]
 }
