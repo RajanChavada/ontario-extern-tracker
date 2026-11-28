@@ -22,13 +22,13 @@ test('guides live at /guides and /guides/<slug>', () => {
 });
 
 test('tokens read hospitals.json; unknown entries, unlisted entries and empty fields fail', () => {
-  const post = { file: 't.md', facts: ['shn', 'humber'] };
-  const t = '2026-11-23';
-  assert.equal(resolveTokens('{{shn.deadline|date}}', post, data, t), 'Nov 30, 2026');
-  assert.equal(resolveTokens('{{shn.deadline|date}}', post, data, '2026-12-01'), 'Nov 30, 2026 (that date has passed)');
+  const post = { file: 't.md', facts: ['sjhh', 'humber'] };
+  const t = '2026-11-28';
+  assert.equal(resolveTokens('{{sjhh.deadline|date}}', post, data, t), 'Dec 1, 2026');
+  assert.equal(resolveTokens('{{sjhh.deadline|date}}', post, data, '2026-12-02'), 'Dec 1, 2026 (that date has passed)');
   assert.equal(resolveTokens('{{humber.postings.length}}', post, data, t), String(data.entries.find((e) => e.id === 'humber').postings.length));
-  assert.equal(resolveTokens('{{shn|status}}', post, data, t), 'Open · talent pool');
-  assert.match(resolveTokens('{{shn|checked}}', post, data, t), /^checked [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
+  assert.equal(resolveTokens('{{sjhh|status}}', post, data, t), 'Open · positions listed');
+  assert.match(resolveTokens('{{sjhh|checked}}', post, data, t), /^checked [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
   assert.throws(() => resolveTokens('{{nope.deadline}}', post, data, t), /no entry "nope"/);
   assert.throws(() => resolveTokens('{{mackenzie.pay_text}}', post, data, t), /add "mackenzie" to the post's facts/);
   assert.throws(() => resolveTokens('{{humber.deadline|date}}', post, data, t), /empty in hospitals.json/);
@@ -119,7 +119,7 @@ test('drafts show on preview builds only', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'et-repo-'));
   for (const d of ['assets', 'cal', 'data', 'scripts', 'content', 'marketing']) cpSync(root + d, join(tmp, d), { recursive: true });
   for (const f of ['index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg', 'site.json']) cpSync(root + f, join(tmp, f));
-  writeFileSync(join(tmp, 'content/guides/zz-draft.md'), `---\ntitle: Draft\ndescription: D\nslug: zz-draft\nstatus: draft\ndate_published: 2026-11-24\ndate_modified: 2026-11-24\nfacts: [shn]\nanswer: ${'word '.repeat(45).trim()}\n---\nIt closes {{shn.deadline|date}}.`);
+  writeFileSync(join(tmp, 'content/guides/zz-draft.md'), `---\ntitle: Draft\ndescription: D\nslug: zz-draft\nstatus: draft\ndate_published: 2026-11-24\ndate_modified: 2026-11-24\nfacts: [sjhh]\nanswer: ${'word '.repeat(45).trim()}\n---\nIt closes {{sjhh.deadline|date}}.`);
   const run = (env) => { const out = mkdtempSync(join(tmpdir(), 'et-d-')); execFileSync(process.execPath, [join(tmp, 'scripts/build-dist.mjs'), '--out', out, '--allow-stale'], { stdio: 'pipe', env: cleanEnv(env) }); return out; };
   const prod = run({ CF_PAGES: '1', CF_PAGES_BRANCH: 'main', ET_TODAY: data.dataset_checked });
   const prev = run({ CF_PAGES: '1', CF_PAGES_BRANCH: 'preview/x', ET_TODAY: data.dataset_checked });

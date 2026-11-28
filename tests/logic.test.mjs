@@ -14,7 +14,10 @@ const byId = Object.fromEntries(data.entries.map(e => [e.id, e]));
 // Southlake's entry as verified on Nov 11, 2026 (open, 40 positions, end date Nov 30). The posting was removed on Nov 14;
 // the generic status/calendar/eligibility tests keep using this frozen copy as their 'open with a closing date' example.
 const SOUTHLAKE_NOV11 = {"id": "southlake", "hospital": "Southlake Health", "region": "gta", "location": "Newmarket", "program_name": "Clinical Extern", "posting_type": "open_vacancies", "positions_listed": 40, "deadline": "2026-11-30", "pay_text": "$21.80/hr", "source_url": "https://southlake.wd10.myworkdayjobs.com/en-US/Southlake/job/Clinical-Extern_JR-102401", "source_kind": "posting", "source_ok": true, "last_verified": "2026-11-11", "eligibility": {"listed": true, "programs": {"BSCN": {"minYear": 2, "maxYear": 4}, "PN": {"finalYearOnly": true}}, "bcls": null, "also_listed": ["Recent acute care experience (preferred)"]}};
-const fx = { ...byId, southlake: SOUTHLAKE_NOV11 };
+// SHN's entry as verified on Nov 23, 2026 (talent pool, closing Nov 30). The posting was gone by Nov 27;
+// the generic talent-pool/BCLS/calendar tests keep using this frozen copy.
+const SHN_NOV23 = {"id":"shn","hospital":"Scarborough Health Network","region":"gta","location":"Scarborough","program_name":"Clinical Nurse Extern (talent pool)","posting_type":"open_talent_pool","pool_note":"The posting says it builds a candidate pool for upcoming vacancies and is not a specific vacant position.","deadline":"2026-11-30","pay_text":"$25.379/hr","source_url":"https://shn.wd10.myworkdayjobs.com/en-US/SHN_External_Career_Site/job/Clinical-Nurse-Extern--Talent-Pool--2026-_JR105532","source_kind":"posting","source_ok":true,"last_verified":"2026-11-23","eligibility":{"listed":true,"programs":{"BSCN":{"minYear":3,"maxYear":4,"finalYearOk":true}},"bcls":true,"also_listed":["Evidence of excellent academic standing"]},"short":"Not a current vacancy"};
+const fx = { ...byId, southlake: SOUTHLAKE_NOV11, shn: SHN_NOV23 };
 const fresh = (e, verified) => ({ ...e, last_verified: verified });
 
 // ---------- Ontario dates (hand-computed reference values) ----------
@@ -63,13 +66,13 @@ test('status on the verification day keeps vacancy, pool and window distinct', (
   const t = '2026-11-09';
   assert.equal(status(fx.southlake, t).key, 'open_vacancies');
   assert.match(status(fx.southlake, t).detail, /40 positions listed/);
-  assert.equal(status(byId.shn, t).key, 'open_talent_pool');
+  assert.equal(status(fx.shn, t).key, 'open_talent_pool');
   assert.equal(status(byId.mackenzie, t).key, 'open_talent_pool');
   assert.equal(status(byId.sunnybrook, t).key, 'open_unspecified');
   assert.equal(status(byId.cheo, t).key, 'typical_window');
   assert.match(status(byId.cheo, t).detail, /not a guaranteed opening/);
   assert.equal(status(byId.thp, t).key, 'open_unspecified'); // live posting since Nov 10 data update
-  assert.equal(status(byId.mgh, '2026-11-23').key, 'open_vacancies'); // re-checked by hand Nov 23 (Njoyn blocks automated checks)
+  assert.equal(status(byId.mgh, '2026-11-23').key, 'unconfirmed'); // Njoyn blocked the Nov 28 re-check; Unconfirmed even on its last-seen day
   assert.match(status({ ...byId.mgh, posting_type: 'open_vacancies', positions_listed: 1 }, t).detail, /^1 position listed/); // singular
   assert.match(status(fx.southlake, t).detail, /^40 positions listed/);
   assert.equal(status(byId.lhsc, t).key, 'check_employer');
@@ -111,15 +114,16 @@ test('status: open needs an https posting link that was reachable', () => {
 
 test('sortEntries: open first (positions, then unstated, then talent pools), nearest deadline first; closed last', () => {
   const ids = sortEntries(data.entries, '2026-11-23').map(e => e.id);
-  // positions listed (dated first), then live postings by nearest deadline then name, then talent pools (shn has a closing date)
-  assert.deepEqual(ids.slice(0, 5), ['sjhh', 'humber', 'mgh', 'mgh-help', 'mgh-hro']);  // vacancies stated: dated (St. Joseph's, Dec 1) first, then no date
-  assert.deepEqual(ids.slice(5, 9), ['sunnybrook', 'thp', 'shn', 'mackenzie']);
+  // positions listed (dated first), then live postings by nearest deadline then name, then talent pools
+  assert.deepEqual(ids.slice(0, 2), ['sjhh', 'humber']);  // vacancies stated: dated (St. Joseph's, Dec 1) first, then no date
+  assert.deepEqual(ids.slice(2, 5), ['sunnybrook', 'thp', 'mackenzie']);
   assert.ok(ids.indexOf('southlake') > ids.indexOf('hhs'));                       // removed before its end date (Nov 14)
   assert.ok(ids.indexOf('nygh') > ids.indexOf('hhs'));                            // removed before its closing date (Nov 12); board re-checked by hand Nov 23
   assert.ok(ids.indexOf('mackenzie') < ids.indexOf('cheo'));
   assert.ok(ids.indexOf('cheo') < ids.indexOf('lhsc'));
   assert.ok(ids.indexOf('hhs') < ids.indexOf('uhn'));
-  assert.deepEqual(ids.slice(-5).sort(), ['nygh', 'osler', 'southlake', 'uhn', 'wch']); // closed entries last (wch closed Nov 20)
+  assert.ok(ids.indexOf('lhsc') < ids.indexOf('mgh'));                            // unconfirmed (Njoyn not re-read) after no-posting entries
+  assert.deepEqual(ids.slice(-6).sort(), ['nygh', 'osler', 'shn', 'southlake', 'uhn', 'wch']); // closed entries last (shn gone before Nov 30)
 });
 
 // ---------- Eligibility (wording: "Meets listed criteria", never "eligible") ----------
@@ -138,7 +142,7 @@ test('Southlake: BScN years 2–4, or final-year PN; BCLS not listed', () => {
 });
 
 test('SHN: BScN year 3 or final year, and current BCLS', () => {
-  const s = byId.shn;
+  const s = fx.shn;
   assert.equal(eligibility(s, P('BSCN', 3, { bcls: 'yes' })).verdict, 'meets');
   assert.equal(eligibility(s, P('BSCN', 3, { bcls: 'no' })).verdict, 'not_met');
   assert.equal(eligibility(s, P('BSCN', 3, { bcls: 'unsure' })).verdict, 'check');
@@ -173,15 +177,15 @@ test('new Nov 10 entries: NYGH, WCH, MGH, Humber criteria', () => {
   assert.equal(eligibility(byId.mgh, P('IEN', null)).verdict, 'check');
   assert.equal(eligibility(byId.humber, P('BSCN', 3)).verdict, 'meets');
   assert.equal(eligibility(byId.humber, P('PN', 2)).verdict, 'check');          // program type not named
-  assert.equal(byId.humber.postings.length, 13);                                 // 3 added Nov 23 (Endoscopy, 9 West x2)
+  assert.equal(byId.humber.postings.length, 14);                                 // Critical Care 6 East (24499) added Nov 28
   assert.equal(status(byId.humber, '2026-11-12').key, 'open_vacancies');       // each posting: 'existing vacancy'
   assert.equal(byId.humber.positions_listed, undefined);                         // no count is stated, so none is invented
   assert.doesNotMatch(status(byId.humber, '2026-11-12').detail, /vacancy or a pool/);
-  assert.equal(new Set(byId.humber.postings.map(q => q.url)).size, 13);          // thirteen distinct job ids
+  assert.equal(new Set(byId.humber.postings.map(q => q.url)).size, 14);          // fourteen distinct job ids
   assert.equal(eligibility(byId['mgh-help'], P('BSCN', 2)).verdict, 'check');    // "entering" wording
   assert.equal(eligibility(byId['mgh-hro'], P('BSCN', 1)).verdict, 'not_met');
-  assert.equal(status(byId['mgh-help'], '2026-11-23').key, 'open_vacancies');
-  assert.match(status(byId['mgh-help'], '2026-11-23').detail, /^4 positions listed/);
+  assert.equal(status(byId['mgh-help'], '2026-11-28').key, 'unconfirmed');      // Njoyn blocked the Nov 28 re-check
+  assert.match(status(byId['mgh-help'], '2026-11-28').detail, /^Last seen open on Nov 23/);
   assert.equal(status(byId.nygh, '2026-11-12').key, 'closed');                   // hospital removed the posting early
   assert.equal(byId.nygh.deadline, null);                                         // so no calendar file or countdown is offered
 });
@@ -207,7 +211,7 @@ test('a certification the posting does not mention is flagged, never treated as 
     assert.match(txt(eligibility(fx[id], null)), /isn't mentioned on the posting/, id);
   }
   for (const id of ['shn', 'nygh', 'humber', 'mgh-help']) // BCLS required, or CPR/BLS listed
-    assert.doesNotMatch(txt(eligibility(byId[id], P('BSCN', 3))), /isn't mentioned/, id);
+    assert.doesNotMatch(txt(eligibility(fx[id], P('BSCN', 3))), /isn't mentioned/, id);
 });
 
 test('CHEO and LHSC per-program years', () => {
@@ -252,7 +256,7 @@ test('validation catches the mistakes the rules forbid', () => {
   const bad = { entries: [
     { ...fx.southlake, id: 'a', source_kind: 'program_page' },
     { ...byId.cheo, id: 'b', positions_listed: 10 },
-    { ...byId.shn, id: 'c', deadline: '2026-11-31' },
+    { ...fx.shn, id: 'c', deadline: '2026-11-31' },
   ] };
   const probs = validateData(bad).join(' | ');
   assert.match(probs, /a: open status needs a posting/);
@@ -262,7 +266,7 @@ test('validation catches the mistakes the rules forbid', () => {
 
 // ---------- Added in the v0.2 redesign ----------
 test('ics: every physical line is at most 75 octets, and unfolding restores the content', () => {
-  const ics = icsForDeadline(byId.shn);
+  const ics = icsForDeadline(fx.shn);
   const enc = new TextEncoder();
   for (const line of ics.split('\r\n')) assert.ok(enc.encode(line).length <= 75, `too long: ${line}`);
   const unfolded = ics.replace(/\r\n /g, '');
@@ -448,25 +452,27 @@ test('an Unconfirmed entry must say why', () => {
   assert.match(validateData(d).join(), /blocked: unconfirmed needs an unconfirmed_reason/);
 });
 
-test('data (Nov 23 release): Michael Garron x3 re-checked by hand: open, with the posted position counts', () => {
-  for (const [id, n] of [['mgh', 1], ['mgh-help', 4], ['mgh-hro', 2]]) {
+test('data (Nov 28 re-check): Michael Garron x3 blocked by Njoyn and not re-read: Unconfirmed, last seen Nov 23', () => {
+  for (const id of ['mgh', 'mgh-help', 'mgh-hro']) {
     const e = byId[id];
-    assert.equal(e.posting_type, 'open_vacancies', id);
-    assert.equal(e.positions_listed, n, id);                   // exactly the count the posting states
-    assert.equal(e.unconfirmed_reason, undefined, id);
-    assert.equal(e.last_verified, '2026-11-23', id);
+    assert.equal(e.posting_type, 'unconfirmed', id);
+    assert.equal(e.positions_listed, undefined, id);           // no count shown for a posting nobody re-read
+    assert.match(e.unconfirmed_reason, /^Last seen open on Nov 23, 2026/, id);
+    assert.equal(e.last_verified, '2026-11-23', id);           // never moved for a page nobody read
     assert.match(e.source_url, /^https:\/\/tehn\.njoyn\.com\/.*Jobid=J\d{4}-\d{4}/, id); // direct official link kept
-    assert.equal(e.deadline, null, id);                        // no closing date shown on the posting
+    assert.equal(status(e, '2026-11-28').key, 'unconfirmed', id);
   }
+  for (const id of ['shn', 'mackenzie', 'sunnybrook', 'humber', 'thp', 'sjhh']) assert.equal(byId[id].last_verified, '2026-11-28', id);
+  assert.equal(byId.shn.posting_type, 'closed');                // posting gone before its Nov 30 closing date
+  assert.equal(byId.shn.deadline, null);                        // no stale date or calendar file left behind
   assert.equal(byId.nygh.posting_type, 'closed');
-  assert.equal(byId.nygh.last_verified, '2026-11-23');
   assert.equal(byId.southlake.positions_listed, undefined);
-  assert.equal(data.dataset_checked, '2026-11-23');            // every listing checked Nov 23
+  assert.equal(data.dataset_checked, '2026-11-23');            // not every entry was re-checked on Nov 28
   assert.ok(data.dataset_checked <= data.entries.map(e => e.last_verified).sort()[0]);
-  const sum = openSummary(data.entries, '2026-11-23');
-  assert.deepEqual(sum, { hospitals: 7, listings: 9, positions: 5, pools: 2, other: 2, unconfirmed: 0, nextDeadline: '2026-11-30' }); // incl. St. Joseph's (added Nov 28)
+  const sum = openSummary(data.entries, '2026-11-28');
+  assert.deepEqual(sum, { hospitals: 5, listings: 5, positions: 2, pools: 1, other: 2, unconfirmed: 3, nextDeadline: '2026-12-01' });
   assert.equal(byId.wch.posting_type, 'closed');                // expired on its Nov 20 closing date
-  assert.equal(byId.wch.deadline, null);                        // no stale date or calendar file left behind
+  assert.equal(byId.wch.deadline, null);
 });
 
 test('data (Nov 23 release): HHS is a verified search that found nothing, not an Unconfirmed (blocked) check', () => {
@@ -476,20 +482,20 @@ test('data (Nov 23 release): HHS is a verified search that found nothing, not an
   assert.match(e.window_text, /searched HHS's official job board for external applicants \(Taleo\) on Nov 23 and found no clinical extern posting/);
   assert.equal(e.last_verified, '2026-11-23');
   assert.equal(status(e, '2026-11-23').label, 'No live posting linked');
-  // Unconfirmed is reserved for postings we could not read; on Nov 23 every listing was read (Njoyn ones by hand)
-  assert.deepEqual(data.entries.filter(x => status(x, '2026-11-23').key === 'unconfirmed').map(x => x.id), []);
+  // Unconfirmed is reserved for postings we could not read: only the Njoyn-blocked Michael Garron pages on Nov 28
+  assert.deepEqual(data.entries.filter(x => status(x, '2026-11-28').key === 'unconfirmed').map(x => x.id), ['mgh', 'mgh-help', 'mgh-hro']);
 });
 
 test('page units reconcile: sections count listings; 18 listings at 16 hospitals', () => {
   const t = '2026-11-28';
   const g = (n) => data.entries.filter(e => status(e, t).group === n).length;
   const sections = { taking: g(0), notOpenOrNoPosting: g(1) + g(2), unconfirmed: g(3), closed: g(4) };
-  assert.deepEqual(sections, { taking: 9, notOpenOrNoPosting: 4, unconfirmed: 0, closed: 5 });
+  assert.deepEqual(sections, { taking: 5, notOpenOrNoPosting: 4, unconfirmed: 3, closed: 6 });
   assert.equal(Object.values(sections).reduce((a, b) => a + b, 0), data.entries.length);
   assert.equal(data.entries.length, 18);
   assert.equal(countHospitals(data.entries), 16); // Michael Garron has 3 listings; the date line names both units
-  // Michael Garron's 3 open listings make hospitals (7) and listings (9) differ, so the headline adds "(9 listings)" (assets/app.js)
-  assert.deepEqual([openSummary(data.entries, t).hospitals, openSummary(data.entries, t).listings], [7, 9]);
+  // one open listing per hospital now, so hospitals (5) = listings (5) and the headline adds no "(N listings)" (assets/app.js)
+  assert.deepEqual([openSummary(data.entries, t).hospitals, openSummary(data.entries, t).listings], [5, 5]);
 });
 
 test("data (Nov 28): St. Joseph's Hamilton surgical extern, 1 posted vacancy, closes Dec 1", () => {
@@ -502,7 +508,7 @@ test("data (Nov 28): St. Joseph's Hamilton surgical extern, 1 posted vacancy, cl
   assert.equal(status(e, '2026-11-28').detail, '1 position listed on the posting.');
   assert.equal(status(e, '2026-12-01').key, 'open_vacancies');       // closing day is still open
   assert.equal(status(e, '2026-12-02').key, 'closed');
-  assert.equal(data.dataset_checked, '2026-11-23');                  // only this entry was checked Nov 28, not a full re-check
+  assert.equal(data.dataset_checked, '2026-11-23');                  // Nov 28 was a partial re-check, not a full one
   assert.equal(eligibility(e, P('BSCN', 2)).verdict, 'meets');
   assert.equal(eligibility(e, P('BSCN', 1)).verdict, 'not_met');
   assert.equal(eligibility(e, P('PN', 2, { finalYear: true })).verdict, 'meets');
