@@ -5,7 +5,7 @@ slug: talent-pool-vs-vacancy
 status: published
 date_published: 2026-11-24
 date_modified: 2026-11-28
-facts: [shn, mackenzie, humber]
+facts: [mackenzie, humber]
 answer: A talent pool posting collects applications for future openings; it isn't one open job. A real vacancy posting is for a position that exists now. Ontario extern postings use both: Mackenzie Health's says it isn't for an existing vacancy, while each of Humber River Health's says it is.
 ---
 ## What is a talent pool posting?
@@ -18,13 +18,13 @@ A vacancy posting is for a position that exists now. Some postings state how man
 
 ## Ontario examples
 
-- **Talent pool that closed early:** Scarborough Health Network's Clinical Nurse Extern posting said it built a candidate pool for upcoming vacancies and wasn't a specific vacant position. It came down before its listed Nov 30 closing date ({{shn|checked}}).
+- **Talent pool that closed early:** Scarborough Health Network's Clinical Nurse Extern posting said it built a candidate pool for upcoming vacancies and wasn't a specific vacant position. It came down before its listed Nov 30 closing date (checked Nov 28, 2026).
 - **Talent pool with no closing date shown:** Mackenzie Health's Clinical Extern (Nursing) posting says it isn't for an existing vacancy; it's sourcing candidates for future opportunities. It lists {{mackenzie.pay_text}}. [Mackenzie posting]({{mackenzie.source_url}}), {{mackenzie|checked}}.
 - **Real vacancies:** Humber River Health has {{humber.postings.length}} Student Nurse Extern postings, one per unit, and each says it's posted for an existing vacancy. [Humber River job board]({{humber.source_url}}), {{humber|checked}}.
 
 ## How to tell which one you're looking at
 
-- **Read the title.** "Talent Pool" in the title, as on SHN's posting, is the clearest sign.
+- **Read the title.** "Talent Pool" in the title is the clearest sign, but not every pool says so: Mackenzie Health's is titled "Clinical Extern (Nursing)".
 - **Look for the wording.** "Not for an existing vacancy", "candidate pool" and "future opportunities" mean a pool. "Existing vacancy" or a number of positions means a vacancy.
 - **If it says neither,** the posting doesn't tell you. The tracker labels those "posting live".
 
