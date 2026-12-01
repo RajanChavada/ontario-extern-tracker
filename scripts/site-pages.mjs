@@ -81,7 +81,7 @@ export function resolveTokens(text, post, data, today) {
   });
 }
 
-/** Small Markdown subset: ## / ### headings, paragraphs, - and 1. lists, [links](url), **bold**, *italic*. */
+/** Small Markdown subset: ## / ### headings, paragraphs, - and 1. lists, | tables |, [links](url), **bold**, *italic*. */
 export function markdown(md) {
   const inline = (s) => esc(s)
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, (m, t, u) => `<a href="${u}"${u.startsWith('http') ? ' rel="noopener"' : ''}>${t}</a>`)
@@ -92,10 +92,25 @@ export function markdown(md) {
   let para = [];
   const flushPara = () => { if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
   const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`); list = null; } };
+  // GitHub-style table: | header |, then | --- |, then rows. Pipe lines without that divider stay a paragraph.
+  let table = null;
+  const flushTable = () => {
+    if (!table) return;
+    const [head, div, ...rows] = table.map((l) => l.slice(1, -1).split('|').map((c) => c.trim()));
+    if (div && div.length === head.length && div.every((c) => /^:?-+:?$/.test(c))) {
+      for (const r of rows) if (r.length !== head.length) throw new Error(`markdown table: a row has ${r.length} cells, the header has ${head.length}`);
+      const tr = (cells, tag) => `<tr>${cells.map((c) => `<${tag}>${inline(c)}</${tag}>`).join('')}</tr>`;
+      out.push(`<table><thead>${tr(head, 'th')}</thead><tbody>${rows.map((r) => tr(r, 'td')).join('')}</tbody></table>`);
+    } else out.push(`<p>${inline(table.join(' '))}</p>`);
+    table = null;
+  };
   for (const raw of md.split('\n')) {
     const line = raw.trimEnd();
     let m;
+    const isRow = /^\|.*\|$/.test(line);
+    if (!isRow) flushTable();
     if (!line.trim()) { flushPara(); flushList(); continue; }
+    if (isRow) { flushPara(); flushList(); (table ||= []).push(line); continue; }
     if ((m = line.match(/^(#{2,3})\s+(.*)$/))) { flushPara(); flushList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
     if ((m = line.match(/^(-|\d+\.)\s+(.*)$/))) {
       flushPara();
@@ -108,7 +123,7 @@ export function markdown(md) {
     flushList();
     para.push(line.trim());
   }
-  flushPara(); flushList();
+  flushPara(); flushList(); flushTable();
   return out.join('\n');
 }
 

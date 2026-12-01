@@ -4,7 +4,7 @@ description: What a talent pool extern posting is, how it differs from a real va
 slug: talent-pool-vs-vacancy
 status: published
 date_published: 2026-11-24
-date_modified: 2026-11-28
+date_modified: 2026-12-01
 facts: [mackenzie, humber]
 answer: A talent pool posting collects applications for future openings; it isn't one open job. A real vacancy posting is for a position that exists now. Ontario extern postings use both: Mackenzie Health's says it isn't for an existing vacancy, while each of Humber River Health's says it is.
 ---
@@ -30,7 +30,7 @@ A vacancy posting is for a position that exists now. Some postings state how man
 
 ## Should you apply to a talent pool?
 
-If you meet the listed criteria, it's the same application as for a vacancy, and the pool is how the hospital says it fills upcoming openings. Just don't make it your only application: a pool has no set number of jobs behind it. Apply to the vacancies you qualify for too.
+If you meet the listed criteria, it's the same application as for a vacancy, and the pool is how the hospital says it fills upcoming openings. Just don't make it your only application: a pool has no set number of jobs behind it. Apply to the vacancies you qualify for too. Year rules differ by hospital, so check [which BScN year each hospital lists](/guides/extern-eligibility-by-year) first.
 
 ## How the tracker labels them
 

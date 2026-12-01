@@ -42,6 +42,13 @@ test('markdown subset escapes HTML and keeps links, lists, bold', () => {
   assert.doesNotMatch(markdown('[x](javascript:alert(1))'), /href="javascript/);
 });
 
+test('markdown tables: header row, divider, escaped cells; no divider means no table', () => {
+  assert.equal(markdown('Intro\n| A | B |\n|---|:-:|\n| <i>x</i> | [l](/p) **b** |\nAfter'),
+    '<p>Intro</p>\n<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>&lt;i&gt;x&lt;/i&gt;</td><td><a href="/p">l</a> <strong>b</strong></td></tr></tbody></table>\n<p>After</p>');
+  assert.doesNotMatch(markdown('| a | b |\n| c | d |'), /<table/);
+  assert.throws(() => markdown('| a | b |\n|---|---|\n| c |'), /1 cells, the header has 2/);
+});
+
 test('front matter: drafts stay out unless asked; required fields enforced', () => {
   const dir = mkdtempSync(join(tmpdir(), 'et-posts-')) + '/';
   const fm = (slug, status) => `---\ntitle: T\ndescription: D\nslug: ${slug}\nstatus: ${status}\ndate_published: 2026-11-24\ndate_modified: 2026-11-24\nfacts: [shn]\nanswer: ${'word '.repeat(45).trim()}\n---\nBody`;
@@ -72,12 +79,14 @@ test('every published post builds: answer first, Sources list, BlogPosting + Bre
     assert.ok(nodes.some((n) => n['@type'] === 'BreadcrumbList'));
     assert.ok(nodes.some((n) => n['@type'] === 'Organization'));
     assert.doesNotMatch(html, /JobPosting/);
+    assert.doesNotMatch(html, /\beligible\b/i, `${p.slug}: say "meets listed criteria" or "check with the employer", never "eligible"`);
     // a talent pool is never called a vacancy or an opening in the same breath
     for (const sentence of html.replace(/<[^>]+>/g, ' ').split(/(?<=[.!?])\s+/))
       if (/talent pool/i.test(sentence) && /\b(is|are) (an? )?(open job|vacanc|opening)/i.test(sentence)) assert.fail(`${p.slug}: "${sentence.trim()}"`);
   }
   const faq = ld(b.rd('guides/talent-pool-vs-vacancy.html')).find((n) => n['@type'] === 'FAQPage');
   assert.ok(faq.mainEntity.length >= 2);
+  assert.ok(ld(b.rd('guides/extern-eligibility-by-year.html')).find((n) => n['@type'] === 'FAQPage').mainEntity.length >= 3);
   b.done();
 });
 
