@@ -31,6 +31,8 @@ const ALLOWED = {
   feedback: ['helped'],
   guide_click: [],
   return_visit_estimate: [],
+  waitlist_view: [],
+  waitlist_submit: ['price'],          // the 0/10/20/30 answer only, never the email
 };
 
 export function track(name, props = {}) {
