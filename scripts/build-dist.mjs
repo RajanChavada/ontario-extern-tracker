@@ -60,8 +60,8 @@ execFileSync(process.execPath, [root + 'scripts/build-ics.mjs'], { stdio: 'inher
 const dist = (opt('--out') ? new URL(opt('--out').replace(/\/?$/, '/'), 'file://' + process.cwd() + '/').pathname : root + 'dist/');
 rmSync(dist, { recursive: true, force: true });
 const PUBLIC = [
-  'index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg',
-  'assets/app.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/styles.css',
+  'index.html', 'what-is-a-clinical-extern-ontario.html', 'nclex.html', '404.html', 'favicon.svg',
+  'assets/app.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/waitlist.js', 'assets/styles.css',
   'data/hospitals.json',
   // Only calendar files for entries that still have a closing date (a removed posting must not leave a stale .ics behind).
   ...readdirSync(root + 'cal').filter(f => f.endsWith('.ics') && data.entries.some(e => e.deadline && `${e.id}.ics` === f)).map(f => 'cal/' + f),
@@ -119,6 +119,7 @@ const gscTag = gsc ? `\n  <meta name="google-site-verification" content="${gsc}"
 const pages = [
   { file: 'index.html', path: '/', lastmod: data.dataset_checked, type: 'website' },
   { ...GUIDE_PAGE, lastmod: guideModified, type: 'article' }, // Pages serves .html files at the extensionless URL (308 from .html)
+  { file: 'nclex.html', path: '/nclex', lastmod: '2026-12-01', type: 'website' }, // NCLEX-RN waitlist (form posts to functions/api/waitlist.js)
   ...generated,
 ];
 for (const p of pages) {
@@ -142,7 +143,7 @@ for (const p of pages) {
   <meta name="twitter:card" content="summary">${gscTag}${umamiTag}`;
   html = html.replace('<link rel="stylesheet"', tags.trimStart() + '\n  <link rel="stylesheet"');
   // Link straight to the final URLs so clicks don't go through a redirect.
-  html = html.replaceAll('href="what-is-a-clinical-extern-ontario.html"', 'href="/what-is-a-clinical-extern-ontario"').replaceAll('href="./"', 'href="/"');
+  html = html.replaceAll('href="what-is-a-clinical-extern-ontario.html"', 'href="/what-is-a-clinical-extern-ontario"').replaceAll('href="nclex.html"', 'href="/nclex"').replaceAll('href="./"', 'href="/"');
   writeFileSync(dist + p.file, html);
 }
 
