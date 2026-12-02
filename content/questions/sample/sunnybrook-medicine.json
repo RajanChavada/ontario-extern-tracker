@@ -1,0 +1,31 @@
+{
+  "id": "sunnybrook-medicine",
+  "scope": "posting",
+  "hospitalId": "sunnybrook-health-sciences-centre",
+  "postingId": "sunnybrook",
+  "title": "Clinical Extern, Medicine",
+  "generatedOn": "2026-12-01",
+  "status": "draft",
+  "sample": true,
+  "sources": [
+    { "id": "posting", "url": "https://sunnybrook.ca/careers/sample-posting", "title": "Clinical Extern, Medicine (sample link)", "fetched_on": "2026-12-01", "label": "the posting on sunnybrook.ca" },
+    { "id": "values", "url": "https://sunnybrook.ca/sample-values-page", "title": "Sunnybrook values page (sample link)", "fetched_on": "2026-12-01", "label": "Sunnybrook's published values page" },
+    { "id": "careers", "url": "https://sunnybrook.ca/careers/sample-careers-page", "title": "Sunnybrook careers page (sample link)", "fetched_on": "2026-12-01", "label": "its careers page" },
+    { "id": "nursing-standard", "url": "https://example.org/sample-entry-to-practice-standard", "title": "Entry-to-practice standard for nurses (sample link)", "fetched_on": "2026-12-01", "label": "a public entry-to-practice standard for nurses" },
+    { "id": "interview-formats", "url": "https://example.org/sample-interview-formats", "title": "Standard interview formats (sample link)", "fetched_on": "2026-12-01", "label": "standard interview formats such as STAR" }
+  ],
+  "questions": [
+    { "id": "q1", "category": "behavioural", "format": "star", "prompt": "Tell us about a time you noticed a change in a patient. What did you do first?", "from": { "source": "posting", "note": "a requirement in the hospital's posting" }, "free": true },
+    { "id": "q2", "category": "behavioural", "format": "star", "prompt": "Describe a time you got feedback you did not expect. What did you change?", "from": { "source": "interview-formats", "note": "a standard interview format (STAR)" }, "free": true },
+    { "id": "q3", "category": "behavioural", "format": "star", "prompt": "Tell us about a time you asked for help on a placement. What made you ask?", "from": { "source": "nursing-standard", "note": "a public entry-to-practice standard" }, "free": true },
+    { "id": "q4", "category": "behavioural", "format": "star", "prompt": "Tell us about a time you worked with a team to get through a busy shift. What was your part?", "from": { "source": "posting", "note": "a requirement in the hospital's posting" }, "free": false },
+    { "id": "q5", "category": "behavioural", "format": "star", "prompt": "Describe a time you explained something to a patient or family member who was worried. How did you check they understood?", "from": { "source": "values", "note": "the hospital's published values page" }, "free": false },
+    { "id": "q6", "category": "behavioural", "format": "star", "prompt": "Tell us about a time you made a mistake on placement. What did you do next?", "from": { "source": "nursing-standard", "note": "a public entry-to-practice standard" }, "free": false },
+    { "id": "q7", "category": "behavioural", "format": "star", "prompt": "Describe a time you had more tasks than time. How did you decide what to do?", "from": { "source": "interview-formats", "note": "a standard interview format (STAR)" }, "free": false },
+    { "id": "q8", "category": "clinical_scenario", "format": "scenario", "prompt": "A patient you are walking with says they feel dizzy. What do you do first?", "from": { "source": "posting", "note": "the unit named in the posting" }, "free": true },
+    { "id": "q9", "category": "clinical_scenario", "format": "scenario", "prompt": "A patient says no to the morning care you were asked to help with. What do you do?", "from": { "source": "posting", "note": "the unit named in the posting" }, "free": false },
+    { "id": "q10", "category": "clinical_scenario", "format": "scenario", "prompt": "The meal tray you are about to hand over does not match the diet sign above the bed. What do you do?", "from": { "source": "posting", "note": "a requirement in the hospital's posting" }, "free": false },
+    { "id": "q11", "category": "prioritization", "format": "prioritization", "prompt": "Call bell, meal tray, restocking: all at once. What comes first, and why?", "from": { "source": "interview-formats", "note": "a standard prioritization exercise" }, "free": true },
+    { "id": "q12", "category": "prioritization", "format": "prioritization", "prompt": "A patient asks for help to the washroom, a nurse asks you to bring supplies, and a visitor has a question. What order do you take them in, and why?", "from": { "source": "interview-formats", "note": "a standard prioritization exercise" }, "free": false }
+  ]
+}

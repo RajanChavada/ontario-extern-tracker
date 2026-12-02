@@ -1,0 +1,27 @@
+{
+  "id": "sunnybrook-hospital",
+  "scope": "hospital",
+  "hospitalId": "sunnybrook-health-sciences-centre",
+  "title": "Sunnybrook, hospital-wide",
+  "generatedOn": "2026-12-01",
+  "status": "draft",
+  "sample": true,
+  "sources": [
+    { "id": "postings", "url": "https://sunnybrook.ca/careers/sample-postings", "title": "Sunnybrook postings (sample link)", "fetched_on": "2026-12-01", "label": "Sunnybrook's postings on sunnybrook.ca" },
+    { "id": "values", "url": "https://sunnybrook.ca/sample-values-page", "title": "Sunnybrook values page (sample link)", "fetched_on": "2026-12-01", "label": "its published values page" },
+    { "id": "careers", "url": "https://sunnybrook.ca/careers/sample-careers-page", "title": "Sunnybrook careers page (sample link)", "fetched_on": "2026-12-01", "label": "its careers page" },
+    { "id": "nursing-standard", "url": "https://example.org/sample-entry-to-practice-standard", "title": "Entry-to-practice standard for nurses (sample link)", "fetched_on": "2026-12-01", "label": "a public entry-to-practice standard for nurses" },
+    { "id": "interview-formats", "url": "https://example.org/sample-interview-formats", "title": "Standard interview formats (sample link)", "fetched_on": "2026-12-01", "label": "standard interview formats such as STAR" }
+  ],
+  "questions": [
+    { "id": "h1", "category": "behavioural", "format": "star", "prompt": "Sunnybrook lists its values online. Choose one and describe a time you acted on it.", "from": { "source": "values", "note": "the hospital's published values page" }, "free": true },
+    { "id": "h2", "category": "behavioural", "format": "star", "prompt": "Describe a time you had to learn something quickly on placement. How did you do it?", "from": { "source": "careers", "note": "the hospital's careers page" }, "free": true },
+    { "id": "h3", "category": "behavioural", "format": "star", "prompt": "Tell us about a time you spoke up about a safety concern. What happened next?", "from": { "source": "nursing-standard", "note": "a public entry-to-practice standard" }, "free": true },
+    { "id": "h4", "category": "behavioural", "format": "star", "prompt": "Tell us about a time you cared for someone whose background was different from yours. What did you do to understand them?", "from": { "source": "values", "note": "the hospital's published values page" }, "free": false },
+    { "id": "h5", "category": "behavioural", "format": "star", "prompt": "Describe a time you were not sure a task was yours to do. How did you find out?", "from": { "source": "nursing-standard", "note": "a public entry-to-practice standard" }, "free": false },
+    { "id": "h6", "category": "behavioural", "format": "star", "prompt": "Describe a time you worked with someone from another profession on placement. What did you learn from them?", "from": { "source": "careers", "note": "the hospital's careers page" }, "free": false },
+    { "id": "h7", "category": "clinical_scenario", "format": "scenario", "prompt": "A family member asks you what a patient's test results mean. What do you do?", "from": { "source": "nursing-standard", "note": "a public professional-practice standard" }, "free": true },
+    { "id": "h8", "category": "clinical_scenario", "format": "scenario", "prompt": "You see a co-worker go into a patient's room without cleaning their hands. What do you do?", "from": { "source": "nursing-standard", "note": "a public professional-practice standard" }, "free": false },
+    { "id": "h9", "category": "prioritization", "format": "prioritization", "prompt": "At the start of a shift a patient calls for help, a nurse wants a quick update, and a bed alarm goes off. What comes first, and why?", "from": { "source": "interview-formats", "note": "a standard prioritization exercise" }, "free": false }
+  ]
+}

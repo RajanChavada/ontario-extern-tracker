@@ -7,12 +7,14 @@
 //   shared/fixtures/free-sample.json    generated: n -> free count, n = 0..200
 //   shared/fixtures/feed-rules.json     generated: displayState cases
 //   shared/generated/postings.json      generated: the feed as of the data's last full check (the app's bundled copy)
+//   shared/generated/questions-index.json  generated: public views of the published question sets (never a sample set)
 //   shared/fixtures/v31-feed.json       hand-written sample feed; only its shape is checked here
 //   shared/fixtures/entitlement.json    hand-written; checked by tests/questions.test.mjs
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { freeCount, isShowable } from '../assets/rules.js';
 import { buildFeed, displayState, isIsoDate } from '../assets/logic.js';
+import { loadQuestionSets, setsForBuild, questionsIndex } from './questions.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
 const readJson = (path) => JSON.parse(readFileSync(root + path, 'utf8'));
@@ -178,6 +180,8 @@ export function generatedFiles() {
     'shared/fixtures/free-sample.json': freeSampleFixture(contract),
     'shared/fixtures/feed-rules.json': feedRulesFixture(feed, sample),
     'shared/generated/postings.json': JSON.stringify(feed, null, 1) + '\n',
+    // What a main build shows: published sets only. Throws if a file under content/questions/ is invalid.
+    'shared/generated/questions-index.json': JSON.stringify(questionsIndex(setsForBuild(loadQuestionSets(), 'main')), null, 1) + '\n',
   };
 }
 
