@@ -150,6 +150,14 @@ Format: context, options, choice, why, evidence, date.
 - **Choice:** `legal.draft` is true in the contract. A `main` build with any feature flag on fails until it is false.
 - **Why:** Same shape as the postal-address check. It stops draft legal text from going live by accident.
 
+## D-024. Red is never a text colour
+
+- **Date:** 2026-12-02
+- **Context:** `scripts/verify/contrast.mjs` measured red `#E63946` at 3.99:1 on paper and 4.17:1 on white. Body text needs 4.5:1.
+- **Choice:** Keep the token. Use red only where the v3.1 file uses it: the closing-soon badge border and its 7 px dot (non-text parts need 3:1, which it meets). The badge label stays navy. Tests fail if CSS or Swift sets red as a text colour.
+- **Why:** The design already works this way (`.badge.soon` sets `border-color` only). Writing the rule down stops a later change from making red text.
+- **Evidence:** `node scripts/verify/contrast.mjs`. All other pairs pass 4.5:1. The lowest is muted on disabled fill at 5.11:1.
+
 ## D-010. Entitlement service: arena result
 
 - **Date:** 2026-12-02
