@@ -1,0 +1,19 @@
+{
+ "comment": "hasPass(rows): true when at least one row has grantedAt set and revokedAt not set. Hand-written. Times are whole seconds.",
+ "cases": [
+  {"name":"no purchases","rows":[],"hasPass":false},
+  {"name":"apple only","rows":[{"source":"apple","grantedAt":1,"revokedAt":null}],"hasPass":true},
+  {"name":"stripe only","rows":[{"source":"stripe","grantedAt":1,"revokedAt":null}],"hasPass":true},
+  {"name":"apple and stripe","rows":[{"source":"apple","grantedAt":1,"revokedAt":null},{"source":"stripe","grantedAt":2,"revokedAt":null}],"hasPass":true},
+  {"name":"one of two refunded, apple refunded","rows":[{"source":"apple","grantedAt":1,"revokedAt":5},{"source":"stripe","grantedAt":2,"revokedAt":null}],"hasPass":true},
+  {"name":"one of two refunded, stripe refunded","rows":[{"source":"apple","grantedAt":1,"revokedAt":null},{"source":"stripe","grantedAt":2,"revokedAt":5}],"hasPass":true},
+  {"name":"the only purchase refunded","rows":[{"source":"stripe","grantedAt":1,"revokedAt":5}],"hasPass":false},
+  {"name":"both refunded","rows":[{"source":"apple","grantedAt":1,"revokedAt":5},{"source":"stripe","grantedAt":2,"revokedAt":6}],"hasPass":false},
+  {"name":"refund arrived before the purchase (never granted)","rows":[{"source":"apple","grantedAt":null,"revokedAt":5}],"hasPass":false},
+  {"name":"refund-first row plus an active purchase","rows":[{"source":"stripe","grantedAt":null,"revokedAt":5},{"source":"apple","grantedAt":7,"revokedAt":null}],"hasPass":true},
+  {"name":"refunded, then a later active purchase","rows":[{"source":"stripe","grantedAt":1,"revokedAt":5},{"source":"apple","grantedAt":9,"revokedAt":null}],"hasPass":true},
+  {"name":"row neither granted nor revoked","rows":[{"source":"stripe","grantedAt":null,"revokedAt":null}],"hasPass":false},
+  {"name":"granted at time zero still counts","rows":[{"source":"apple","grantedAt":0,"revokedAt":null}],"hasPass":true},
+  {"name":"revoked at time zero still counts as revoked","rows":[{"source":"apple","grantedAt":1,"revokedAt":0}],"hasPass":false}
+ ]
+}
