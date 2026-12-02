@@ -324,3 +324,154 @@ export function openSummary(entries, today) {
 export function shownDeadline(entry, today) {
   return status(entry, today).key === 'unconfirmed' ? null : deadlineInfo(entry, today);
 }
+
+// ---------------------------------------------------------------- postings feed (/feed/v1/postings.json)
+// The website and the iPhone app read the same feed. buildFeed() freezes each entry's status on the build day;
+// displayState() is the small rule both clients apply on the reader's day. tests/feed.test.mjs proves that
+// displayState over a frozen feed gives the status that status() gives for that day.
+
+const slug = s => String(s ?? '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+
+// Short name and monogram where the hospital's own short form can't be worked out from its full name.
+const HOSPITAL_DISPLAY = { 'Sunnybrook Health Sciences Centre': { short_name: 'Sunnybrook', initials: 'SB' } };
+
+/** Id, short name and monogram for a hospital name. The monogram is the name's capital letters, 3 at most. */
+export function hospitalDisplay(name) {
+  const full = String(name ?? '');
+  const short_name = full.replace(/\s*\([^)]*\)\s*$/, ''); // "UHN (Toronto General / Toronto Western)" -> "UHN"
+  const initials = (full.match(/[A-Z]/g) || [full.charAt(0).toUpperCase()]).slice(0, 3).join('');
+  return { id: slug(full), short_name, initials, ...HOSPITAL_DISPLAY[full] };
+}
+
+const OPEN_FEED_TYPE = { open_vacancies: 'vacancy', open_talent_pool: 'talent_pool', open_unspecified: 'unstated' };
+const typeWhenListed = e => OPEN_FEED_TYPE[e.posting_type] || 'unstated';
+// The one mapping from status() to the feed, keyed by the key status() returns. `dated: false` rows never carry
+// a closing date, so a typical window or an unconfirmed listing can never be shown as an upcoming deadline.
+const FEED_MAP = {
+  open_vacancies:   { type: () => 'vacancy',     status: 'open',        dated: true },
+  open_talent_pool: { type: () => 'talent_pool', status: 'open',        dated: true },
+  open_unspecified: { type: () => 'unstated',    status: 'open',        dated: true },
+  closed:           { type: typeWhenListed,      status: 'closed',      dated: true },
+  check_employer:   { type: () => 'unstated',    status: 'unconfirmed', dated: false },
+  typical_window:   { type: () => 'unstated',    status: 'unconfirmed', dated: false },
+  unconfirmed:      { type: typeWhenListed,      status: 'unconfirmed', dated: false },
+};
+
+const OPEN_TO_NAMES = { BSCN: 'BScN', PN: 'PN', IEN: 'IEN' };
+/** "BScN years 2 to 4, PN final year only": the programs the employer lists, in one line. null when none are listed. */
+function openTo(entry) {
+  const e = entry.eligibility;
+  if (!e || !e.listed) return null;
+  const parts = Object.entries(e.programs || {}).map(([k, rule]) => {
+    const text = describeRule(rule).replace(/(\d)–(\d)/g, '$1 to $2');
+    return `${OPEN_TO_NAMES[k] || k} ${rule.check ? `(${text})` : text}`;
+  });
+  return parts.length ? parts.join(', ') : null;
+}
+
+/**
+ * The feed for one Ontario date. options: { freshDays, siteUrl, maxApplyHostLength, generatedAt, sample },
+ * the first three from shared/contract.json. Dates stay dates: no time of day is ever made up.
+ */
+export function buildFeed(data, asOf, { freshDays = 2, siteUrl = '', maxApplyHostLength = 28, generatedAt = `${asOf}T00:00:00Z`, sample = false } = {}) {
+  const staleAfter = data.stale_after_days ?? 7;
+  const entries = data.entries || [];
+  const checkedOn = e => (isIsoDate(e.last_verified) ? e.last_verified : null);
+  const freshUntil = day => (day ? addDays(day, freshDays) : null);
+
+  const byHospital = new Map(); // name -> its entries, in data order
+  for (const e of entries) { const name = String(e.hospital ?? ''); byHospital.set(name, [...(byHospital.get(name) || []), e]); }
+  const hospitals = [...byHospital].map(([name, list]) => {
+    const checks = list.map(checkedOn);
+    const oldest = checks.includes(null) ? null : checks.sort()[0]; // the oldest check among its postings
+    // v1 data is checked by hand, with dates only. The live pipeline will send 'auto' and a time.
+    const { id, short_name, initials } = hospitalDisplay(name);
+    return { id, name, short_name, initials, city: list[0].location ?? null, region: list[0].region ?? null, last_checked: oldest, check_method: 'manual', fresh_until: freshUntil(oldest) };
+  });
+
+  const postings = entries.map(e => {
+    const st = status(e, asOf, staleAfter);
+    const row = FEED_MAP[st.key];
+    const checked = checkedOn(e);
+    const isPosting = e.source_kind === 'posting' && /^https:\/\//.test(e.source_url || '');
+    let host = null;
+    if (isPosting) { try { host = new URL(e.source_url).hostname.replace(/^www\./, ''); } catch { host = null; } }
+    // status() words a stale listing with a day count ("not re-checked in 9 days"). That count is only right on
+    // the build day, so it is left out: clients word a stale listing themselves, from last_checked.
+    const staleOnBuildDay = checked !== null && daysBetween(checked, asOf) > staleAfter;
+    return {
+      id: e.id,
+      hospital_id: hospitalDisplay(e.hospital).id,
+      title: e.program_name ?? '',
+      unit: null,       // not in v1 data
+      location: e.location ?? null,
+      type: row.type(e),
+      status: row.status,
+      closes_on: row.dated && isIsoDate(e.deadline) ? e.deadline : null,
+      closes_at: null,  // v1 data has dates only
+      first_seen: null, // not in v1 data
+      last_checked: checked,
+      check_method: 'manual',
+      fresh_until: freshUntil(checked),
+      apply_url: isPosting ? e.source_url : null,
+      apply_host: host && host.length <= maxApplyHostLength ? host : null,
+      source_url: e.source_url ?? null,
+      pay_text: e.pay_text ?? null,
+      positions: st.key === 'open_vacancies' && Number.isInteger(e.positions_listed) ? e.positions_listed : null,
+      open_to: openTo(e),
+      note: staleOnBuildDay ? null : st.detail || null,
+      links: (e.postings || []).map(q => ({ label: q.label, url: q.url })),
+      url: `${siteUrl}/p/${e.id}`,
+    };
+  });
+
+  return {
+    schema: 1,
+    generated_at: generatedAt,
+    as_of: asOf,
+    oldest_check: entries.map(checkedOn).filter(Boolean).sort()[0] ?? null,
+    stale_after_days: staleAfter,
+    ...(sample && { sample: true }),
+    hospitals,
+    postings,
+  };
+}
+
+/** Ontario calendar day of an ISO date ("2026-12-02") or an ISO datetime with a zone ("2026-12-02T07:42:00-05:00").
+ *  null for anything else, so a timestamp we can't read is never trusted. */
+function ontarioDay(s) {
+  if (isIsoDate(s)) return s;
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(s)) return null;
+  const t = new Date(s);
+  return Number.isNaN(t.getTime()) ? null : ontarioToday(t);
+}
+
+/**
+ * What a client shows for one feed posting on the reader's Ontario date. The feed is frozen on its build day,
+ * so both clients apply these rules on every render, in the same order as status():
+ * 1. Source link is not https, or the last check is more than staleAfterDays old: unconfirmed.
+ * 2. Else the closing date is before today: closed.
+ * 3. Else the feed's status.
+ * stale: today is past the hospital's fresh_until (show the stale banner, hide day counts).
+ * daysLeft: days to the closing date. null when stale, when not open, or when there is no closing date.
+ * showTimeNotStated: open, has a closing date, and the hospital gave no time.
+ * @returns {{ status: 'open'|'unconfirmed'|'closed', stale: boolean, daysLeft: number|null, showTimeNotStated: boolean }}
+ */
+export function displayState(posting, hospital, today, staleAfterDays = 7) {
+  const checked = ontarioDay(posting.last_checked);
+  const closesOn = isIsoDate(posting.closes_on) ? posting.closes_on : null;
+  let state;
+  if (!/^https:\/\//.test(posting.source_url || '') || checked === null || daysBetween(checked, today) > staleAfterDays) state = 'unconfirmed';
+  else if (closesOn && daysBetween(closesOn, today) > 0) state = 'closed';
+  else state = posting.status;
+  const freshUntil = ontarioDay((hospital || posting).fresh_until);
+  const stale = freshUntil === null || daysBetween(freshUntil, today) > 0;
+  const openWithDate = state === 'open' && closesOn !== null;
+  return {
+    status: state,
+    stale,
+    daysLeft: openWithDate && !stale ? daysBetween(today, closesOn) : null,
+    showTimeNotStated: openWithDate && !posting.closes_at,
+  };
+}
