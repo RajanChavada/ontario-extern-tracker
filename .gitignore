@@ -20,7 +20,7 @@ marketing/assets/photos/
 # Build run artifacts: logs and prompts stay local, the decision trail is committed
 docs/product/build-log/*.run.md
 docs/product/build-log/orchestrator-run.log
-docs/product/build-log/orchestrator.pid
+docs/product/build-log/orchestrator*.pid
 docs/product/build-log/RUN_ID
 *.log
 

@@ -34,7 +34,8 @@ Listed in order in `docs/product/BUILD.md` and in `FINAL-REPORT.md`.
 
 ## Blockers and refused commands
 
-(none yet)
+- Shell loops, heredocs, variable assignments and inline `VAR=value command` prefixes are refused in this session. Not worked around. The same checks run as plain commands or as one Node script.
+- The first session ended its turn while three implementers were running, and they were stopped. Their leftover files were read, checked and kept (decision D-025).
 
 ## Placeholders, stubs and assumptions
 

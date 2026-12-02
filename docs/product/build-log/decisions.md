@@ -205,3 +205,20 @@ Format: context, options, choice, why, evidence, date.
 - **Choice:** `accounts.id = emailKey(email)`. On deletion, Apple rows lose their owner. Stripe rows keep the id. If the same person proves the same email again, the id is the same and the pass is back.
 - **Why:** No extra column and no reclaim step. The buyer does not lose what they paid for.
 - **Cost:** A keyed hash of the email stays on web purchase rows after deletion. The privacy draft says so. The secret cannot be rotated without re-keying ids. Open item O-019.
+
+## D-025. What was kept from the three stopped implementers
+
+- **Date:** 2026-12-02
+- **Context:** The first session ended while three implementers were still running. They were stopped with it. Two commits had landed (`d7ef598` rules, `a1b3ec2` feed). `server/` (24 files) and `ios/` (16 files) were left uncommitted and never run.
+- **What I did:** Read every leftover file against `03-architecture.md`. Ran `node --check` on all 23 server JavaScript files (0 failed). Ran the handlers end to end on an in-memory database: sign-in by code, wrong code, reused code, paid event, replayed event, refund, refund before the paid event, bad signature, signup, confirm, account deletion, and the live-key guard. All gave the expected result. Ran `xcodebuild -list` on the project (3 targets, 1 scheme). Ran `npm test` (90 pass).
+- **Kept:** All of `server/` as written (commit `f0234aa`). All of `ios/` as written (project, scheme, StoreKit file, Logic types). Both commits that had landed.
+- **Still missing, handed to new workers:** Shared: flags, question sets, sample content, build wiring, 3 test files. Server: router, Apple verifier, Pages Functions adapter, dev server, all test files. iOS: app entry, services, screens, both test targets. The iOS files are committed only after the first successful build.
+- **Redone:** Nothing. No leftover file was wrong.
+- **Change to how I run workers:** This session runs headless, so ending a turn stops background workers. Workers now run in the foreground.
+
+## D-026. Verification swarm is merged into fewer workers
+
+- **Date:** 2026-12-02
+- **Context:** About US$88 of the budget is left for the rest of the build, verification, the skill and the report. The brief lists 13 verification slices.
+- **Choice:** Keep all 13 slices and their separate results, but run them with fewer workers. One worker may own two or three slices that share a simulator or a browser session. Capture and measurement workers run on `sonnet`.
+- **Why:** Each new worker pays to load the same context again. The slice results stay separate, so nothing is hidden.
