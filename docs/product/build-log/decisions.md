@@ -1,0 +1,199 @@
+# Decisions
+
+One entry per decision. Append-only. A wrong call gets a new entry that supersedes it.
+
+Format: context, options, choice, why, evidence, date.
+
+---
+
+## D-001. Decision trail format
+
+- **Date:** 2026-12-02
+- **Context:** The `show-me-your-work` skill prescribes one TSV log. The run brief asks for `decisions.md`, `open-items.md` and `progress.md`.
+- **Options:** (a) TSV only. (b) Markdown files as the brief says.
+- **Choice:** (b).
+- **Why:** The brief is explicit and the owner reads markdown. The entries keep the skill's fields.
+- **Evidence:** `docs/product/build-log/02-operating-mode.md`.
+
+## D-002. Models for subagents
+
+- **Date:** 2026-12-02
+- **Context:** `~/.claude/rules/pstack-models.md` does not exist on this Mac.
+- **Options:** (a) poteto defaults (Opus). (b) The brief's mapping.
+- **Choice:** (b). `fable` for implementers, judges and architects. `sonnet` for capture, measurement and link checks.
+- **Why:** The brief names these.
+- **Evidence:** `02-operating-mode.md`.
+
+## D-003. Stripe test path
+
+- **Date:** 2026-12-02
+- **Context:** No `STRIPE_SECRET_KEY` or `STRIPE_WEBHOOK_SECRET` is set in this process (checked as booleans only, no values printed).
+- **Options:** (a) Ask for a key. (b) Run every Stripe test against a local fake Stripe server and report the real test-mode path as NOT VERIFIED.
+- **Choice:** (b).
+- **Why:** The brief prescribes it. No one can answer a question during the run.
+- **Evidence:** `open-items.md` item O-010.
+
+## D-004. App Store Connect state recorded, nothing created
+
+- **Date:** 2026-12-02
+- **Context:** The bundle id, app record and in-app purchase for Extern Insider do not exist yet.
+- **Choice:** Record the read-only output. Build for the simulator only. Use `ios/Products.storekit` for the product in tests.
+- **Why:** Hard rule 1.
+- **Evidence:** `docs/product/build-log/asc-readonly.md`.
+
+## D-005. Backend host: Cloudflare Pages Functions + D1
+
+- **Date:** 2026-12-02
+- **Context:** The site is on Cloudflare Pages. ELP Ready uses Supabase (auth, Postgres, edge functions).
+- **Options:** (a) Pages Functions + D1. (b) Supabase.
+- **Choice:** (a).
+- **Why:** Same origin as the site, so no CORS and no CSP change. The earlier pipeline design already chose D1. Supabase's main gain is its built-in email code sign-in, and that piece is small here. Handlers are plain `(Request, Env, Ports) => Response`, so moving hosts later means writing one adapter.
+- **Evidence:** `03-architecture.md` sections 2 and 8. Nothing is provisioned (O-004).
+
+## D-006. A plain local build counts as a `main` build
+
+- **Date:** 2026-12-02
+- **Context:** The existing build treats only Cloudflare non-`main` branches as previews. The brief wants flags on for non-`main` builds and off on `main`.
+- **Options:** (a) Local builds default to preview. (b) Local builds default to `main`, with `--preview` to opt in.
+- **Choice:** (b).
+- **Why:** If the branch is unknown, the safe answer is "features off". A local build already gets the strict data gates today, so this keeps one rule.
+- **Evidence:** `03-architecture.md` section 14.
+
+## D-007. `fresh_until` is the last check plus 2 days in v1
+
+- **Date:** 2026-12-02
+- **Context:** The pipeline design sets `fresh_until` about 12 hours after an automatic check. v1 data is checked by hand, with dates only.
+- **Choice:** Last check plus `feed.freshDays` (2), the same age the release gate already allows for open entries.
+- **Why:** It gives three honest states: fresh (0 to 2 days), stale banner with day counts hidden (3 to 7 days), Unconfirmed (8 days or more).
+- **Evidence:** `assets/logic.js` `staleOpenEntries` default of 2. `03-architecture.md` section 5.
+
+## D-008. Feed dates stay dates
+
+- **Date:** 2026-12-02
+- **Context:** The screens show "today at 7:42 a.m. ET". The data has no times.
+- **Choice:** `last_checked` and `fresh_until` are ISO dates in v1. Clients print a time only when the feed has one.
+- **Why:** A made-up time would be a false statement on a product whose point is accurate dates.
+
+## D-009. Which questions are free is a flag per question
+
+- **Date:** 2026-12-02
+- **Context:** The screens show a free sample of 3 behavioural, 1 scenario and 1 prioritization question. In the unlocked set those are not the first five.
+- **Options:** (a) First k in order. (b) A selection formula. (c) A `free` flag on each question, with the count enforced.
+- **Choice:** (c).
+- **Why:** (a) contradicts the screens. (b) hides an editorial choice in code. With (c) the author picks the sample and the validator rejects any set whose flag count is not `min(5, floor((n-1)/2))`.
+
+## D-012. No IP address in the consent record
+
+- **Date:** 2026-12-02
+- **Context:** The brief allows a hashed IP only with a reason.
+- **Choice:** Do not store one. The record holds time, exact text, text version, the form used and the address, plus the confirm time.
+- **Why:** The confirm click already shows the person controls the address. The law puts the burden of proving consent on the sender but does not name an IP. Less personal data is less to protect. Rate limits use a keyed hash of the IP that is only a counter key.
+- **For the owner's lawyer:** confirm this is enough evidence.
+
+## D-013. The "Your criteria" matcher leaves the home page
+
+- **Date:** 2026-12-02
+- **Context:** Today's home page has a profile matcher and region filter. The v3.1 home has filter chips (All, New, Closing, Pools) and no matcher.
+- **Choice:** Follow v3.1. `eligibility()` and its tests stay in `assets/logic.js`. The posting page shows the listed requirements as "Open to".
+- **Why:** The screens are the approved spec. Keeping the code means the matcher can return without rework.
+- **Evidence:** Open item O-015.
+
+## D-014. Leak scan exception for the contact address
+
+- **Date:** 2026-12-02
+- **Context:** `build-dist.mjs` fails on any email-like string in `dist/`. CASL needs the contact address under every form, and the screens show `you@school.ca` as the input hint.
+- **Choice:** Before scanning, remove exact occurrences of those two strings (both come from the contract). Everything else is scanned as before.
+- **Why:** The smallest change that keeps the scan useful. A test proves another address still fails the build.
+
+## D-015. Pixel thresholds for visual checks
+
+- **Date:** 2026-12-02 (set before any app or site screenshot existed)
+- **Context:** The golden images are an HTML mock-up. The app is native and the site uses real data in places. Fonts rasterise differently.
+- **Choice:** `scripts/verify/diff.mjs` reports two numbers. `strict` is the share of differing pixels at full size (recorded, not gated). `layout` is the share of 8x8 blocks whose mean colour differs by more than 40 of 255. `layout <= 0.15` passes the pixel check. `0.15 < layout <= 0.30` needs the vision review to explain the difference. `layout > 0.30` fails.
+- **Why:** Calibration on the golden images themselves: an image against itself scores 0. The loading pass screen against the normal pass screen (same top half, different bottom) scores 0.28. Settings against the pass screen (a different screen) scores 0.39. So 0.30 separates "a different screen" from "a state of the same screen", and 0.15 is half the gap.
+- **Rule:** These numbers do not change without a new entry here.
+- **Evidence:** `/Users/rajanchavada/Documents/startup/ei-build-evidence/run-20261202-1617/selfcheck/`.
+
+## D-016. Desktop frames are compared at 1280 px, not 980
+
+- **Date:** 2026-12-02
+- **Context:** The brief says web frames sit in a 980 px figure. In the file, each desktop frame is a 1280 px layout drawn at 75% (960 px on the board).
+- **Choice:** Golden images are 1920 px wide (960 at 2x). The site is captured at a 1280 px viewport and device scale 1.5, which is also 1920 px. A separate 980 px and 393 px sweep checks for horizontal scroll.
+- **Why:** Comparing at 980 would compare different layouts.
+- **Evidence:** `reference/index.json` (43 frames: 29 app, 10 desktop, 4 mobile web).
+
+## D-017. iOS 17.0 minimum
+
+- **Date:** 2026-12-02
+- **Choice:** Deployment target 17.0. ELP Ready uses 26.
+- **Why:** Students keep older phones. `@Observable` needs 17. Tested on the iOS 26.3 and 18.3 simulators, the only runtimes installed. iOS 17 itself is NOT VERIFIED.
+
+## D-018. Apple verification without a library
+
+- **Date:** 2026-12-02
+- **Context:** ELP Ready uses Apple's server library. This repo allows no runtime dependency.
+- **Choice:** A small verifier on Web Crypto: `x5c` chain to a pinned Apple Root CA G3, validity dates, ES256 signature, then bundle id, product id and environment. No online revocation check (OCSP). `Sandbox` transactions are accepted on production so App Review and TestFlight work.
+- **Why:** The checks that matter for a CA$9.99 unlock are the signature chain and the product id. OCSP needs a network call and an ASN.1 writer.
+- **Risk kept:** A revoked Apple signing certificate would still be trusted until its expiry. Open item O-013.
+
+## D-019. A reversed Apple refund turns the pass back on. A won Stripe dispute does not.
+
+- **Date:** 2026-12-02
+- **Context:** The brief names REFUND and REVOKE only.
+- **Choice:** Also handle `REFUND_REVERSED`, guarded by the notification's signed date so a late older event cannot undo a newer one. Stripe revocations are final in code.
+- **Why:** After a reversed refund StoreKit shows the pass as owned again. If the server kept it revoked, the app would say "active" and the server would refuse the questions. A won dispute is rare and the owner can fix it by hand.
+
+## D-020. A `main` launch build fails while the legal pages are drafts
+
+- **Date:** 2026-12-02
+- **Context:** `/privacy` and `/terms` are stubs marked "DRAFT, owner and a lawyer must review".
+- **Choice:** `legal.draft` is true in the contract. A `main` build with any feature flag on fails until it is false.
+- **Why:** Same shape as the postal-address check. It stops draft legal text from going live by accident.
+
+## D-010. Entitlement service: arena result
+
+- **Date:** 2026-12-02
+- **Context:** The account and entitlement service was the contested part of the design. I ran the `arena` skill: two independent candidates on the same brief, plus my own sketch.
+- **Candidates:** `arena-entitlement/candidate-1/design.md` and `candidate-2/design.md` in the evidence folder. Both ran on `fable`.
+- **Rubric:** (1) safe under replay and any event order, (2) one owner for each piece of state, (3) app buyer with no account, (4) what deletion does, (5) size of the design, (6) personal data kept.
+- **Result:** All three converged on one shape: one row per purchase keyed by the provider's id, written by upserts, with a refund able to create the row. That agreement is the main finding.
+- **Base:** Candidate 1. Its account id is a keyed hash of the email, which removes the "reclaim" step candidate 2 needed and the stranded web purchase my sketch accepted. Sandbox purchases are accepted under a `sandbox:` id prefix, so App Review can use "Add email".
+- **Grafts from candidate 2:** the one-write rule (read, then one transaction, then answer). The test that runs every order and repetition of grant and revoke through real SQL. The `revoke_reason` column.
+- **Kept from my sketch:** pure `stripeSignatureOk` instead of a port method. The `?set=` filter on `getQuestions`. The live-key guard and run-time launch flag.
+- **Dropped from my sketch:** writing an Apple row on every read (a write on a GET for nothing). Automatic handling of `REFUND_REVERSED` (see D-021).
+- **Cross-judge:** Skipped in Claude Code: the arena's cross-vendor judge. Only Claude models are available in this session. I scored the candidates against the rubric myself.
+- **Evidence:** `03-architecture.md` section 7.
+
+## D-011. Web checkout needs a signed-in account
+
+- **Date:** 2026-12-02
+- **Context:** The flow diagram goes from the pass page (email field and Buy button) straight to Stripe. ELP Ready does that and signs the buyer in afterwards with a "claim checkout" step that trusts the email typed into Stripe.
+- **Options:** (a) Pay first, claim after (ELP Ready). (b) Prove the email with a 6-digit code, then pay.
+- **Choice:** (b). On the pass page, pressing Buy with an email sends a code. After the code, the browser goes to Stripe.
+- **Why:** A typed email proves nothing. With (a), a typo gives the pass to an address the buyer cannot reach, and anyone can attach a purchase to someone else's address. With (b) there is one way to get a session and the webhook grants to an account id it already trusts. Both arena candidates chose (b) on their own.
+- **Cost:** One extra step before payment that the screens do not draw. Open item O-012.
+
+## D-021. `revoked_at` is write-once (supersedes D-019)
+
+- **Date:** 2026-12-02
+- **Context:** D-019 planned to turn an Apple pass back on for `REFUND_REVERSED`, guarded by event dates.
+- **Choice:** Do not. `REFUND_REVERSED` and a won Stripe dispute are stored as receipts and change nothing. The owner clears `revoked_at` by hand: `UPDATE entitlements SET revoked_at = NULL, revoke_reason = NULL WHERE source = ? AND external_id = ?`.
+- **Why:** Both arena candidates made this call. A column that is only ever filled once is what makes replays and any delivery order safe without comparing dates. The brief names only REFUND and REVOKE. Both events are rare at CA$9.99.
+- **Risk kept:** After a reversed Apple refund the app shows the pass as active (StoreKit says so) and the server serves only the sample until the owner clears the row. Open item O-013.
+
+## D-022. The `Store` port is SQL, tested on `node:sqlite`
+
+- **Date:** 2026-12-02
+- **Context:** The brief asks for a D1 adapter and migrations, tested with an in-memory store.
+- **Options:** (a) A JavaScript in-memory repository with domain methods, plus a D1 repository. (b) One SQL-shaped port (`first`, `all`, `batch`) with `node:sqlite` in memory for tests and a thin D1 wrapper.
+- **Choice:** (b).
+- **Why:** The correctness of grant and revoke lives in the SQL (`ON CONFLICT … COALESCE`). With (a) the tests would exercise a JavaScript copy of that logic, not the statements production runs. D1 is SQLite, so `node:sqlite` is the closest in-memory stand-in. It is built into Node, so it is not a new dependency.
+- **Risk kept:** `node:sqlite` needs Node 22.13 or newer without a flag. Local Node is 24.20. Cloudflare builds use Node 22. If that image is older than 22.13 the server tests skip with a printed message instead of failing the build.
+
+## D-023. The account id is a keyed hash of the email
+
+- **Date:** 2026-12-02
+- **Context:** Deleting an account must free an Apple purchase for another email and must not break a later refund. ELP Ready drops a web purchase for good on deletion.
+- **Choice:** `accounts.id = emailKey(email)`. On deletion, Apple rows lose their owner. Stripe rows keep the id. If the same person proves the same email again, the id is the same and the pass is back.
+- **Why:** No extra column and no reclaim step. The buyer does not lose what they paid for.
+- **Cost:** A keyed hash of the email stays on web purchase rows after deletion. The privacy draft says so. The secret cannot be rotated without re-keying ids. Open item O-019.
