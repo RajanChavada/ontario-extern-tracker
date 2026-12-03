@@ -143,7 +143,7 @@ test('every contract key the server and the build read exists', () => {
 // ---------- Generated files ----------
 test('the committed generated files are current (run: node scripts/gen-shared.mjs)', () => {
   const files = generatedFiles();
-  for (const path of ['shared/fixtures/free-sample.json', 'shared/fixtures/feed-rules.json', 'shared/generated/postings.json', 'shared/generated/questions-index.json']) assert.ok(path in files, path);
+  for (const path of ['shared/fixtures/free-sample.json', 'shared/fixtures/feed-rules.json', 'shared/generated/contract.js', 'shared/generated/postings.json', 'shared/generated/questions-index.json']) assert.ok(path in files, path);
   for (const [path, expected] of Object.entries(files)) {
     assert.ok(existsSync(root + path), `${path} is missing`);
     assert.ok(readFileSync(root + path, 'utf8') === expected, `${path} is out of date`);
