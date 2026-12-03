@@ -88,8 +88,10 @@ final class AppModel {
         }
     }
 
+    /// nil once the pass is off (refund, sign-out, account deleted), even for a set loaded earlier in this session.
     func fullSet(_ id: String) -> QuestionSet? {
-        fullSets.first { $0.id == id }
+        guard hasPass else { return nil }
+        return fullSets.first { $0.id == id }
     }
 
     // MARK: Start and refresh
