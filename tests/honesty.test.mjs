@@ -13,7 +13,9 @@ const contract = JSON.parse(readFileSync(root + 'shared/contract.json', 'utf8'))
 const data = JSON.parse(readFileSync(root + 'data/hospitals.json', 'utf8'));
 const L = contract.feed.labels;
 const plusDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
-const lastCheck = data.entries.map((e) => e.last_verified).sort().pop();
+// The day the open postings were last checked. A refresh can re-read only closed or program pages on a later
+// day, so the newest date in the whole file is not always a day on which the open postings are fresh.
+const lastCheck = data.entries.filter((e) => e.posting_type.startsWith('open')).map((e) => e.last_verified).sort().pop();
 
 // Three days in the life of the same data: fresh, stale (checked 3 days ago) and too old to call open (9 days).
 const fresh = buildSite({ mode: 'preview', today: lastCheck });
