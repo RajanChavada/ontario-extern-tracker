@@ -2,6 +2,7 @@
 // functions/ must never import this file: Cloudflare has no node:sqlite.
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
+import { plainParams } from './plainParams.js';
 
 const MIGRATION = new URL('../migrations/0001_init.sql', import.meta.url);
 
@@ -18,7 +19,10 @@ export function openDatabase() {
  */
 export function sqliteStore(db = openDatabase()) {
   // node:sqlite returns rows with no prototype. Copy them so they compare equal to plain objects.
-  const run = (sql, params) => db.prepare(sql).all(...params).map((row) => ({ ...row }));
+  const run = (sql, params) => {
+    const plain = plainParams(sql, params);
+    return db.prepare(plain.sql).all(...plain.params).map((row) => ({ ...row }));
+  };
   return {
     db,
     async first(sql, ...params) {

@@ -1,9 +1,14 @@
 // A stand-in for a Cloudflare D1 binding over node:sqlite: the same calls d1Store makes
 // (prepare, bind, first, all, batch) and the same result shapes. Tests only.
 
+import { plainParams } from '../../server/ports/plainParams.js';
+
 /** @param {import('node:sqlite').DatabaseSync} db */
 export function fakeD1(db) {
-  const rows = (sql, params) => db.prepare(sql).all(...params).map((row) => ({ ...row }));
+  const rows = (sql, params) => {
+    const plain = plainParams(sql, params);
+    return db.prepare(plain.sql).all(...plain.params).map((row) => ({ ...row }));
+  };
   const statement = (sql, params = []) => ({
     sql,
     params,
