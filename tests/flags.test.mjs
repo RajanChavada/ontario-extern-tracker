@@ -129,7 +129,7 @@ test('a main build without launch: the feed is there, nothing from the flagged f
   const files = builtFiles(out);
   assert.deepEqual(files.filter((f) => f.startsWith('questions')), [], 'no questions output');
   // everything the site shipped before is still there
-  for (const f of ['index.html', '404.html', 'what-is-a-clinical-extern-ontario.html', 'guides.html', 'data/hospitals.json', 'assets/app.js', 'assets/logic.js', 'assets/styles.css', 'assets/config.js', 'robots.txt', 'sitemap.xml', 'llms.txt', '_headers', '_redirects']) assert.ok(files.includes(f), f);
+  for (const f of ['index.html', '404.html', 'what-is-a-clinical-extern-ontario.html', 'guides.html', 'data/hospitals.json', 'assets/home.js', 'assets/logic.js', 'assets/styles.css', 'assets/config.js', 'robots.txt', 'sitemap.xml', 'llms.txt', '_headers', '_redirects']) assert.ok(files.includes(f), f);
   // the feed: not behind a flag, the documented shape, and exactly what buildFeed gives for the build day
   const feed = JSON.parse(read(out, 'feed/v1/postings.json'));
   assert.deepEqual(feedProblems(feed), []);
@@ -148,9 +148,10 @@ test('a preview build has the feed and the questions index, with the sample sets
   assert.deepEqual(index, questionsIndex(setsForBuild(allSets, 'preview')));
   assert.deepEqual(index.sets.map((s) => [s.id, s.sample, s.total, s.free.length]), [['sunnybrook-hospital', true, 9, 4], ['sunnybrook-medicine', true, 12, 5]]);
   for (const view of index.sets) assert.deepEqual(Object.keys(view), ['id', 'scope', 'hospitalId', ...(view.scope === 'posting' ? ['postingId'] : []), 'title', 'generatedOn', 'sample', 'sources', 'total', 'free', 'locked'], view.id);
-  // besides draft guides, the questions index is the only file a preview adds today
+  // besides draft guides, a preview adds only the files of the flagged features
   const extra = builtFiles(out).filter((f) => !builtFiles(mainSite().out).includes(f) && !f.startsWith('guides/'));
-  assert.deepEqual(extra, [QUESTIONS_INDEX_PATH]);
+  assert.ok(extra.includes(QUESTIONS_INDEX_PATH));
+  assert.deepEqual(extra.filter((f) => !/^(questions|email|pass|practice|privacy|terms|sign-in)([./]|$)|^assets\/(site|email|pass|signin|practice|questions)\.js$/.test(f)), []);
 });
 
 test('a main launch build fails while the postal address is pending, and names the street line', () => {

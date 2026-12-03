@@ -1,5 +1,5 @@
-// Pure logic for the Ontario Extern Tracker. No DOM and no network.
-// Shared by the browser (app.js) and the tests (tests/logic.test.mjs).
+// Pure logic for Extern Insider. No DOM and no network.
+// Shared by the browser (home.js, posting.js), the build and the tests (tests/logic.test.mjs).
 
 export const TZ = 'America/Toronto';
 
@@ -225,7 +225,7 @@ export function icsForDeadline(entry, nowUtc = null) {
   const stamp = stampDate.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const esc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ontario Extern Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Extern Insider//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${entry.id}-${d}@extern-tracker.local`,
     `DTSTAMP:${stamp}`,
@@ -374,20 +374,23 @@ function openTo(entry) {
  * The feed for one Ontario date. options: { freshDays, siteUrl, maxApplyHostLength, generatedAt, sample },
  * the first three from shared/contract.json. Dates stay dates: no time of day is ever made up.
  */
-export function buildFeed(data, asOf, { freshDays = 2, siteUrl = '', maxApplyHostLength = 28, generatedAt = `${asOf}T00:00:00Z`, sample = false } = {}) {
+export function buildFeed(data, asOf, { freshDays = 2, siteUrl = '', maxApplyHostLength = 28, generatedAt = `${asOf}T00:00:00Z`, sample = data.sample === true } = {}) {
   const staleAfter = data.stale_after_days ?? 7;
   const entries = data.entries || [];
   const checkedOn = e => (isIsoDate(e.last_verified) ? e.last_verified : null);
   const freshUntil = day => (day ? addDays(day, freshDays) : null);
+  // Optional fields the live pipeline will fill (today only sample data has them): the time of the check, when
+  // the posting was first seen, its unit and a closing time the hospital states. Each is used only when well formed.
+  const stamp = e => (checkedOn(e) && ontarioDay(e.checked_at) === e.last_verified && e.checked_at !== e.last_verified ? e.checked_at : checkedOn(e));
+  const oldestStamp = list => (list.map(checkedOn).includes(null) ? null : list.map(stamp).sort()[0]);
 
   const byHospital = new Map(); // name -> its entries, in data order
   for (const e of entries) { const name = String(e.hospital ?? ''); byHospital.set(name, [...(byHospital.get(name) || []), e]); }
   const hospitals = [...byHospital].map(([name, list]) => {
-    const checks = list.map(checkedOn);
-    const oldest = checks.includes(null) ? null : checks.sort()[0]; // the oldest check among its postings
+    const oldest = oldestStamp(list); // the oldest check among its postings
     // v1 data is checked by hand, with dates only. The live pipeline will send 'auto' and a time.
     const { id, short_name, initials } = hospitalDisplay(name);
-    return { id, name, short_name, initials, city: list[0].location ?? null, region: list[0].region ?? null, last_checked: oldest, check_method: 'manual', fresh_until: freshUntil(oldest) };
+    return { id, name, short_name, initials, city: list[0].location ?? null, region: list[0].region ?? null, last_checked: oldest, check_method: 'manual', fresh_until: freshUntil(oldest && oldest.slice(0, 10)) };
   });
 
   const postings = entries.map(e => {
@@ -404,14 +407,14 @@ export function buildFeed(data, asOf, { freshDays = 2, siteUrl = '', maxApplyHos
       id: e.id,
       hospital_id: hospitalDisplay(e.hospital).id,
       title: e.program_name ?? '',
-      unit: null,       // not in v1 data
+      unit: typeof e.unit === 'string' && e.unit ? e.unit : null, // not in v1 data
       location: e.location ?? null,
       type: row.type(e),
       status: row.status,
       closes_on: row.dated && isIsoDate(e.deadline) ? e.deadline : null,
-      closes_at: null,  // v1 data has dates only
-      first_seen: null, // not in v1 data
-      last_checked: checked,
+      closes_at: row.dated && isIsoDate(e.deadline) && /^([01]\d|2[0-3]):[0-5]\d$/.test(e.closes_at || '') ? e.closes_at : null, // v1 data has dates only
+      first_seen: isIsoDate(e.first_seen) ? e.first_seen : null, // not in v1 data
+      last_checked: checked && stamp(e),
       check_method: 'manual',
       fresh_until: freshUntil(checked),
       apply_url: isPosting ? e.source_url : null,
@@ -430,7 +433,7 @@ export function buildFeed(data, asOf, { freshDays = 2, siteUrl = '', maxApplyHos
     schema: 1,
     generated_at: generatedAt,
     as_of: asOf,
-    oldest_check: entries.map(checkedOn).filter(Boolean).sort()[0] ?? null,
+    oldest_check: entries.filter(checkedOn).map(stamp).sort()[0] ?? null,
     stale_after_days: staleAfter,
     ...(sample && { sample: true }),
     hospitals,

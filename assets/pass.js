@@ -1,0 +1,68 @@
+// /pass and /pass/active. Buying is a redirect to Stripe's own checkout page: no card field and no Stripe
+// script is ever on this site. Only the server's webhook turns a pass on, so /pass/active asks the server.
+import { C, api, entitlement, show, store, track, fillEmail } from './site.js';
+
+const CHECKOUT = 'ei_checkout'; // set when the reader leaves for Stripe, so the return can be told apart
+const BUY = 'ei_buy';           // set when the reader pressed Buy and must sign in first
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function passPage(page) {
+  const from = new URLSearchParams(location.search).get('from');
+  const known = C.analytics.passViewedFrom.includes(from) ? from : null;
+  track('pass_viewed', { from: known });
+  const msg = page.querySelector('#pass-msg');
+  const email = page.querySelector('#pass-email');
+  const buy = page.querySelector('#buy');
+  const say = (text) => { msg.textContent = text; msg.hidden = false; };
+
+  const e = await entitlement();
+  if (e.hasPass) { location.replace('/pass/active'); return; }
+  if (store.get(CHECKOUT)) { store.del(CHECKOUT); track('purchase_cancelled'); say(C.web.passCancelled); }
+  if (e.signedIn && e.email) { email.value = e.email; email.readOnly = true; }
+
+  const checkout = async () => {
+    buy.disabled = true;
+    track('purchase_started', { from: known });
+    const r = await api('/api/checkout', {});
+    if (r.ok && typeof r.data.url === 'string') { store.set(CHECKOUT, '1'); location.assign(r.data.url); return; }
+    if (r.status === 409) { location.assign('/pass/active'); return; }
+    buy.disabled = false;
+    track('purchase_failed');
+    say(C.web.passCheckoutFailed);
+  };
+  // Back from signing in after pressing Buy: go on to the checkout page, as the reader asked.
+  if (e.signedIn && store.get(BUY)) { store.del(BUY); checkout(); return; }
+  store.del(BUY);
+
+  page.querySelector('#buy-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const address = email.value.trim();
+    if (!address || !email.checkValidity()) { say(C.web.signupFailed); email.focus(); return; }
+    // The roundup is its own choice: only a ticked box signs up, through the same signup route as every form.
+    if (page.querySelector('#roundup').checked) await api('/api/signup', { email: address, surface: 'web-pass-checkbox', consentVersion: C.email.consentVersion });
+    if (e.signedIn) { checkout(); return; }
+    store.set('ei_signin_email', address);
+    store.set(BUY, '1');
+    location.assign('/sign-in?next=/pass');
+  });
+}
+
+async function activePage(page) {
+  const paid = Boolean(store.get(CHECKOUT));
+  let e = await entitlement();
+  for (let i = 0; paid && !e.hasPass && i < 15; i += 1) { await sleep(2000); e = await entitlement(true); }
+  if (!e.hasPass) { show(page, paid && e.signedIn ? 'waiting' : 'none'); return; }
+  if (paid) {
+    store.del(CHECKOUT);
+    track('purchase_completed');
+    for (const el of page.querySelectorAll('[data-paid]')) el.hidden = false;
+  }
+  fillEmail(page, e.email);
+  if (e.email) page.querySelector('[data-signed-in-as]').textContent = C.web.signedInAs.replace('{email}', e.email);
+  show(page, 'active');
+}
+
+const pass = document.getElementById('pass-page');
+const active = document.getElementById('pass-active');
+if (pass) passPage(pass);
+if (active) activePage(active);

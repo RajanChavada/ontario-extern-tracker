@@ -1,0 +1,417 @@
+// Build-time pages for the flagged features: the pass, sign-in, practice questions, the email list and the
+// draft legal pages. flaggedPages() returns only the pages whose flag is on, so a build with a flag off has no
+// such file and nothing to link to. Copy comes from shared/contract.json. Question sets arrive here as public
+// views only (free questions, locked ones as counts): no locked text can be written from this file.
+import { esc, layout, logo, marked, senderLine, GUIDES_PATH } from './site-pages.mjs';
+import { fill, icon, smp, dateLong } from '../assets/render.js';
+
+const anyFlag = (flags) => Object.values(flags).some(Boolean);
+const price = (c) => c.pass.priceDisplay;
+const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
+// How a category reads in a count: "3 behavioural · 1 scenario · 1 prioritization".
+const COUNT_WORDS = { behavioural: ['behavioural', 'behavioural'], clinical_scenario: ['scenario', 'scenarios'], prioritization: ['prioritization', 'prioritization'] };
+const lockedLine = (locked) => locked.map((r) => `${r.count} ${COUNT_WORDS[r.category][r.count === 1 ? 0 : 1]}`).join(' · ');
+const lockedTotal = (set) => sum(set.locked, (r) => r.count);
+const mergeLocked = (sets) => Object.keys(COUNT_WORDS).map((category) => ({ category, count: sum(sets, (s) => sum(s.locked.filter((r) => r.category === category), (r) => r.count)) })).filter((r) => r.count);
+
+/** The quiet card that says what stays free before it says what is paid. `from` names the place for analytics. */
+export function passCard(c, lead, from, cls = '') {
+  const B = c.pass.buttons;
+  return `<div class="w-card passcard passrow${cls}">
+      <div>
+        <div class="row gap8 mb10"><span class="badge pass">${esc(c.web.passBadges.pass)}</span><span class="badge">${esc(c.web.passBadges.optional)}</span></div>
+        <h2>${esc(c.pass.title)}</h2>
+        <p>${esc(lead)} ${esc(fill(c.pass.cardBody, { price: price(c) }))} <b>${esc(c.pass.cardKeep)}</b> ${esc(c.pass.cardTail)}</p>
+      </div>
+      <div class="center"><a class="btn fit" href="/pass?from=${from}">${esc(B.see)}</a><a class="tlink" href="/sign-in">${esc(B.haveOne)}</a></div>
+    </div>`;
+}
+
+// ---------------------------------------------------------------- practice-question parts
+const freeRow = (q, set, c) => `<div class="fq"><span class="ty"><span>${esc(c.questions.categories[q.category].type)}</span>${smp(c, set.sample)}</span><p class="q">${esc(q.prompt)}</p><p class="from">${esc(c.questions.sourcedFromLead)} ${esc(q.from.note)}</p></div>`;
+const lockedRows = (set, c) => set.locked.map((r) => { const cat = c.questions.categories[r.category]; return `<div><span class="lk">${icon('lock')}</span><span class="t">${esc(cat.locked)}<small>${esc(fill(c.questions.lockedMore, { count: r.count, unit: cat.unit[r.count === 1 ? 0 : 1] }))}</small></span><span class="badge pass">${esc(c.web.passBadges.pass)}</span></div>`; }).join('');
+const sourcesLine = (sources, c, sample, cls = '', extra = '') => `<p class="disc${cls}"><b>${esc(c.questions.sourcedFromLead)}</b> ${sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}. ${smp(c, sample, c.web.sampleLinks)}${extra}</p>`;
+const howMade = (c, hospital, cls = '', id = '') => `<p class="disc${cls}"${id ? ` id="${id}"` : ''}><b>${esc(c.questions.howMadeLead)}</b> ${esc(fill(c.questions.howMade, { hospital }))}</p>`;
+const uniqueSources = (sets) => [...new Map(sets.flatMap((s) => s.sources).map((s) => [s.label, s])).values()];
+
+/** The practice-questions card on a posting page: the full card for desktop and the short one for a phone. */
+export function postingQuestionsCard(p, h, { contract: c, questions, flags }) {
+  const Q = c.questions;
+  const W = c.web;
+  const set = questions.sets.find((s) => s.scope === 'posting' && s.postingId === p.id);
+  if (!set) {
+    return `<div class="w-card passcard"><span class="badge">${esc(Q.notGeneratedBadge)}</span><h3 class="mt10">${esc(fill(Q.notGeneratedTitle, { hospital: h.short_name }))}</h3><p class="disc">${esc(Q.label)} ${esc(W.notGeneratedBody)}</p><a class="btn mt14" href="${questions.sets.some((s) => s.hospitalId === h.id) ? `/questions/${esc(h.id)}` : GUIDES_PATH}">${esc(questions.sets.some((s) => s.hospitalId === h.id) ? fill(W.allQuestionsFor, { hospital: h.short_name }) : Q.guideButton)}</a></div>`;
+  }
+  const free = set.free.length;
+  const locked = lockedTotal(set);
+  const made = dateLong(set.generatedOn);
+  const pass = flags.pass ? `<a class="btn" href="/pass?from=posting_block" data-pass-cta data-set="${esc(set.id)}">${esc(fill(c.pass.buttons.getWeb, { price: price(c) }))}</a>` : '';
+  return `<div class="w-card passcard qfull" data-question-set="${esc(set.id)}">
+          <div class="between mb10"><h3>${esc(W.nav.questions)}</h3><span class="badge">${esc(fill(W.freeOf, { free, total: set.total }))}</span></div>
+          <div class="plabel">${esc(Q.label)}<small>${esc(fill(W.generatedOn, { date: made }))} ${esc(fill(W.setSummaryPosting, { total: set.total, free, locked }))}</small></div>
+          ${sourcesLine(set.sources, c, set.sample, ' mt10')}
+          <div class="lab"><span>${esc(fill(W.freeSampleOf, { free, total: set.total }))}</span></div>
+          <div class="fqs">${set.free.map((q) => freeRow(q, set, c)).join('')}</div>
+          <div class="lab"><span>${esc(fill(W.lockedLab, { count: locked }))}</span></div>
+          <div class="set">${lockedRows(set, c)}</div>
+          ${howMade(c, h.short_name, ' howmade')}
+          ${pass}
+          <p class="tiny muted center mt10">${esc(c.pass.keepLine)} ${esc(c.pass.cardTail)} <a class="link" href="/questions/${esc(h.id)}">${esc(fill(W.allQuestionsFor, { hospital: h.short_name }))}</a></p>
+        </div>
+        <div class="card passcard qmini">
+          <a class="qmini-top" href="/practice?set=${esc(set.id)}">
+            <span class="between"><b class="rd qmini-title">${esc(Q.freeSample)} · ${free} of ${set.total}</b><span class="badge">${esc(Q.categories[set.free[0].category].type.toUpperCase())}</span></span>
+            <span class="qmini-sub">${esc(Q.label)}<br>${esc(fill(W.sourcedPublic, { date: made }))}</span>
+            <span class="qmini-q">${esc(set.free[0].prompt)}</span>
+            <span class="link qmini-more">${esc(fill(W.seeAllFree, { free }))}</span>
+          </a>
+          <a class="row qmini-lock" href="${flags.pass ? '/pass?from=locked_row' : `/questions/${esc(h.id)}`}"><span class="lk">${icon('lock')}</span><span class="t"><b>${esc(fill(W.moreWithPass, { count: locked, price: price(c) }))}</b><br>${esc(lockedLine(set.locked))}</span><span class="badge pass">${esc(W.passBadges.pass)}</span></a>
+        </div>`;
+}
+
+function hospitalQuestions(h, sets, { contract: c, flags }) {
+  const Q = c.questions;
+  const W = c.web;
+  const title = fill(W.questionsFor, { hospital: h.short_name });
+  const description = `${Q.label} What Extern Insider has generated for ${h.name}, the free sample, and where each question came from.`;
+  if (!sets.length) {
+    return layout({ title, description, nav: 'questions', flags, body: `<div class="w-page">
+    <p class="crumb"><a class="link" href="/hospitals">${esc(W.nav.hospitals)}</a> › ${esc(h.name)} › ${esc(W.nav.questions)}</p>
+    <h1 class="w-h1">${esc(title)}</h1>
+    <div class="plabel mt16">${esc(Q.label)}<small>${esc(W.notGeneratedBody)}</small></div>
+    <div class="box datebox"><span class="badge">${esc(Q.notGeneratedBadge)}</span><p class="mt8"><b>${esc(fill(Q.notGeneratedTitle, { hospital: h.short_name }))}</b></p><p class="disc mt8"><b>${esc(Q.howMadeLead)}</b> ${esc(Q.howMadeShort)}</p></div>
+    <a class="btn inline" href="${GUIDES_PATH}">${esc(Q.guideButton)}</a>
+  </div>` });
+  }
+  const wide = sets.find((s) => s.scope === 'hospital') || sets[0];
+  const total = sum(sets, (s) => s.total);
+  const free = sum(sets, (s) => s.free.length);
+  const locked = total - free;
+  const made = dateLong(sets.map((s) => s.generatedOn).sort().pop());
+  const read = dateLong(sets.flatMap((s) => s.sources.map((x) => x.fetched_on)).sort().pop());
+  const setsText = `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`;
+  const sample = sets.some((s) => s.sample);
+  const lockBadge = `<span class="row"><span class="lk">${icon('lock')}</span><span class="badge pass">${esc(W.passBadges.pass)}</span></span>`;
+  const setRow = (s) => `<tr><td class="role">${s.scope === 'posting' ? `<a class="link" href="/p/${esc(s.postingId)}">${esc(s.title)}</a>` : esc(s.title)}<br><span class="small muted fw4">${esc(s === wide ? W.setShownAbove : W.setOnPosting)}</span></td><td><b>${s.total}</b></td><td><b>${s.free.length}</b></td><td><b>${lockedTotal(s)}</b></td><td class="small">${esc(lockedLine(s.locked))}</td><td>${lockBadge}</td></tr>`;
+  const listRow = (s) => `<a href="${s.scope === 'posting' ? `/p/${esc(s.postingId)}` : flags.pass ? '/pass?from=locked_row' : '#how-made'}"><span class="lk">${icon('lock')}</span><span class="t">${esc(s === wide ? W.setHospitalWide.charAt(0).toUpperCase() + W.setHospitalWide.slice(1) : s.title)}: ${lockedTotal(s)} locked<small>${esc(lockedLine(s.locked))}</small></span><span class="badge pass">${esc(W.passBadges.pass)}</span></a>`;
+  const getPass = fill(c.pass.buttons.getWeb, { price: price(c) });
+  const passSide = flags.pass ? `<div class="w-card passcard hq-pass">
+          <div class="row gap8 mb10"><span class="badge pass">${esc(W.passBadges.pass)}</span></div>
+          <h3>${esc(fill(W.moreInPass, { count: locked, hospital: h.short_name }))}</h3>
+          <p class="mb12">${esc(price(c))}. ${esc(c.pass.keepLine)} ${esc(c.pass.cardTail)} ${esc(W.alsoInPass)}</p>
+          <ul class="w-list">${W.alsoInPassItems.map((t) => `<li>${icon('check', 's')}<span>${esc(t)}</span></li>`).join('')}</ul>
+          <div class="afree afree-mid"><span class="badge">${esc(c.pass.alwaysFreeBadge)}</span><br>${esc(c.pass.alwaysFree)}</div>
+          <a class="btn primary" href="/pass?from=hospital_questions" data-pass-cta>${esc(getPass)}</a>
+          <p class="tiny muted center mt12">${esc(W.onePassBoth)} <a class="link" href="/sign-in">${esc(c.pass.buttons.haveOne)}</a></p>
+        </div>` : '';
+  const body = `<div class="w-page hq fill" data-question-set="${esc(wide.id)}">
+    <p class="crumb"><a class="link" href="/hospitals">${esc(W.nav.hospitals)}</a> › ${esc(h.name)} › ${esc(W.nav.questions)}</p>
+    <div class="row gap12"><span class="mono">${esc(h.initials)}</span><h1><span class="d-only">${esc(title)}</span><span class="m-only">${esc(fill(W.questionsForMobile, { hospital: h.short_name }))}</span></h1>${smp(c, sample)}</div>
+    <div class="plabel">${esc(Q.label)}<small><span class="d-only">${esc(fill(W.generatedOn, { date: made }))} ${esc(fill(W.pagesLastRead, { hospital: h.short_name, date: read }))} ${esc(fill(W.setsSummary, { total, sets: setsText, free, locked }))}</span><span class="m-only">${esc(fill(W.generatedOn, { date: made }).replace(/\.$/, ''))} · ${total} questions in ${setsText}</span></small></div>
+    ${sourcesLine(uniqueSources(sets), c, sample, ' hq-sources', ` <a class="link m-only" href="#how-made">${esc(W.howMadeLink)}</a>`)}
+    <div class="w-grid">
+      <div>
+        <div class="lab"><span class="d-only">${esc(fill(W.freeSampleHospital, { free: wide.free.length, total: wide.total }))}</span><span class="m-only">${esc(c.questions.freeSample)} · ${esc(W.setHospitalWide)} · ${wide.free.length} of ${wide.total}</span></div>
+        <div class="fqs">${wide.free.map((q) => freeRow(q, wide, c)).join('')}</div>
+        <div class="lab locked"><span>${esc(W.lockedLabShort)}</span></div>
+        <div class="set hq-list">${sets.map(listRow).join('')}</div>
+      </div>
+      ${passSide}
+    </div>
+    <div class="lab all hq-sets"><span>${esc(fill(W.allSetsLab, { hospital: h.short_name }))}</span></div>
+    <table class="w-table sets hq-sets"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
+      <thead><tr>${[...W.setCols, ''].map((t) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead>
+      <tbody>${sets.map(setRow).join('')}${sets.length > 1 ? `<tr><td class="role">${esc(W.setAll)}</td><td><b>${total}</b></td><td><b>${free}</b></td><td><b>${locked}</b></td><td class="small">${esc(lockedLine(mergeLocked(sets)))}</td><td></td></tr>` : ''}</tbody>
+    </table>
+    <div class="grow hq-spacer"></div>
+    ${flags.pass ? `<a class="btn primary hq-buy" href="/pass?from=hospital_questions" data-pass-cta>${esc(getPass)}</a>` : ''}
+    ${howMade(c, h.short_name, ' hq-how mt14', 'how-made')}
+  </div>`;
+  return layout({ title, description, nav: 'questions', body, scripts: ['questions.js'], flags });
+}
+
+function questionsIndexPage({ contract: c, feed, questions, flags }) {
+  const Q = c.questions;
+  const W = c.web;
+  const withSets = feed.hospitals.map((h) => ({ h, sets: questions.sets.filter((s) => s.hospitalId === h.id) }));
+  const cards = withSets.filter((x) => x.sets.length).map(({ h, sets }) => {
+    const total = sum(sets, (s) => s.total); const free = sum(sets, (s) => s.free.length);
+    return `<div class="w-card"><h3><a class="link" href="/questions/${esc(h.id)}">${esc(fill(W.questionsFor, { hospital: h.short_name }))}</a> ${smp(c, sets.some((s) => s.sample))}</h3><p>${esc(fill(W.generatedOn, { date: dateLong(sets.map((s) => s.generatedOn).sort().pop()) }))} ${esc(fill(W.setsSummary, { total, sets: `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`, free, locked: total - free }))}</p>${sourcesLine(uniqueSources(sets), c, sets.some((s) => s.sample), ' mt8')}</div>`;
+  }).join('');
+  const none = withSets.filter((x) => !x.sets.length);
+  const body = `<div class="w-page">
+    <h1 class="w-h1">${esc(W.questionsIndexTitle)}</h1>
+    <div class="plabel mt16">${esc(Q.label)}<small>${questions.generated_on ? esc(fill(W.generatedOn, { date: dateLong(questions.generated_on) })) : esc(W.notGeneratedBody)}</small></div>
+    <div class="stack mt16">${cards}</div>
+    ${cards ? '' : `<p class="disc mt12">${esc(W.notGeneratedBody)}</p>`}
+    ${none.length ? `<h2 class="grp-h">${esc(Q.notGeneratedBadge.charAt(0) + Q.notGeneratedBadge.slice(1).toLowerCase())} (${none.length})</h2><div class="mlist plain">${none.map(({ h }) => `<a class="mrow" href="/questions/${esc(h.id)}"><span class="t">${esc(h.name)}</span></a>`).join('')}</div>` : ''}
+    <p class="disc mt14"><b>${esc(Q.howMadeLead)}</b> ${esc(Q.howMadeShort)}</p>
+  </div>`;
+  return layout({ title: `${W.questionsIndexTitle}: Ontario nursing extern interviews`, description: `${Q.label} Free samples for each hospital, with the public sources each set was generated from.`, nav: 'questions', body, flags });
+}
+
+function practicePage({ contract: c, flags }) {
+  const Q = c.questions;
+  const W = c.web;
+  const body = `<div class="w-page" id="practice" data-state="loading">
+    <p class="crumb"><a class="link" href="/questions">${esc(W.nav.questions)}</a><span id="set-crumb"></span></p>
+    <div class="row gap12"><h1 class="w-h1" id="set-title">${esc(fill(W.practiceSetTitle, { title: '' }).replace(/[:\s]+$/, ''))}</h1><span class="smp" id="set-sample" hidden>${esc(Q.sampleTag)}</span></div>
+    <div class="plabel mt16">${esc(Q.label)}<small id="set-meta">${esc(W.practiceLoading)}</small></div>
+    <p class="disc mt12"><b>${esc(Q.sourcedFromLead)}</b> <span id="set-sources">${esc(W.practiceSourcesFallback)}</span> <span class="smp" id="set-sample-links" hidden>${esc(W.sampleLinks)}</span></p>
+    <div class="w-grid mt18">
+      <div>
+        <div class="chips mb8" id="set-chips" role="group" aria-label="${esc(W.nav.questions)}"></div>
+        <div id="set-questions"></div>
+        <div id="set-locked"></div>
+      </div>
+      <div>
+        <div class="w-card">
+          <button class="btn primary" type="button" id="practice-start" hidden>${esc(W.practiceStart)}</button>
+          ${flags.pass ? `<a class="btn primary" id="practice-buy" href="/pass?from=locked_row" hidden>${esc(fill(c.pass.buttons.getWeb, { price: price(c) }))}</a>` : ''}
+          <p class="small muted mt14" id="practice-note"></p>
+          <p class="disc mt14 sepline wide-sep"><b>${esc(Q.howMadeLead)}</b> <span id="set-how">${esc(Q.howMadeShort)}</span> ${esc(Q.noAnswerKey)}</p>
+        </div>
+        <div class="w-card flat mt16" id="also" hidden><h3>${esc(W.alsoInYourPass)}</h3><ul class="w-list" id="also-list"></ul></div>
+      </div>
+    </div>
+  </div>`;
+  return layout({ title: `${W.nav.questions}: a practice set`, description: Q.label, nav: 'questions', body, scripts: ['practice.js'], flags, noindex: true });
+}
+
+// ---------------------------------------------------------------- the pass and sign-in
+const feats = (c, active) => c.web.passFeatures.map((f) => `<div class="feat">${icon(f.icon)}<div><b>${esc(f.title)}</b><span>${esc(active && f.activeBody ? f.activeBody : f.body)}</span></div></div>`).join('');
+const cantAndFree = (c, active) => `<div class="grid2 mt16">
+            <div class="w-card flat"><h3>${esc(c.web.passCantTitle)}</h3><ul class="w-list">${(active ? c.web.passCantActive : c.web.passCant).map((t) => `<li>${icon('x', 's')}<span>${esc(t)}</span></li>`).join('')}</ul></div>
+            <div class="w-card flat"><h3><span class="badge">${esc(c.pass.alwaysFreeBadge)}</span></h3><p>${esc(active ? c.web.passAlwaysFreeActive : c.web.passAlwaysFree)}</p></div>
+          </div>`;
+const bothPlaces = (c, cls) => `<div class="afree ${cls}"><b>${esc(c.pass.bothPlacesLead)}</b> ${esc(c.pass.bothPlaces)}</div>`;
+
+function passPage({ contract: c, flags }) {
+  const W = c.web;
+  const body = `<div class="w-page" id="pass-page">
+    <div class="row gap8 mb12"><span class="badge pass">${esc(W.passBadges.pass)}</span><span class="badge">${esc(W.passBadges.oneTime)}</span></div>
+    <h1 class="w-h1">${marked(c.pass.webTitle, c.pass.keepLine)}</h1>
+    <p class="lede">${esc(fill(c.pass.webLede, { price: price(c) }))}</p>
+    <p class="notice mb16" id="pass-msg" role="status" hidden></p>
+    <div class="w-grid">
+      <div>
+        <div class="w-card"><h3 class="mb14">${esc(W.passWhatYouGet)}</h3>${feats(c, false)}</div>
+        ${cantAndFree(c, false)}
+      </div>
+      <form class="w-card passcard" id="buy-form" novalidate>
+        <p class="small muted">${esc(c.pass.priceLabel)}</p>
+        <div class="rd price-amt">${esc(price(c))}</div>
+        <p class="mb16"><b>${esc(c.pass.keepLine)}</b> ${esc(W.passPriceLine)}</p>
+        <label class="field" for="pass-email">${esc(W.passEmailLabel)}</label>
+        <input class="input lg" id="pass-email" name="email" type="email" autocomplete="email" required placeholder="${esc(c.email.placeholder)}">
+        <label class="consent"><input class="chk" type="checkbox" id="roundup" name="roundup"><span>${esc(c.email.roundupCheckbox)} ${esc(c.email.roundupCheckboxSenderLead)} ${senderLine(c)}</span></label>
+        <button class="btn primary mt16" type="submit" id="buy">${esc(fill(c.pass.buttons.buyWeb, { price: price(c) }))}</button>
+        <p class="tiny muted mt12">${esc(W.passStripeNote)}</p>
+        <p class="tiny muted mt10 sepline"><span data-refund>${esc(c.pass.refundText)}</span> <a class="link" href="/terms">${esc(W.termsLink)}</a> · <a class="link" href="/privacy">${esc(W.privacyLink)}</a></p>
+        ${bothPlaces(c, 'mt14')}
+        <p class="center mt6"><a class="tlink" href="/sign-in">${esc(c.pass.buttons.haveOne)}</a></p>
+      </form>
+    </div>
+  </div>`;
+  return layout({ title: `${c.pass.name}: ${price(c)}, pay once`, description: fill(c.pass.webLede, { price: price(c) }), nav: 'pass', body, scripts: ['pass.js'], flags });
+}
+
+function passActivePage({ contract: c, flags }) {
+  const W = c.web;
+  const body = `<div class="w-page" id="pass-active" data-state="checking">
+    <div class="row gap8 mb12" data-when="active" hidden><span class="badge pass">${esc(W.nav.passActive)}</span><span class="small muted" data-signed-in-as></span></div>
+    <h1 class="w-h1"><span data-when="checking waiting">${esc(W.passActiveChecking)}</span><span data-when="active" hidden>${marked(c.pass.activeTitleWeb, 'Yours to keep.')}</span><span data-when="none" hidden>${esc(c.auth.noPassForEmail)}</span></h1>
+    <p class="lede" data-when="active" hidden><span data-paid hidden>${esc(W.passActivePaid)} </span>${esc(W.passActiveLede)}<span data-paid hidden> ${esc(W.passActiveReceipt)}</span></p>
+    <p class="lede" data-when="waiting" hidden>${esc(W.passActiveWaiting)}</p>
+    <div data-when="none" hidden><p class="lede">${esc(W.passActiveNone)}</p><p class="row gap12"><a class="btn fit" href="/sign-in?next=/pass/active">${esc(W.nav.signIn)}</a><a class="btn fit" href="/pass">${esc(c.pass.buttons.see)}</a></p></div>
+    <div class="w-grid" data-when="active" hidden>
+      <div>
+        <div class="w-card"><h3 class="mb14">${esc(W.passNowOpen)}</h3>${feats(c, true)}</div>
+        ${cantAndFree(c, true)}
+      </div>
+      <div class="w-card passcard">
+        <a class="btn primary" href="${flags.questions ? '/questions' : '/'}">${esc(c.pass.buttons.openQuestions)}</a>
+        <h3 class="app-h">${esc(W.appTitle)}</h3>
+        <ul class="w-list">${W.appSteps.map((t) => `<li>${icon('check', 's')}<span>${esc(t).replace('{email}', `<span data-email>${esc(W.yourEmail)}</span>`)}</span></li>`).join('')}</ul>
+        ${bothPlaces(c, 'mt14')}
+        <p class="tiny muted mt12 sepline"><span data-refund>${esc(c.pass.refundText)}</span> ${esc(fill(c.pass.webPaymentQuestions, { contactEmail: c.brand.contactEmail }))} · <a class="link" href="/terms">${esc(W.termsLink)}</a></p>
+      </div>
+    </div>
+  </div>`;
+  return layout({ title: `${c.pass.name}: your pass`, description: c.pass.activeTitleWeb, nav: 'pass', body, scripts: ['pass.js'], flags, noindex: true });
+}
+
+function signInPage({ contract: c, flags }) {
+  const W = c.web;
+  const A = c.auth;
+  const body = `<div class="w-page">
+    <div class="w-grid mid" id="signin" data-state="email">
+      <div class="w-card signin-card">
+        <h1 class="w-h1">${esc(A.signInTitleWeb)}</h1>
+        <p class="muted mb18">${esc(A.signInBodyWeb)}</p>
+        <form id="email-form" data-when="email" novalidate>
+          <label class="field" for="signin-email">${esc(W.signInEmailLabel)}</label>
+          <input class="input lg" id="signin-email" name="email" type="email" autocomplete="email" required placeholder="${esc(c.email.placeholder)}">
+          <button class="btn primary" type="submit">${esc(W.signInSendCode)}</button>
+        </form>
+        <form id="code-form" data-when="code nopass" novalidate hidden>
+          <label class="field" for="signin-email-shown">${esc(W.signInEmailLabel)}</label>
+          <div class="between gap10"><input class="input lg" id="signin-email-shown" type="email" readonly><button type="button" class="link" id="change-email">${esc(W.signInChange)}</button></div>
+          <div class="between"><label class="field" for="signin-code">${esc(W.signInCodeSent)}</label></div>
+          <div class="code">${'<span></span>'.repeat(A.codeLength)}<input id="signin-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="${A.codeLength}" pattern="[0-9]*" required></div>
+          <button class="btn primary" type="submit">${esc(W.nav.signIn)}</button>
+          <p class="center mt4"><button type="button" class="tlink" id="resend">${esc(W.signInResend)}</button></p>
+        </form>
+        <p class="msg" id="signin-msg" role="alert" hidden></p>
+        <div class="box nopass" data-when="nopass" hidden><b class="rd">${esc(A.noPassForEmail)}</b><br>${esc(W.noPassBody)} <a class="link" href="/pass">${esc(c.pass.buttons.see)}</a></div>
+      </div>
+      <div>
+        <div class="w-card flat"><h3>${esc(W.appBuyerTitle)}</h3><p>${esc(W.appBuyerBody)}</p></div>
+        ${bothPlaces(c, 'mt16')}
+        <p class="small muted mt16">${esc(W.noPassYet)} <a class="link" href="/pass">${esc(c.pass.buttons.see)}</a>. ${esc(A.signInOnlyEmail)}</p>
+      </div>
+    </div>
+  </div>`;
+  return layout({ title: A.signInTitleWeb, description: A.signInBodyWeb, nav: 'signIn', body, scripts: ['signin.js'], flags, noindex: true });
+}
+
+// ---------------------------------------------------------------- the email list
+const sentBy = (c) => `${esc(c.web.sentBy)} ${senderLine(c)}. ${esc(c.web.notSentByHospital)} <a class="link" href="/email">${esc(c.email.consentPageTitle)}</a>`;
+
+function emailPage({ contract: c, flags }) {
+  const E = c.email;
+  const text = (t) => esc(fill(t, { postal: c.address.postal, contactEmail: c.brand.contactEmail }));
+  const [last, ...firstFour] = [...E.consentPageCards].reverse();
+  const body = `<div class="w-page">
+    <h1 class="w-h1">${esc(E.consentPageTitle)}</h1>
+    <p class="lede tight">${esc(E.consentPageIntro)}</p>
+    <div class="grid2 g20">${firstFour.reverse().map((card) => `<div class="w-card"><h3>${esc(card.title)}</h3><p>${text(card.body)}</p></div>`).join('')}</div>
+    <div class="w-card passrow mt20">
+      <div>
+        <h3>${esc(last.title)}</h3>
+        <p>${text(last.body)}</p>
+        <div class="consent mt14"><span class="chk" aria-hidden="true"></span><span><b>${esc(c.web.optionalExtraLead)}</b> ${esc(c.web.optionalExtra)}</span></div>
+      </div>
+      <a class="btn fit" href="/email/unsubscribe">${esc(E.unsubscribeButton)}</a>
+    </div>
+  </div>`;
+  return layout({ title: `${E.consentPageTitle}: Extern Insider emails`, description: E.consentPageIntro, nav: 'email', body, flags });
+}
+
+function emailSentPage({ contract: c, flags }) {
+  const E = c.email;
+  const W = c.web;
+  const body = `<div class="w-page sent fill">
+    <div class="hero-c">
+      ${logo(88)}
+      <h1>${marked(E.sentTitleWeb, 'your inbox.')}</h1>
+      <p class="muted">${esc(E.sentBody).replace('{email}', `<b class="navy" data-email>${esc(W.yourAddress)}</b>`)}</p>
+    </div>
+    <div class="box">
+      <div class="lab">${esc(W.signedUpForTitle)}</div>
+      <ul class="ticks">${E.signedUpFor.map((t) => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('')}</ul>
+    </div>
+    <div class="grow hq-spacer"></div>
+    <a class="btn primary mt20" href="/">${esc(W.backToPostings)}</a>
+    <p class="center mt4"><a class="tlink" href="/#signup">${esc(W.differentAddress)}</a></p>
+    <p class="tiny muted center">${senderLine(c)} · <a class="link" href="/email">${esc(E.consentPageTitle)}</a></p>
+  </div>`;
+  return layout({ title: E.sentTitleWeb, description: E.consentText, nav: 'email', body, scripts: ['email.js'], flags, noindex: true });
+}
+
+function emailConfirmedPage({ contract: c, flags }) {
+  const E = c.email;
+  const W = c.web;
+  const body = `<div class="w-page" id="confirm" data-state="pending">
+    <div class="w-grid mid">
+      <div>
+        ${logo(96, 'logo confirm-logo')}
+        <h1 class="w-h1 confirm-h1"><span data-when="pending">${esc(W.confirming)}</span><span data-when="ok" hidden>${marked(E.confirmedTitle, "That's it.")}</span><span data-when="failed" hidden>${esc(W.confirmFailed)}</span></h1>
+        <p class="confirm-p" data-when="ok" hidden>${esc(E.confirmedBody).replace('{email}', `<b class="navy" data-email>${esc(W.yourAddress)}</b>`)}</p>
+        <p class="confirm-p" data-when="failed" hidden>${esc(W.confirmFailedBody)}</p>
+        <a class="btn primary inline" href="/">${esc(W.seeOpenPostings)}</a>
+      </div>
+      <div class="w-card">
+        <h3>${esc(W.whatYoullGetTitle)}</h3>
+        <ul class="w-list">${W.whatYoullGet.map((t) => `<li>${icon('check', 's')}<span>${esc(t)}</span></li>`).join('')}</ul>
+        <p class="small muted mt12">${sentBy(c)}</p>
+      </div>
+    </div>
+    ${flags.pass ? passCard(c, c.pass.cardLeadConfirmed, 'home_card', ' after-grid') : ''}
+  </div>`;
+  return layout({ title: E.confirmedTitle, description: E.consentText, nav: 'email', body, scripts: ['email.js'], flags, noindex: true });
+}
+
+function unsubscribePage({ contract: c, flags }) {
+  const W = c.web;
+  const body = `<div class="w-page prose" id="unsubscribe" data-state="ready">
+    <h1 class="w-h1">${esc(W.unsubscribeTitle)}</h1>
+    <p class="lede tight">${esc(W.unsubscribeBody)}</p>
+    <p data-when="ready"><button class="btn primary fit" type="button" id="unsubscribe-go">${esc(W.unsubscribeAction)}</button></p>
+    <p class="notice" data-when="notoken" hidden>${esc(W.unsubscribeNoToken)}</p>
+    <p class="notice" data-when="done" role="status" hidden>${esc(W.unsubscribeDone)}</p>
+    <p class="notice" data-when="failed" role="alert" hidden>${esc(fill(W.unsubscribeFailed, { contactEmail: c.brand.contactEmail }))}</p>
+    <p class="small muted mt16">${sentBy(c)}</p>
+  </div>`;
+  return layout({ title: W.unsubscribeTitle, description: W.unsubscribeBody, nav: 'email', body, scripts: ['email.js'], flags, noindex: true });
+}
+
+// ---------------------------------------------------------------- draft legal pages (owner and a lawyer must review)
+function legalPage(kind, { contract: c, flags }) {
+  const who = `${c.brand.sender}, ${c.address.postal}. Contact: ${c.brand.contactEmail}.`;
+  const sections = kind === 'privacy' ? [
+    ['Who we are', `Extern Insider is run by ${who} We are independent and not part of any hospital.`],
+    ['Reading the list', 'You can read every posting without an account. We count visits and clicks with Umami, which sets no cookies and stores nothing that identifies you.'],
+    ['Email roundup', 'If you sign up, we keep your email address, the date and time you signed up, the form you used and the consent text you saw. We use the address only to send the roundup. Every email has an unsubscribe link.'],
+    ['The pass', 'If you buy a pass, we keep the email you signed in with and a record that the pass is on or off. Stripe takes the payment on its own page. We never see or store your card number. In the iPhone app, Apple takes the payment.'],
+    ['Signing in', 'We email a 6-digit code and set one cookie that keeps you signed in. We do not use it to follow you around the site.'],
+    ['Sharing', 'We do not sell your details or share them with a hospital, a school or an advertiser. Our email, hosting and payment providers handle them only to run the service.'],
+    ['Your choices', `You can unsubscribe at any time, and you can ask us to delete your account and your email by writing to ${c.brand.contactEmail}.`],
+  ] : [
+    ['What this site is', 'Extern Insider lists public nursing extern postings from Ontario hospitals and links to each hospital\'s own posting. It is not a job board and it never takes an application. It is not affiliated with any hospital.'],
+    ['Check the hospital\'s page', 'We check each posting and show when we last looked, but a hospital can change or close a posting at any time. The hospital\'s page is the final word.'],
+    ['Practice questions', `${c.questions.label} They are generated by Extern Insider from public sources. No hospital wrote, saw or approved them, and there is no answer key.`],
+    [c.pass.name, `The pass is one payment of ${c.pass.priceDisplay}. It has no end date and nothing renews. It opens the pass on this website and in the iPhone app for the email you buy with. It does not change your odds with any hospital.`],
+    ['Refunds', c.pass.refundText],
+    ['Contact', who],
+  ];
+  const title = kind === 'privacy' ? c.web.privacyTitle : c.web.termsTitle;
+  const body = `<div class="w-page prose">
+    <p class="draft" role="note">${esc(c.legal.draftBanner)}</p>
+    <h1 class="w-h1">${esc(title)}</h1>
+    ${sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('\n    ')}
+  </div>`;
+  return layout({ title: `${title}: Extern Insider`, description: `${title} for Extern Insider, the independent tracker of Ontario nursing extern postings.`, body, flags });
+}
+
+/**
+ * Every page behind a flag, for this build's flags (architecture 10.1). Each item is { file, path, html, noindex }.
+ * ctx is the build's pageContext: { build, contract, feed, questions, site, today }.
+ */
+export function flaggedPages(ctx) {
+  const flags = ctx.build.flags;
+  const c = { ...ctx, flags };
+  const pages = [];
+  const add = (path, html, noindex = false) => pages.push({ file: `${path.slice(1)}.html`, path, html, noindex });
+  if (flags.signup) {
+    add('/email', emailPage(c));
+    add('/email/sent', emailSentPage(c), true);
+    add('/email/confirmed', emailConfirmedPage(c), true);
+    add('/email/unsubscribe', unsubscribePage(c), true);
+  }
+  if (flags.questions) {
+    add('/questions', questionsIndexPage(c));
+    for (const h of ctx.feed.hospitals) add(`/questions/${h.id}`, hospitalQuestions(h, ctx.questions.sets.filter((s) => s.hospitalId === h.id), c));
+    add('/practice', practicePage(c), true);
+  }
+  if (flags.pass) {
+    add('/pass', passPage(c));
+    add('/pass/active', passActivePage(c), true);
+    add('/sign-in', signInPage(c), true);
+  }
+  if (anyFlag(flags)) {
+    add('/privacy', legalPage('privacy', c));
+    add('/terms', legalPage('terms', c));
+  }
+  return pages;
+}

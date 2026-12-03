@@ -6,10 +6,11 @@
 //   {{shn.deadline|date}}  {{shn.pay_text}}  {{humber.postings.length}}  {{shn|status}}  {{shn|checked}}  {{shn.source_url}}
 // Every entry a post uses must be listed in its front matter `facts`. Unknown entries or fields fail the build.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { status, formatDate, daysBetween, sortEntries, openSummary, shownDeadline, countHospitals } from '../assets/logic.js';
+import { status, formatDate, daysBetween, openSummary, countHospitals } from '../assets/logic.js';
+import { fill, icon, smp, homeLists, homePeek, checkLine, postingMain, viewRows, stampParts, checkedShort, monthDay } from '../assets/render.js';
 
 export const GUIDES_PATH = '/guides'; // hub URL; posts are GUIDES_PATH/<slug>. Change here only, before anything is indexed.
-export const ORG_NAME = 'Ontario Extern Tracker';
+export const ORG_NAME = 'Extern Insider';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const longDate = (iso) => formatDate(iso).replace(/^\w+, /, ''); // "Nov 23, 2026"
@@ -153,19 +154,102 @@ export function ldScript(nodes) {
 }
 
 // ---------------------------------------------------------------- pages
-const head = ({ title, description, extra = '' }) => `<!doctype html>
+// The build hands over what every page frame needs, once: the contract, the feed, the flags and the day.
+const SITE = { contract: null, feed: null, flags: {}, today: '' };
+export function configureSite({ contract, feed, build, today }) { Object.assign(SITE, { contract, feed, flags: build.flags, today }); }
+const anyFlag = (flags) => Object.values(flags || {}).some(Boolean);
+
+/** "Rajan Chavada, Extern Insider, <postal address> · <contact email>": who sends the email, under every form. */
+export const senderLine = (c) => `${esc(c.brand.sender)}, ${esc(c.address.postal)} · ${esc(c.brand.contactEmail)}`;
+/** Wraps one phrase of a title in <mark>, the yellow highlight. */
+export const marked = (text, phrase) => esc(text).replace(esc(phrase), `<mark>${esc(phrase)}</mark>`);
+export const logo = (size, cls = 'logo') => `<img class="${cls}" src="/assets/brand/logo.png" alt="" width="${size}" height="${size}">`;
+
+const NAV = [['openings', '/', null], ['hospitals', '/hospitals', null], ['questions', '/questions', 'questions'], ['pass', '/pass', 'pass'], ['email', '/email', 'signup'], ['signIn', '/sign-in', 'pass']];
+const navLinks = (nav, flags, cls = '') => NAV.filter(([, , flag]) => !flag || flags[flag])
+  .map(([key, href]) => `<a${cls ? ` class="${cls}"` : ''} href="${href}" data-nav="${key}"${key === nav ? ' aria-current="page"' : ''}>${esc(SITE.contract.web.nav[key])}</a>`).join('');
+
+export function header({ nav = '', flags = SITE.flags } = {}) {
+  return `<header class="site-head"><a class="brand" href="/">${logo(42)}<span class="wordmark rd">${esc(SITE.contract.brand.name)}</span></a><nav class="site-nav" aria-label="Site">${navLinks(nav, flags)}</nav></header>`;
+}
+
+export function footer({ nav = '', flags = SITE.flags } = {}) {
+  const c = SITE.contract;
+  const W = c.web;
+  const { day } = stampParts(SITE.feed.oldest_check);
+  const links = [
+    anyFlag(flags) && `<a class="link" href="/privacy">${esc(W.privacyLink)}</a>`,
+    anyFlag(flags) && `<a class="link" href="/terms">${esc(W.termsLink)}</a>`,
+    flags.signup && `<a class="link" href="/email">${esc(c.email.consentPageTitle)}</a>`,
+    anyFlag(flags) && `<a class="link" href="mailto:${esc(c.brand.contactEmail)}">${esc(W.contactLink)}</a>`,
+    anyFlag(flags) && senderLine(c),
+    `<a class="link" href="${GUIDES_PATH}">${esc(W.guidesLink)}</a>`,
+    `<a class="link" href="/what-is-a-clinical-extern-ontario">${esc(W.explainerLink)}</a>`,
+  ].filter(Boolean).join(' · ');
+  return `<footer class="w-foot">
+  <nav class="foot-nav" aria-label="Site, on a phone">${navLinks(nav, flags, 'tlink')}</nav>
+  <div class="foot-top"><span>${esc(fill(c.brand.independentLine, { count: SITE.feed.hospitals.length }))}</span><span class="nowrap">${esc(SITE.feed.sample ? W.sampleData : day ? fill(W.lastFullCheck, { date: monthDay(day) }) : '')}</span></div>
+  <p class="foot-links">${links}${flags.pass ? ` <button type="button" class="tlink" data-sign-out hidden>${esc(W.nav.signOut)}</button>` : ''}</p>
+</footer>`;
+}
+
+/** The script every page loads: site.js when a feature is on (header state, signup forms), else analytics only. */
+const baseScript = (flags) => (flags.pass || flags.signup ? 'site.js' : 'article.js');
+const scriptTags = (names) => names.map((name) => `<script type="module" src="/assets/${name}"></script>`).join('\n  ');
+
+/**
+ * One page. Every generated page goes through here, so each has the same head, header, <main> and footer.
+ * nav: the key of the current nav item. scripts: page modules under /assets. head: extra head markup (JSON-LD).
+ * noindex: keep the page out of search results (account, checkout and email-link pages).
+ */
+export function layout({ title, description, nav = '', body, scripts = [], flags = SITE.flags, head = '', noindex = false, mainClass = '' }) {
+  return `<!doctype html>
 <html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="${SITE.contract.tokens.paper}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/styles.css">
-  <script type="module" src="/assets/article.js"></script>${extra}
-</head>`;
+  ${scriptTags([baseScript(flags), ...scripts])}${head ? '\n  ' + head : ''}
+</head>
+<body>
+${header({ nav, flags })}
+<main${mainClass ? ` class="${mainClass}"` : ''}>
+${body}
+</main>
+${footer({ nav, flags })}
+</body>
+</html>
+`;
+}
 
-const nav = `<p class="crumbs"><a href="/">Ontario Extern Tracker</a> · <a href="${GUIDES_PATH}">Guides</a></p>`;
+/** Header, footer and scripts for the hand-written pages (index.html, 404.html, the explainer), by placeholder. */
+export function fillShell(html, { nav = '', scripts = [], flags = SITE.flags } = {}) {
+  for (const mark of ['<!--site-scripts-->', '<!--site-header-->', '<!--site-footer-->']) if (!html.includes(mark)) throw new Error(`a hand-written page is missing ${mark}`);
+  return html.replace('<!--site-scripts-->', scriptTags([baseScript(flags), ...scripts])).replace('<!--site-header-->', header({ nav, flags })).replace('<!--site-footer-->', footer({ nav, flags }));
+}
+
+/** Design tokens: every custom property in styles.css must equal its value in the contract. One line per problem. */
+export function tokenProblems(css, tokens) {
+  const want = new Map();
+  const kebab = (k) => k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
+  const walk = (obj, prefix) => { for (const [k, v] of Object.entries(obj)) { if (v && typeof v === 'object') walk(v, `${prefix}${kebab(k)}-`); else want.set(`--${prefix}${kebab(k)}`, typeof v === 'number' ? `${v}px` : String(v)); } };
+  walk(tokens, '');
+  const norm = (v) => v.toLowerCase().replace(/\s+/g, '');
+  const have = new Map([...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}]+)[;}]/g)].map((m) => [m[1], m[2].trim()]));
+  const problems = [];
+  for (const [name, value] of want) {
+    if (!have.has(name)) problems.push(`design token ${name} is missing from assets/styles.css (the contract says ${value})`);
+    else if (norm(have.get(name)) !== norm(value)) problems.push(`design token ${name} is ${have.get(name)} in assets/styles.css, the contract says ${value}. Fix: change one so they match (shared/contract.json "tokens" is the owner).`);
+  }
+  for (const name of have.keys()) if (!want.has(name) && !name.startsWith('--font-')) problems.push(`custom property ${name} in assets/styles.css is not a design token in shared/contract.json. Fix: add it to "tokens" or remove it.`);
+  return problems;
+}
+
+const crumbs = `<p class="crumbs"><a href="/">${ORG_NAME}</a> · <a href="${GUIDES_PATH}">Guides</a></p>`;
 
 /** Entries a post uses, with their current check dates: the Sources list. */
 function sourcesFor(post, data) {
@@ -196,10 +280,8 @@ export function renderPost(post, data, today, site) {
     ] },
     faqNode(url, faqs),
   ]);
-  return `${head({ title: post.title, description: post.description, extra: '\n  ' + ld })}
-<body>
-<article class="article">
-  ${nav}
+  return layout({ title: post.title, description: post.description, head: ld, body: `<article class="article">
+  ${crumbs}
   <h1>${esc(post.title)}</h1>
   <p class="answer"><strong>Short answer:</strong> ${answer}</p>
   <p class="src">Published ${longDate(post.date_published)}${post.date_modified !== post.date_published ? `, updated ${longDate(post.date_modified)}` : ''}. Hospital facts last checked ${longDate(checked)} on each hospital's own page (linked below). Not affiliated with any hospital or Ontario Health.</p>
@@ -208,11 +290,8 @@ export function renderPost(post, data, today, site) {
 ${body}
   <h2>Sources</h2>
   <ul class="sources">${facts.map((e) => `<li><a href="${esc(e.source_url)}" rel="noopener">${esc(e.hospital)}: ${esc(e.program_name)}</a> <span class="src">(${esc(status(e, today, data.stale_after_days).label)}, checked ${longDate(e.last_verified)})</span></li>`).join('')}</ul>
-  <a class="btn cta" href="/">Check open extern postings and your criteria →</a>
-</article>
-</body>
-</html>
-`;
+  <a class="btn cta" href="/">Check open extern postings →</a>
+</article>` });
 }
 
 /** Hub: every guide, newest first. `extraGuides` are standalone guide pages (e.g. the extern explainer). */
@@ -227,18 +306,13 @@ export function renderHub(posts, extraGuides, site) {
     { '@type': 'CollectionPage', '@id': `${url}#page`, url, name: 'Guides for Ontario nursing externs', isPartOf: { '@id': `${site}/#website` },
       hasPart: items.map((i) => ({ '@type': 'Article', headline: i.title, url: `${site}${i.href}`, dateModified: i.date })) },
   ]);
-  return `${head({ title: 'Guides for Ontario nursing externs: pay, talent pools, deadlines', description: 'Short, sourced answers about nursing externships at Ontario hospitals: what externs are, talent pools vs real vacancies, closing dates and criteria. Facts come from hospitals\' own pages.', extra: '\n  ' + ld })}
-<body>
-<article class="article">
-  <p class="crumbs"><a href="/">Ontario Extern Tracker</a></p>
+  return layout({ title: 'Guides for Ontario nursing externs: pay, talent pools, deadlines', description: 'Short, sourced answers about nursing externships at Ontario hospitals: what externs are, talent pools vs real vacancies, closing dates and criteria. Facts come from hospitals\' own pages.', head: ld, body: `<article class="article">
+  <p class="crumbs"><a href="/">${ORG_NAME}</a></p>
   <h1>Guides for Ontario nursing externs</h1>
   <p>Short answers to the questions students ask about extern postings. Every fact links to the hospital's own page and shows when we checked it.</p>
   <ul class="guide-list">${items.map((i) => `<li><a href="${esc(i.href)}"><strong>${esc(i.title)}</strong></a><br><span class="src">${esc(i.description)} Updated ${longDate(i.date)}.</span></li>`).join('')}</ul>
   <a class="btn cta" href="/">See which extern postings are open now →</a>
-</article>
-</body>
-</html>
-`;
+</article>` });
 }
 
 // ---------------------------------------------------------------- home page, rendered at build time
@@ -254,35 +328,83 @@ export function staticIntro(data, today) {
   return { standfirst, dateline };
 }
 
-/** Listings as plain HTML (the script replaces it with the interactive version on load). */
-export function staticResults(data, today) {
-  const host = (u) => { try { return new URL(u).host; } catch { return ''; } };
-  const sorted = sortEntries(data.entries, today);
-  const st = (e) => status(e, today, data.stale_after_days);
-  const row = (e) => {
-    const s = st(e);
-    const dl = shownDeadline(e, today);
-    const live = s.group === 0;
-    const link = live
-      ? `<a class="btn" href="${esc(e.source_url)}" rel="noopener">View posting</a>`
-      : `<a class="sec" href="${esc(e.source_url)}" rel="noopener">${e.source_kind !== 'posting' ? 'Hospital page' : s.group === 4 ? 'Expired posting' : 'View posting'}</a>`;
-    return `
-    <article class="row${s.group === 4 ? ' is-closed' : ''}">
-      <div class="c-hosp"><h3 class="name">${esc(e.hospital)}</h3><p class="meta">${esc(e.location)} · ${esc(e.program_name)}</p></div>
-      <div class="c-status"><p class="status">${esc(s.label)}</p>${s.detail ? `<p class="meta">${esc(s.detail)}</p>` : ''}<p class="meta checked">Checked ${esc(shortDate(e.last_verified))}</p></div>
-      <div class="c-when"><div class="c-close">${dl ? `Closes ${esc(longDate(dl.date))}` : live ? 'No closing date shown' : ''}</div><div class="c-pay">${e.pay_text ? esc(e.pay_text) : ''}</div></div>
-      <div class="c-actions"><div class="c-act">${link}</div><p class="src">Source: ${esc(host(e.source_url))}</p></div>
-    </article>`;
-  };
-  const section = (title, items) => items.length ? `
-  <section class="section">
-    <h2 class="section-h">${title} <span class="n">${items.length}</span></h2>
-    <div class="rows">${items.map(row).join('')}</div>
-  </section>` : '';
-  return section('Taking applications', sorted.filter((e) => st(e).group === 0))
-    + section('Not open now, or no live posting linked', sorted.filter((e) => [1, 2].includes(st(e).group)))
-    + section("Unconfirmed: check the hospital's posting", sorted.filter((e) => st(e).group === 3))
-    + section('Closed', sorted.filter((e) => st(e).group === 4));
+/** A signup form. Pressing the button is the consent, so there is no checkbox. The sender line sits under it. */
+export function signupForm(c, surface) {
+  const id = `email-${surface}`;
+  const input = (cls) => `<input class="input${cls}" id="${id}" name="email" type="email" autocomplete="email" required placeholder="${esc(c.email.placeholder)}">`;
+  const casl = `${esc(c.email.consentText)} ${senderLine(c)} · <a class="link" href="/privacy">${esc(c.web.privacyLink)}</a>`;
+  const msg = '<p class="msg" data-signup-msg role="alert" hidden></p>';
+  if (surface === 'web-mobile') {
+    return `<div class="box m-signup m-only" id="signup"><label class="row" for="${id}">${icon('mail', 's')}${esc(c.web.signupTitleMobile)}</label><form class="row gap8" data-signup="${surface}" novalidate>${input('')}<button class="btn sm primary" type="submit">${esc(c.email.buttons.webMobile)}</button></form>${msg}<p class="tiny muted mt6" data-casl>${casl}</p></div>`;
+  }
+  return `<div class="d-only"><form class="w-form" data-signup="${surface}" novalidate><label class="sr" for="${id}">${esc(c.web.emailLabel)}</label>${input('')}<button class="btn primary" type="submit">${icon('mail')}${esc(c.email.buttons.web)}</button></form>${msg}<p class="casl" data-casl>${casl}</p></div>`;
+}
+
+/** The home page's <main>: headline, signup (flag signup), the lists, the pass card (flag pass, handed in). */
+export function renderHomeMain({ feed, today, contract: c, flags, passCard = '', poolGuide = GUIDES_PATH }) {
+  const count = feed.hospitals.length;
+  const title = fill(c.brand.heroTitle, { count });
+  const tail = title.slice(title.lastIndexOf(', ') + 2);
+  return `  <div class="w-hero">
+    <div>
+      <h1>${marked(title, tail)}</h1>
+      <p class="which"><a class="tlink" href="/hospitals">${esc(fill(c.web.whichHospitals, { count }))}</a><span class="muted m-only" id="check-line">· ${esc(checkLine(feed, today, c, true))}</span></p>
+      <p class="lead d-only">${esc(c.brand.heroLead)}</p>
+      ${flags.signup ? signupForm(c, 'web-home') : ''}
+    </div>
+    <div class="w-peek" id="peek">${logo(150)}${homePeek(feed, today, c)}</div>
+  </div>
+  <div class="w-sec">
+    <div id="results" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide })}
+    </div>
+    ${flags.signup ? signupForm(c, 'web-mobile') : ''}
+    ${passCard}
+  </div>`;
+}
+
+/** /p/{id}: the posting on the left, the practice-questions card (handed in, flag questions) on the right. */
+export function renderPosting(p, { feed, today, contract: c, flags, questionsCard = '', cal = '' }) {
+  const h = feed.hospitals.find((x) => x.id === p.hospital_id);
+  const contact = anyFlag(flags) ? `mailto:${c.brand.contactEmail}` : '';
+  const body = `<div class="w-page">
+    <p class="crumb"><a class="link" href="/">${esc(c.web.nav.openings)}</a> › ${esc(h.name)} › ${esc(p.title)}</p>
+    <div class="w-grid">
+      <div class="pcol" id="posting-main" data-posting="${esc(p.id)}" data-as-of="${today}" data-cal="${esc(cal)}" data-contact="${esc(contact)}">
+          ${postingMain(p, h, feed, today, c, { cal, contact })}
+      </div>
+      ${questionsCard ? `<div class="qside">${questionsCard}</div>` : ''}
+      ${flags.signup ? `<p class="pemail"><a class="tlink" href="/#signup">${esc(c.web.signupTitleMobile)}</a></p>` : ''}
+    </div>
+  </div>`;
+  return layout({
+    title: `${p.title}, ${h.name}: closing date and how to apply`,
+    description: `${p.title} at ${h.name}: the closing date the hospital published, when we last checked it, and the link to the hospital's own posting.`,
+    nav: 'openings', body, scripts: ['posting.js', ...(questionsCard ? ['questions.js'] : [])], flags,
+  });
+}
+
+/** /hospitals: every hospital we check, what we list for it and when we last looked. */
+export function renderHospitals({ feed, today, contract: c, flags }) {
+  const W = c.web;
+  const v = viewRows(feed, today);
+  const rows = feed.hospitals.map((h) => {
+    const mine = v.rows.filter((r) => r.h.id === h.id);
+    const open = mine.filter((r) => r.st.status === 'open').length;
+    const text = `${mine.length} listed, ${open} open`;
+    const link = flags.questions ? `<a class="link" href="/questions/${esc(h.id)}">${esc(W.nav.questions)}</a>` : '';
+    return {
+      tr: `<tr><td class="role">${esc(h.name)} ${smp(c, feed.sample)}</td><td>${esc(h.city || '')}</td><td>${esc(text)}</td><td class="muted">${esc(checkedShort(h.last_checked, today))}</td><td>${link}</td></tr>`,
+      m: `<a class="mrow" href="/p/${esc(mine[0].p.id)}"><span class="t">${esc(h.name)}<small>${esc(h.city || '')} · ${esc(text)} · checked ${esc(checkedShort(h.last_checked, today).toLowerCase())}</small></span></a>`,
+    };
+  });
+  const title = fill(W.hospitalsTitle, { count: feed.hospitals.length });
+  const body = `<div class="w-page">
+    <h1 class="w-h1">${esc(title)}</h1>
+    <p class="lede tight">${esc(W.hospitalsLede)} ${esc(checkLine(feed, today, c))}</p>
+    <table class="w-table hosp"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><thead><tr>${[...W.hospitalCols, ''].map((t) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => r.tr).join('')}</tbody></table>
+    <div class="mlist">${rows.map((r) => r.m).join('')}</div>
+  </div>`;
+  return layout({ title: `${title}: Ontario nursing extern postings`, description: `The ${feed.hospitals.length} Ontario hospitals whose nursing extern postings Extern Insider checks, with the date of the last check.`, nav: 'hospitals', body, flags });
 }
 
 // ---------------------------------------------------------------- llms.txt
@@ -295,7 +417,7 @@ export function llmsTxt({ site, data, today, posts, guides }) {
 Data: last full check ${data.dataset_checked}. ${data.entries.length} listings at ${countHospitals(data.entries)} hospitals. On ${today}: ${sum.hospitals} hospitals (${sum.listings} listings) taking applications. Listings are re-checked at least every ${data.stale_after_days ?? 7} days; a listing not re-checked within ${data.stale_after_days ?? 7} days is marked Unconfirmed, never Open. Talent pools are labelled as talent pools, never as vacancies.
 
 ## Main pages
-- [Ontario extern postings: what's open, closing dates and criteria](${site}/): the tracker, with per-listing status, closing date, pay and a criteria check
+- [Ontario extern postings: what's open, closing dates and criteria](${site}/): the tracker, with per-listing status, closing date, the date of the last check and a link to the hospital's own posting
 - [What is a clinical extern in Ontario?](${site}/what-is-a-clinical-extern-ontario): extern vs clinical placement vs Nursing Graduate Guarantee, recruiting windows, typical requirements
 - [Guides](${site}${GUIDES_PATH}): short sourced answers for nursing students
 

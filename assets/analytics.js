@@ -31,6 +31,13 @@ const ALLOWED = {
   feedback: ['helped'],
   guide_click: [],
   return_visit_estimate: [],
+  // The pass. `from` is the place the reader came from (one of a fixed list), never who they are.
+  pass_viewed: ['from'],
+  purchase_started: ['from'],
+  purchase_completed: [],
+  purchase_cancelled: [],
+  purchase_failed: [],
+  purchase_restored: [],
 };
 
 export function track(name, props = {}) {

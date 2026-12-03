@@ -101,14 +101,15 @@ test('hub, sitemap, llms.txt and the home page HTML', () => {
   for (const u of ['/', '/what-is-a-clinical-extern-ontario', '/guides', '/guides/talent-pool-vs-vacancy']) assert.match(sm, new RegExp(`<loc>https://ontarioexterns\\.ca${u.replace(/\//g, '\\/')}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`));
   assert.match(sm, new RegExp(`<loc>https://ontarioexterns\\.ca/</loc><lastmod>${data.dataset_checked}</lastmod>`));
   const llms = b.rd('llms.txt');
-  assert.match(llms, /^# Ontario Extern Tracker/);
+  assert.match(llms, /^# Extern Insider/);
   assert.match(llms, new RegExp(`last full check ${data.dataset_checked}`));
   assert.match(llms, /https:\/\/ontarioexterns\.ca\/guides\/talent-pool-vs-vacancy/);
   const home = b.rd('index.html');
   // listings are in the HTML, not only drawn by the script
   for (const e of data.entries) assert.ok(home.includes(e.hospital.replace(/&/g, '&amp;').replace(/'/g, "'")), e.hospital);
-  assert.match(home, /<p class="standfirst" id="standfirst"><strong>\d+ hospitals? (is|are) taking applications<\/strong>/);
-  assert.match(home, /id="dateline">Last full check of all \d+ listings/);
+  assert.match(home, /<h1>Nursing extern postings at \d+ Ontario hospitals, <mark>before they close\.<\/mark><\/h1>/);
+  assert.match(home, /<h3 class="grp-h">Open postings \(\d+\)/);
+  assert.doesNotMatch(home + hub + b.rd('what-is-a-clinical-extern-ontario.html') + b.rd('404.html'), /Ontario Extern Tracker/);
   assert.ok(ld(home).some((n) => n['@type'] === 'WebSite'));
   const guide = b.rd('what-is-a-clinical-extern-ontario.html');
   const gf = ld(guide).find((n) => n['@type'] === 'FAQPage');

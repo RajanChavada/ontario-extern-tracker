@@ -78,7 +78,7 @@ test('questions, feed, email and sign-in settings have the shapes the code expec
 });
 
 test('copy: every {placeholder} is a known one, no string is empty, and the honesty lists are usable patterns', () => {
-  const KNOWN = ['count', 'price', 'contactEmail', 'postal', 'hospital', 'unit', 'date', 'n', 'host', 'when', 'days', 'email'];
+  const KNOWN = ['count', 'price', 'contactEmail', 'postal', 'hospital', 'unit', 'date', 'n', 'host', 'when', 'days', 'email', 'time', 'free', 'total', 'locked', 'sets', 'title'];
   for (const [path, value] of strings(contract)) {
     assert.ok(value.trim() !== '', `${path} is empty`);
     assert.equal(value.includes(String.fromCharCode(0x2014)), false, `${path}: no long dash`);
