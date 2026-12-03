@@ -6,6 +6,13 @@
 //        [--only screen-home,screen-paywall]   a subset of frames
 //        [--extra "-EIText accessibility5"]    extra launch arguments for every frame
 //        [--wait 2500]                         milliseconds between launch and screenshot
+//        [--offset-y 10]                       shift each screenshot up by this many px before comparing
+//
+// --offset-y: the design draws a 54 pt status area, the iPhone 16 simulator has a 59 pt top safe area.
+// Measured on screen-home (786 px wide): the first navy row is at y=118 in the screenshot and y=108 in the
+// golden image, so content sits 10 px (5 pt) lower. The option crops that many rows from the top and pads the
+// bottom with the page background. It only fixes the top. The bottom tab bar sits the other way (its top line
+// is at y=1528 in the screenshot and 1538 in the golden image), so it is not corrected.
 //
 // The frame table is scripts/verify/ios-frames.json. Screenshots are scaled to 786 px wide (the golden
 // width) only when --golden is given and the device is 393 pt wide. Writes <out>/<frame id>.png,
@@ -14,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { arg } from './_tools.mjs';
+import { arg, tool } from './_tools.mjs';
 import { SURFACE_MASKS, compare } from './diff.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -31,7 +38,21 @@ const extra = arg('extra')?.split(' ').filter(Boolean) ?? [];
 const wait = Number(arg('wait', '2500'));
 const app = arg('app');
 
-const simctl = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const offsetY = Number(arg('offset-y', '0'));
+
+function shiftUp(file, px) {
+  const { PNG } = tool('pngjs');
+  const img = PNG.sync.read(readFileSync(file));
+  const row = img.width * 4;
+  const bg = img.data.subarray(300 * row, 300 * row + 4);
+  img.data.copyWithin(0, px * row);
+  for (let y = img.height - px; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) img.data.set(bg, y * row + x * 4);
+  }
+  writeFileSync(file, PNG.sync.write(img));
+}
+
+const simctl =(...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const quiet = (...args) => { try { return simctl(...args); } catch { return null; } };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -62,6 +83,7 @@ for (const frame of table.frames) {
         row.note = `screenshot is ${width} px wide, the golden image is drawn for a 393 pt device`;
       } else {
         execFileSync('sips', ['-z', '1704', '786', shot], { stdio: 'ignore' });
+        if (offsetY > 0) shiftUp(shot, offsetY);
         Object.assign(row, compare({ actualPath: shot, goldenPath, outPath: path.join(out, `${frame.id}.diff.png`), masks: SURFACE_MASKS.ios }));
       }
     }
