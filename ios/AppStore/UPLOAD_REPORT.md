@@ -8,7 +8,7 @@ Re-check any time with `node ios/AppStore/scripts/verify.mjs` (GET requests only
 
 - App: Extern Insider Ontario, bundle io.github.rajanchavada.externinsider, SKU externinsider001, primary locale **en-CA**
 - Primary category: **EDUCATION**. Age rating: **FOUR_PLUS**
-- App info en-CA and en-US: name "Extern Insider Ontario", subtitle "Clinical extern jobs", privacyPolicyUrl **empty**
+- App info en-CA and en-US: name "Extern Insider Ontario", subtitle "Clinical extern jobs", privacyPolicyUrl https://ontarioexterns.ca/privacy
 - Version 1.0: state PREPARE_FOR_SUBMISSION, releaseType **MANUAL**, copyright "2026 Rajan Chavada", build attached: **1.0.0 (2)**, id 437501dc-6d69-4748-b1dd-c146790eae1a
 - Version text en-CA and en-US: description 2085 chars, keywords 100 chars, promo 146 chars, support and marketing https://ontarioexterns.ca
   - Screenshots APP_IPHONE_67: 5 per locale, all COMPLETE: 01-practice-sets, 02-questions-general, 03-practice-set-general, 04-guide, 05-alerts-settings. The 5 old ones were deleted from both locales.
@@ -68,7 +68,7 @@ The API being down does not break anything in build 2. The only server call the 
 
 ## Still missing before submit (owner steps)
 
-1. **Privacy policy URL.** https://ontarioexterns.ca/privacy returns 404. The repo page is a draft for a lawyer to review (O-008). Apple will not accept a submission without it. Publish it, then set it in App Information for en-CA and en-US. The in-app privacy links open the same page.
+1. **Privacy policy URL: done.** https://ontarioexterns.ca/privacy is live (main b81ea55) and set in App Information for en-CA and en-US. It describes a build without the launch flags; re-read it before the email roundup, web pass or sign-in go live.
 2. **App Privacy answers.** The API can't set these. Enter the answers in `metadata/app_privacy.md` (updated for build 2: no email is collected in this build, but declaring it is safe).
 3. **App Review details.** The API needs a contact phone in `+1 ...` format. Add your phone, then paste `metadata/review_notes.txt` into Notes. No demo account is needed.
 4. **Confirm export compliance.** App Store Connect shows `usesNonExemptEncryption: false` from the upload. The app only uses HTTPS and Apple's frameworks, so "No" looks right. Confirm it.
