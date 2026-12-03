@@ -1,5 +1,5 @@
 {
-  "dataset_checked": "2026-11-23",
+  "dataset_checked": "2026-12-02",
   "stale_after_days": 7,
   "note": "Facts in our own words. Every entry links to the employer's own page. Verification captures are kept outside this repository. 'short' fields are display summaries of the facts above, not new facts.",
   "entries": [
@@ -15,7 +15,7 @@
       "source_url": "https://southlake.wd10.myworkdayjobs.com/en-US/Southlake/job/Clinical-Extern_JR-102401",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -32,7 +32,7 @@
           "Recent acute care experience (preferred)"
         ]
       },
-      "window_text": "Southlake's posting page says the page doesn't exist, and there's no clinical extern posting on Southlake's job board (checked Nov 23, 2026). It had listed an end date of Nov 30 and 40 positions.",
+      "window_text": "Southlake's posting page says the page doesn't exist, and a search of Southlake's job board for \"extern\" on Dec 3, 2026 (checked by hand) found no clinical extern posting. It had listed an end date of Nov 30 and 40 positions.",
       "short": "Posting removed before its Nov 30 end date"
     },
     {
@@ -48,7 +48,7 @@
       "source_url": "https://shn.wd10.myworkdayjobs.com/en-US/SHN_External_Career_Site/job/Clinical-Nurse-Extern--Talent-Pool--2026-_JR105532",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-28",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -63,7 +63,7 @@
           "Evidence of excellent academic standing"
         ]
       },
-      "window_text": "This talent pool posting was removed before its listed Nov 30 closing date: SHN's posting page said the page doesn't exist on Nov 27 and Nov 28, 2026, and a search of SHN's job board for \"extern\" on Nov 28 found no clinical nurse extern posting (61 results).",
+      "window_text": "This talent pool posting was removed before its listed Nov 30 closing date: SHN's posting page said the page doesn't exist on Nov 27, Nov 28 and Dec 3, 2026, and searches of SHN's job board for \"extern\" on Nov 28 and Dec 3 found no clinical nurse extern posting.",
       "short": "Posting removed before its Nov 30 closing date"
     },
     {
@@ -79,7 +79,7 @@
       "source_url": "https://employment-mackenziehealth.icims.com/jobs/18701/2026-18701/job",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-28",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -114,7 +114,7 @@
       "source_url": "https://sunnybrook.talcura.com/Candidates/m/ShowJob.aspx?JobId=14354",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-28",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -128,11 +128,13 @@
           },
           "IEN": {
             "anyYear": true,
-            "note": "In a CNO-approved program such as BScN-IEN or PN-IEN (other routes listed on the posting)"
+            "note": "Has started CNO registration (other routes listed on the posting)"
           }
         },
         "bcls": true,
-        "also_listed": []
+        "also_listed": [
+          "The posting also lists other health-professional students (OT, PT, paramedic)"
+        ]
       },
       "short": "Vacancy count not stated"
     },
@@ -148,7 +150,7 @@
       "source_url": "https://clients.njoyn.com/cl4/xweb/xweb.asp?clid=77108&Page=JobDetails&Jobid=J1026-0161&BRID=461175&lang=1",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -169,7 +171,7 @@
         "also_listed": []
       },
       "short": "Posting removed before its Nov 16 closing date",
-      "window_text": "The hospital's posting page said the job was no longer available on Nov 12, 2026, before its listed Nov 16 closing date. North York General's job board had no extern posting when checked by hand on Nov 23, 2026 (0 of 67 jobs)."
+      "window_text": "The hospital's posting page said the job was no longer available on Nov 12, 2026, before its listed Nov 16 closing date, and it still says so as of Dec 3, 2026. North York General's job board had no extern or student posting when checked by hand on Dec 3, 2026 (0 of 51 jobs)."
     },
     {
       "id": "wch",
@@ -183,7 +185,7 @@
       "source_url": "https://jobs.dayforcehcm.com/en-US/wch/CANDIDATEPORTAL/jobs/3892",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -198,7 +200,7 @@
         ]
       },
       "short": "Closed Nov 20",
-      "window_text": "The posting closed on its listed date, Nov 20, 2026; the hospital's page now says it is no longer available. No other extern posting was on Women's College's job board when we searched on Nov 23, 2026."
+      "window_text": "The posting closed on its listed date, Nov 20, 2026; the hospital's page still says it is no longer available (checked by hand Dec 3, 2026). No extern posting was among the 16 jobs on Women's College's job board that day."
     },
     {
       "id": "mgh",
@@ -206,15 +208,15 @@
       "region": "gta",
       "location": "Toronto",
       "program_name": "Clinical & Research Extern (Hybrid)",
-      "posting_type": "unconfirmed",
-      "unconfirmed_reason": "Last seen open on Nov 23, 2026, when it was checked by hand. Michael Garron's job site blocks our automated checks, and nobody has re-checked this posting since. Check the posting on the hospital's site before applying.",
-      "posted_text": "Req WPT2610; no posted or closing date shown; contract ends Mar 31, 2027",
+      "posting_type": "open_vacancies",
+      "positions_listed": 1,
+      "posted_text": "Req WPT2610; listed Sep 16, 2026; no closing date shown; contract ends Mar 31, 2027",
       "deadline": null,
       "pay_text": "$20.60/hr",
       "source_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J0926-0530&BRID=362474&lang=1",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -230,7 +232,7 @@
           },
           "IEN": {
             "check": true,
-            "note": "Completed educational requirements and waiting to write the registration exam"
+            "note": "Has started CNO registration"
           }
         },
         "bcls": null,
@@ -239,7 +241,7 @@
           "Hybrid role: clinical and research duties (as posted)"
         ]
       },
-      "short": "Job site blocks our automated checks"
+      "short": "1 position listed"
     },
     {
       "hospital": "Michael Garron Hospital",
@@ -247,15 +249,15 @@
       "location": "Toronto",
       "id": "mgh-help",
       "program_name": "HELP Externs (Hospital Elder Life Program)",
-      "posting_type": "unconfirmed",
-      "unconfirmed_reason": "Last seen open on Nov 23, 2026, when it was checked by hand. Michael Garron's job site blocks our automated checks, and nobody has re-checked this posting since. Check the posting on the hospital's site before applying.",
-      "posted_text": "Req WPT2611; no posted or closing date shown; contract ends Mar 31, 2027",
+      "posting_type": "open_vacancies",
+      "positions_listed": 4,
+      "posted_text": "Req WPT2611; listed Nov 3, 2026; no closing date shown; contract ends Mar 31, 2027",
       "deadline": null,
       "pay_text": "$20.60/hr",
       "source_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J1026-1072&BRID=366266&lang=1",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -275,7 +277,7 @@
           "Basic Life Support (BLS) required"
         ]
       },
-      "short": "Job site blocks our automated checks"
+      "short": "4 positions listed"
     },
     {
       "hospital": "Michael Garron Hospital",
@@ -283,15 +285,15 @@
       "location": "Toronto",
       "id": "mgh-hro",
       "program_name": "Student Clinical Extern, HRO Team (no direct patient care)",
-      "posting_type": "unconfirmed",
-      "unconfirmed_reason": "Last seen open on Nov 23, 2026, when it was checked by hand. Michael Garron's job site blocks our automated checks, and nobody has re-checked this posting since. Check the posting on the hospital's site before applying.",
-      "posted_text": "Req WPT2615; no posted or closing date shown; contract ends Mar 31, 2027",
+      "posting_type": "open_vacancies",
+      "positions_listed": 2,
+      "posted_text": "Req WPT2615; listed Nov 3, 2026; no closing date shown; contract ends Mar 31, 2027",
       "deadline": null,
       "pay_text": "$20.60/hr",
       "source_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J1026-1085&BRID=366273&lang=1",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -311,7 +313,7 @@
           "Weekday day shifts, minimum two 8-hour shifts per 2-week pay period (as posted)"
         ]
       },
-      "short": "Job site blocks our automated checks"
+      "short": "2 positions listed"
     },
     {
       "id": "humber",
@@ -320,13 +322,13 @@
       "location": "Toronto",
       "program_name": "Student Nurse Extern (one posting per unit)",
       "posting_type": "open_vacancies",
-      "posted_text": "14 postings live on Nov 28, posted Jun 4 to Nov 24, 2026; no closing dates shown",
+      "posted_text": "13 postings live on Dec 3, posted Jun 4 to Dec 1, 2026; no closing dates shown",
       "deadline": null,
       "pay_text": "$17.60/hr ($17.95/hr on 10 East & West and 9 West)",
       "source_url": "https://careersen-hrrh.icims.com/jobs/search?ss=1&searchKeyword=extern",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-28",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -344,8 +346,13 @@
           "Current CPR certification required"
         ]
       },
-      "short": "14 postings, each for an existing vacancy (count per posting not stated)",
+      "short": "13 postings, each for an existing vacancy (count per posting not stated)",
       "postings": [
+        {
+          "label": "Critical Care 6 West (ICU)",
+          "url": "https://careersen-hrrh.icims.com/jobs/24574/job",
+          "note": "job 24574 · posted Dec 1"
+        },
         {
           "label": "Critical Care 6 East",
           "url": "https://careersen-hrrh.icims.com/jobs/24499/job",
@@ -387,11 +394,6 @@
           "note": "job 24221 · posted Aug 27"
         },
         {
-          "label": "8th Floor (8 West Medicine)",
-          "url": "https://careersen-hrrh.icims.com/jobs/24004/job",
-          "note": "job 24004 · posted Aug 18"
-        },
-        {
           "label": "Critical Care 6 West (ICU)",
           "url": "https://careersen-hrrh.icims.com/jobs/24123/job",
           "note": "job 24123 · posted Aug 10"
@@ -405,11 +407,6 @@
           "label": "7th Floor (7 West Cardiology Medicine)",
           "url": "https://careersen-hrrh.icims.com/jobs/23813/job",
           "note": "job 23813 · posted Jun 15"
-        },
-        {
-          "label": "Critical Care 6 East",
-          "url": "https://careersen-hrrh.icims.com/jobs/23753/job",
-          "note": "job 23753 · posted Jun 4"
         },
         {
           "label": "Critical Care 6 East",
@@ -430,7 +427,7 @@
       "source_url": "https://iadyup.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_4001/job/6976/",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-28",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -602,20 +599,20 @@
       "location": "Hamilton",
       "program_name": "Clinical Extern (Nurse)",
       "posting_type": "check_employer",
-      "window_text": "We searched HHS's official job board for external applicants (Taleo) on Nov 23 and found no clinical extern posting among its 31 listed jobs. Job aggregators have listed one, but aggregators aren't an official source. Check HHS directly.",
+      "window_text": "We searched HHS's official job board for external applicants (Taleo) for \"extern\" on Dec 3 and paged through all 43 listed jobs; none is an extern or student posting. Job aggregators have listed one, but aggregators aren't an official source. Check HHS directly.",
       "deadline": null,
       "pay_text": null,
       "source_url": "https://www.hhscareers.ca/",
       "source_kind": "careers_home",
       "source_ok": true,
-      "last_verified": "2026-11-23",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": false,
         "programs": {},
         "bcls": null,
         "also_listed": []
       },
-      "short": "None on HHS job board (searched Nov 23)"
+      "short": "None on HHS job board (searched Dec 3, 43 jobs)"
     },
     {
       "id": "sjhh",
@@ -623,15 +620,14 @@
       "region": "hamilton",
       "location": "Hamilton (Charlton Campus)",
       "program_name": "Surgical Clinical Extern (Charlton Campus surgical units)",
-      "posting_type": "open_vacancies",
-      "positions_listed": 1,
+      "posting_type": "closed",
       "posted_text": "Req JR02838; posted Nov 24, 2026",
-      "deadline": "2026-12-01",
+      "deadline": null,
       "pay_text": "$27.80/hr",
       "source_url": "https://stjoes.wd10.myworkdayjobs.com/STJOESHAM/job/Charlton-Campus-Hamilton-Downtown/Clinical-Extern_JR02838",
       "source_kind": "posting",
       "source_ok": true,
-      "last_verified": "2026-11-28",
+      "last_verified": "2026-12-03",
       "eligibility": {
         "listed": true,
         "programs": {
@@ -652,7 +648,8 @@
           "12-hour day and night shifts, including weekends and holidays; at least one 12-hour shift a week Sep–Apr, two a week May–Aug (as posted)"
         ]
       },
-      "short": "1 position listed (closes Dec 1)"
+      "short": "Closed after its Dec 1 closing date",
+      "window_text": "This posting closed after its listed Dec 1, 2026 closing date, and the posting page was gone when checked by hand on Dec 3, 2026. A search of St. Joseph's job board found no extern posting."
     }
   ]
 }

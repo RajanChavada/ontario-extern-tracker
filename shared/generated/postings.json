@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "generated_at": "2026-11-23T00:00:00Z",
- "as_of": "2026-11-23",
- "oldest_check": "2026-11-23",
+ "generated_at": "2026-12-02T00:00:00Z",
+ "as_of": "2026-12-02",
+ "oldest_check": "2026-12-02",
  "stale_after_days": 7,
  "hospitals": [
   {
@@ -12,9 +12,9 @@
    "initials": "SH",
    "city": "Newmarket",
    "region": "gta",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "scarborough-health-network",
@@ -23,9 +23,9 @@
    "initials": "SHN",
    "city": "Scarborough",
    "region": "gta",
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "mackenzie-health",
@@ -34,9 +34,9 @@
    "initials": "MH",
    "city": "Richmond Hill / Vaughan",
    "region": "gta",
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "sunnybrook-health-sciences-centre",
@@ -45,9 +45,9 @@
    "initials": "SB",
    "city": "Toronto",
    "region": "gta",
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "north-york-general-hospital",
@@ -56,9 +56,9 @@
    "initials": "NYG",
    "city": "Toronto",
    "region": "gta",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "womens-college-hospital",
@@ -67,9 +67,9 @@
    "initials": "WCH",
    "city": "Toronto",
    "region": "gta",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "michael-garron-hospital",
@@ -78,9 +78,9 @@
    "initials": "MGH",
    "city": "Toronto",
    "region": "gta",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "humber-river-health",
@@ -89,9 +89,9 @@
    "initials": "HRH",
    "city": "Toronto",
    "region": "gta",
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "trillium-health-partners",
@@ -100,9 +100,9 @@
    "initials": "THP",
    "city": "Mississauga",
    "region": "gta",
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "london-health-sciences-centre",
@@ -166,9 +166,9 @@
    "initials": "HHS",
    "city": "Hamilton",
    "region": "hamilton",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-05"
   },
   {
    "id": "st-josephs-healthcare-hamilton",
@@ -177,9 +177,9 @@
    "initials": "SJH",
    "city": "Hamilton (Charlton Campus)",
    "region": "hamilton",
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30"
+   "fresh_until": "2026-12-05"
   }
  ],
  "postings": [
@@ -194,16 +194,16 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://southlake.wd10.myworkdayjobs.com/en-US/Southlake/job/Clinical-Extern_JR-102401",
    "apply_host": null,
    "source_url": "https://southlake.wd10.myworkdayjobs.com/en-US/Southlake/job/Clinical-Extern_JR-102401",
    "pay_text": "$21.80/hr",
    "positions": null,
    "open_to": "BScN years 2 to 4, PN final year only",
-   "note": "Southlake's posting page says the page doesn't exist, and there's no clinical extern posting on Southlake's job board (checked Nov 23, 2026). It had listed an end date of Nov 30 and 40 positions.",
+   "note": "Southlake's posting page says the page doesn't exist, and a search of Southlake's job board for \"extern\" on Dec 3, 2026 (checked by hand) found no clinical extern posting. It had listed an end date of Nov 30 and 40 positions.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/southlake"
   },
@@ -218,16 +218,16 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://shn.wd10.myworkdayjobs.com/en-US/SHN_External_Career_Site/job/Clinical-Nurse-Extern--Talent-Pool--2026-_JR105532",
    "apply_host": "shn.wd10.myworkdayjobs.com",
    "source_url": "https://shn.wd10.myworkdayjobs.com/en-US/SHN_External_Career_Site/job/Clinical-Nurse-Extern--Talent-Pool--2026-_JR105532",
    "pay_text": "$25.379/hr",
    "positions": null,
    "open_to": "BScN years 3 to 4 or final year",
-   "note": "This talent pool posting was removed before its listed Nov 30 closing date: SHN's posting page said the page doesn't exist on Nov 27 and Nov 28, 2026, and a search of SHN's job board for \"extern\" on Nov 28 found no clinical nurse extern posting (61 results).",
+   "note": "This talent pool posting was removed before its listed Nov 30 closing date: SHN's posting page said the page doesn't exist on Nov 27, Nov 28 and Dec 3, 2026, and searches of SHN's job board for \"extern\" on Nov 28 and Dec 3 found no clinical nurse extern posting.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/shn"
   },
@@ -242,9 +242,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://employment-mackenziehealth.icims.com/jobs/18701/2026-18701/job",
    "apply_host": null,
    "source_url": "https://employment-mackenziehealth.icims.com/jobs/18701/2026-18701/job",
@@ -266,15 +266,15 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://sunnybrook.talcura.com/Candidates/m/ShowJob.aspx?JobId=14354",
    "apply_host": "sunnybrook.talcura.com",
    "source_url": "https://sunnybrook.talcura.com/Candidates/m/ShowJob.aspx?JobId=14354",
    "pay_text": null,
    "positions": null,
-   "open_to": "BScN years 2 to 4, PN years 2 to 4, IEN any year (In a CNO-approved program such as BScN-IEN or PN-IEN (other routes listed on the posting))",
+   "open_to": "BScN years 2 to 4, PN years 2 to 4, IEN any year (Has started CNO registration (other routes listed on the posting))",
    "note": "Posted Apr 9, 2026; no closing date shown. The posting doesn't say whether it's a vacancy or a pool.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/sunnybrook"
@@ -290,16 +290,16 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://clients.njoyn.com/cl4/xweb/xweb.asp?clid=77108&Page=JobDetails&Jobid=J1026-0161&BRID=461175&lang=1",
    "apply_host": "clients.njoyn.com",
    "source_url": "https://clients.njoyn.com/cl4/xweb/xweb.asp?clid=77108&Page=JobDetails&Jobid=J1026-0161&BRID=461175&lang=1",
    "pay_text": "$23.87/hr",
    "positions": null,
    "open_to": "BScN years 2 to 4 (or final year of an accelerated program), PN final year only, IEN any year (In a CNO-approved program such as BScN-IEN or PN-IEN)",
-   "note": "The hospital's posting page said the job was no longer available on Nov 12, 2026, before its listed Nov 16 closing date. North York General's job board had no extern posting when checked by hand on Nov 23, 2026 (0 of 67 jobs).",
+   "note": "The hospital's posting page said the job was no longer available on Nov 12, 2026, before its listed Nov 16 closing date, and it still says so as of Dec 3, 2026. North York General's job board had no extern or student posting when checked by hand on Dec 3, 2026 (0 of 51 jobs).",
    "links": [],
    "url": "https://ontarioexterns.ca/p/nygh"
   },
@@ -314,16 +314,16 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://jobs.dayforcehcm.com/en-US/wch/CANDIDATEPORTAL/jobs/3892",
    "apply_host": "jobs.dayforcehcm.com",
    "source_url": "https://jobs.dayforcehcm.com/en-US/wch/CANDIDATEPORTAL/jobs/3892",
    "pay_text": "$20.60/hr",
    "positions": null,
    "open_to": "BScN any year (year not specified on the posting)",
-   "note": "The posting closed on its listed date, Nov 20, 2026; the hospital's page now says it is no longer available. No other extern posting was on Women's College's job board when we searched on Nov 23, 2026.",
+   "note": "The posting closed on its listed date, Nov 20, 2026; the hospital's page still says it is no longer available (checked by hand Dec 3, 2026). No extern posting was among the 16 jobs on Women's College's job board that day.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/wch"
   },
@@ -333,21 +333,21 @@
    "title": "Clinical & Research Extern (Hybrid)",
    "unit": null,
    "location": "Toronto",
-   "type": "unstated",
-   "status": "unconfirmed",
+   "type": "vacancy",
+   "status": "open",
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J0926-0530&BRID=362474&lang=1",
    "apply_host": "tehn.njoyn.com",
    "source_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J0926-0530&BRID=362474&lang=1",
    "pay_text": "$20.60/hr",
-   "positions": null,
-   "open_to": "BScN years 2 to 4 (or final year of an accelerated program), PN years 2 to 4 (completed first year), IEN (Completed educational requirements and waiting to write the registration exam)",
-   "note": "Last seen open on Nov 23, 2026, when it was checked by hand. Michael Garron's job site blocks our automated checks, and nobody has re-checked this posting since. Check the posting on the hospital's site before applying.",
+   "positions": 1,
+   "open_to": "BScN years 2 to 4 (or final year of an accelerated program), PN years 2 to 4 (completed first year), IEN (Has started CNO registration)",
+   "note": "1 position listed on the posting.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/mgh"
   },
@@ -357,21 +357,21 @@
    "title": "HELP Externs (Hospital Elder Life Program)",
    "unit": null,
    "location": "Toronto",
-   "type": "unstated",
-   "status": "unconfirmed",
+   "type": "vacancy",
+   "status": "open",
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J1026-1072&BRID=366266&lang=1",
    "apply_host": "tehn.njoyn.com",
    "source_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J1026-1072&BRID=366266&lang=1",
    "pay_text": "$20.60/hr",
-   "positions": null,
+   "positions": 4,
    "open_to": "BScN entering years 2 to 4 (entering 2nd, 3rd or final year), PN (Entering 2nd, 3rd or final semester)",
-   "note": "Last seen open on Nov 23, 2026, when it was checked by hand. Michael Garron's job site blocks our automated checks, and nobody has re-checked this posting since. Check the posting on the hospital's site before applying.",
+   "note": "4 positions listed on the posting.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/mgh-help"
   },
@@ -381,21 +381,21 @@
    "title": "Student Clinical Extern, HRO Team (no direct patient care)",
    "unit": null,
    "location": "Toronto",
-   "type": "unstated",
-   "status": "unconfirmed",
+   "type": "vacancy",
+   "status": "open",
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J1026-1085&BRID=366273&lang=1",
    "apply_host": "tehn.njoyn.com",
    "source_url": "https://tehn.njoyn.com/CL3/xweb/xweb.asp?clid=55587&Page=JobDetails&Jobid=J1026-1085&BRID=366273&lang=1",
    "pay_text": "$20.60/hr",
-   "positions": null,
+   "positions": 2,
    "open_to": "BScN years 2 to 4 (or final year of an accelerated program), PN years 2 to 4 (completed first year)",
-   "note": "Last seen open on Nov 23, 2026, when it was checked by hand. Michael Garron's job site blocks our automated checks, and nobody has re-checked this posting since. Check the posting on the hospital's site before applying.",
+   "note": "2 positions listed on the posting.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/mgh-hro"
   },
@@ -410,9 +410,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://careersen-hrrh.icims.com/jobs/search?ss=1&searchKeyword=extern",
    "apply_host": "careersen-hrrh.icims.com",
    "source_url": "https://careersen-hrrh.icims.com/jobs/search?ss=1&searchKeyword=extern",
@@ -421,6 +421,10 @@
    "open_to": "BScN years 2 to 4, PN (Posting says years 2 to 4 of a nursing program without naming the program type)",
    "note": "The posting lists openings.",
    "links": [
+    {
+     "label": "Critical Care 6 West (ICU)",
+     "url": "https://careersen-hrrh.icims.com/jobs/24574/job"
+    },
     {
      "label": "Critical Care 6 East",
      "url": "https://careersen-hrrh.icims.com/jobs/24499/job"
@@ -454,10 +458,6 @@
      "url": "https://careersen-hrrh.icims.com/jobs/24221/job"
     },
     {
-     "label": "8th Floor (8 West Medicine)",
-     "url": "https://careersen-hrrh.icims.com/jobs/24004/job"
-    },
-    {
      "label": "Critical Care 6 West (ICU)",
      "url": "https://careersen-hrrh.icims.com/jobs/24123/job"
     },
@@ -468,10 +468,6 @@
     {
      "label": "7th Floor (7 West Cardiology Medicine)",
      "url": "https://careersen-hrrh.icims.com/jobs/23813/job"
-    },
-    {
-     "label": "Critical Care 6 East",
-     "url": "https://careersen-hrrh.icims.com/jobs/23753/job"
     },
     {
      "label": "Critical Care 6 East",
@@ -491,9 +487,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://iadyup.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_4001/job/6976/",
    "apply_host": null,
    "source_url": "https://iadyup.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_4001/job/6976/",
@@ -635,16 +631,16 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-05",
    "apply_url": null,
    "apply_host": null,
    "source_url": "https://www.hhscareers.ca/",
    "pay_text": null,
    "positions": null,
    "open_to": null,
-   "note": "We searched HHS's official job board for external applicants (Taleo) on Nov 23 and found no clinical extern posting among its 31 listed jobs. Job aggregators have listed one, but aggregators aren't an official source. Check HHS directly.",
+   "note": "We searched HHS's official job board for external applicants (Taleo) for \"extern\" on Dec 3 and paged through all 43 listed jobs; none is an extern or student posting. Job aggregators have listed one, but aggregators aren't an official source. Check HHS directly.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/hhs"
   },
@@ -654,21 +650,21 @@
    "title": "Surgical Clinical Extern (Charlton Campus surgical units)",
    "unit": null,
    "location": "Hamilton (Charlton Campus)",
-   "type": "vacancy",
-   "status": "open",
-   "closes_on": "2026-12-01",
+   "type": "unstated",
+   "status": "closed",
+   "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-28",
+   "last_checked": "2026-12-03",
    "check_method": "manual",
-   "fresh_until": "2026-11-30",
+   "fresh_until": "2026-12-05",
    "apply_url": "https://stjoes.wd10.myworkdayjobs.com/STJOESHAM/job/Charlton-Campus-Hamilton-Downtown/Clinical-Extern_JR02838",
    "apply_host": null,
    "source_url": "https://stjoes.wd10.myworkdayjobs.com/STJOESHAM/job/Charlton-Campus-Hamilton-Downtown/Clinical-Extern_JR02838",
    "pay_text": "$27.80/hr",
-   "positions": 1,
+   "positions": null,
    "open_to": "BScN years 2 to 4, PN final year only",
-   "note": "1 position listed on the posting.",
+   "note": "This posting closed after its listed Dec 1, 2026 closing date, and the posting page was gone when checked by hand on Dec 3, 2026. A search of St. Joseph's job board found no extern posting.",
    "links": [],
    "url": "https://ontarioexterns.ca/p/sjhh"
   }
