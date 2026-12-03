@@ -30,7 +30,9 @@ export async function startFakeStripeServer({ seconds = 30 } = {}) {
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', () => {
       const send = (status, body) => {
-        res.writeHead(status, { 'content-type': 'application/json' });
+        // `connection: close`: the client never keeps a socket for the next fake that may reuse this port. A pooled
+        // socket that this server already closed makes a POST fail with "other side closed", and fetch does not retry a POST.
+        res.writeHead(status, { 'content-type': 'application/json', connection: 'close' });
         res.end(JSON.stringify(body));
       };
       if (req.method !== 'POST' || req.url !== '/v1/checkout/sessions') return send(404, { error: { message: 'not found' } });

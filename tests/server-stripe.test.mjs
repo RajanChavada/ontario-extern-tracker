@@ -121,10 +121,13 @@ serverTest('the checkout route works end to end over the real adapter', async ()
   const fake = await startFakeStripeServer();
   try {
     const h = await createHarness();
-    h.ports.stripe = createStripe({ secretKey: h.env.STRIPE_SECRET_KEY, baseUrl: fake.url, fetch });
+    // The route hides why Stripe failed, so keep the network error here and show it if the assertion below fails.
+    const networkErrors = [];
+    const recordingFetch = (...args) => fetch(...args).catch((err) => { networkErrors.push(`${err.message} ${err.cause?.code ?? ''}`.trim()); throw err; });
+    h.ports.stripe = createStripe({ secretKey: h.env.STRIPE_SECRET_KEY, baseUrl: fake.url, fetch: recordingFetch });
     const user = await h.signIn(EMAIL);
     const reply = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
-    assert.deepEqual(reply.body, { url: 'https://checkout.example.test/c/pay/cs_fake_local_1' });
+    assert.deepEqual(reply.body, { url: 'https://checkout.example.test/c/pay/cs_fake_local_1' }, `fake Stripe at ${fake.url} saw ${fake.requests.length} request(s); fetch errors: ${networkErrors.join('; ') || 'none'}`);
     assert.equal(fake.requests[0].form.client_reference_id, user.id);
     assert.equal(fake.requests[0].form.mode, 'payment');
     assert.equal(fake.requests[0].idempotencyKey, `ei-checkout-${user.id}-${Math.floor(START / 600)}`);
