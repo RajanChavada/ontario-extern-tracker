@@ -18,20 +18,16 @@ nonisolated enum Fixture {
     }
 }
 
-/// The repo on disk. The simulator shares the Mac's file system, so tests can read the sources they lint.
+/// Files copied into the test bundle. Tests never read the repo on disk.
 nonisolated enum Repo {
-    /// This file is ios/ExternInsiderTests/Support.swift.
-    static let root = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-
     static func object(_ path: String) throws -> [String: Any] {
-        let data = try Data(contentsOf: root.appendingPathComponent(path))
+        let data = try Fixture.data((path as NSString).lastPathComponent.replacingOccurrences(of: ".json", with: ""))
         return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    /// Every Swift file of the app target.
+    /// Every Swift file of the app target, copied to AppSources in the bundle.
     static func appSources() -> [URL] {
-        let folder = root.appendingPathComponent("ios/ExternInsider")
+        let folder = Fixture.bundle.bundleURL.appendingPathComponent("AppSources")
         let all = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []
         return all.filter { $0.pathExtension == "swift" }.sorted { $0.path < $1.path }
     }

@@ -260,7 +260,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The same fixture files the JavaScript tests run, plus the pass-state table for the Swift reducer.\nset -e\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\ncp \"$SRCROOT/../shared/fixtures/free-sample.json\" \"$DEST/free-sample.json\"\ncp \"$SRCROOT/../shared/fixtures/pass-state.json\" \"$DEST/pass-state.json\"\ncp \"$SRCROOT/../shared/fixtures/feed-rules.json\" \"$DEST/feed-rules.json\"\ncp \"$SRCROOT/../shared/fixtures/entitlement.json\" \"$DEST/entitlement.json\"\ncp \"$SRCROOT/Products.storekit\" \"$DEST/Products.storekit\"\n";
+			shellScript = "# The same fixture files the JavaScript tests run, plus the pass-state table for the Swift reducer.\nset -e\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\ncp \"$SRCROOT/../shared/fixtures/free-sample.json\" \"$DEST/free-sample.json\"\ncp \"$SRCROOT/../shared/fixtures/pass-state.json\" \"$DEST/pass-state.json\"\ncp \"$SRCROOT/../shared/fixtures/feed-rules.json\" \"$DEST/feed-rules.json\"\ncp \"$SRCROOT/../shared/fixtures/entitlement.json\" \"$DEST/entitlement.json\"\ncp \"$SRCROOT/Products.storekit\" \"$DEST/Products.storekit\"\ncp \"$SRCROOT/../shared/contract.json\" \"$DEST/contract.json\"\nmkdir -p \"$DEST/AppSources\"\nrsync -a --include=\"*/\" --include=\"*.swift\" --exclude=\"*\" \"$SRCROOT/ExternInsider/\" \"$DEST/AppSources/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
