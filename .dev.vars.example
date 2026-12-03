@@ -1,0 +1,20 @@
+# "production" or "preview". When empty, the branch decides: main is production, any other branch is preview.
+EI_ENV=
+# Production serves nothing (404 on every route) until this is 1.
+EI_LAUNCH=
+# The website's own address with no path. Links in emails and the same-origin check use it.
+SITE_URL=
+# A random string of 32 characters or more. It keys every stored hash, so changing it changes account ids.
+AUTH_SECRET=
+# Stripe secret key. Test mode only outside production: a live key in a preview makes every route answer 500.
+STRIPE_SECRET_KEY=
+# The signing secret of the Stripe webhook endpoint that points at /api/stripe/webhook.
+STRIPE_WEBHOOK_SECRET=
+# Stripe price id of the pass. Required in production. On any non-main build the default comes from shared/contract.json.
+STRIPE_PRICE_ID=
+# Not read yet: the server takes the bundle id from shared/contract.json. Kept for a future override.
+APPLE_BUNDLE_ID=
+# Not read yet: Apple's numeric app id, known once the app exists in App Store Connect.
+APPLE_APP_ID=
+# Not read yet: the server accepts Production and Sandbox transactions and stores Sandbox ones under their own prefix.
+APPLE_ENVIRONMENT=
