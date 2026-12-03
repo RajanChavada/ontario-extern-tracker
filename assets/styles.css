@@ -276,7 +276,9 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 
 /* desktop */
 /* The iPhone app: the card on the home page and the /app page. */
-.w-card.appcard { background: var(--tint); margin-top: 18px; padding: 18px; display: grid; grid-template-columns: 1fr 96px; gap: 16px; align-items: center; }
+.w-card.appcard { background: var(--tint); margin-top: 18px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 16px; align-items: center; }
+.appcopy { min-width: 0; }
+.appcopy .row { flex-wrap: wrap; }
 .appcard h2 { font-size: 20px; margin-bottom: 4px; }
 .appbtns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
 .appbtns .btn { height: 46px; font-size: 15px; padding: 0 20px; }
@@ -288,7 +290,7 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .app-page ul + p, .app-page p + ul { margin-top: 8px; }
 
 @media (min-width: 861px) {
-  .w-card.appcard { grid-template-columns: 1fr 190px; gap: 36px; padding: 28px 32px; margin-top: 28px; }
+  .w-card.appcard { grid-template-columns: minmax(0, 1fr) 150px; gap: 36px; padding: 24px 32px; margin-top: 28px; }
   .appcard h2 { font-size: 26px; }
   .app-hero { grid-template-columns: 1fr 260px; gap: 56px; }
   .app-hero .lead { font-size: 20px; }
