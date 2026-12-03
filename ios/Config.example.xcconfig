@@ -7,9 +7,15 @@
 //
 // EI_SITE_URL      Public website. The app reads the postings feed, the public question index and the
 //                  privacy, terms and email-consent pages from it. Empty: the app uses its bundled feed.
-// EI_API_BASE_URL  Origin that serves /api. Empty: sign-in, linking and full question sets report "unavailable".
+// EI_API_BASE_URL  Origin that serves /api. Empty: no server calls. A pass bought in the App Store still opens
+//                  the sets and the guide bundled in the app. Web sign-in also needs auth.webAccountsOpen in the contract.
+//
+// Release builds use the production origin (site.json "origin"; the API is the Pages Functions on the same host).
+// Debug builds stay empty so tests and demo frames run on bundled data.
 
 EI_SITE_URL =
 EI_API_BASE_URL =
+EI_SITE_URL[config=Release] = https:/$()/ontarioexterns.ca
+EI_API_BASE_URL[config=Release] = https:/$()/ontarioexterns.ca
 
 #include? "Config.xcconfig"

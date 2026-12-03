@@ -1,9 +1,10 @@
 // Starts a Stripe Checkout for the signed-in account. Writes no entitlement: only the webhook does.
 import { HttpError, json, readJson } from '../http.js';
-import { SELECT_BY_ACCOUNT, hasPass, toEntitlement } from '../domain/entitlement.js';
+import { SELECT_BY_ACCOUNT, SELECT_CHECKOUT, UPSERT_CHECKOUT, hasPass, toEntitlement } from '../domain/entitlement.js';
 import { limit, requireAccount } from '../steps.js';
 
-const IDEMPOTENCY_WINDOW_SECONDS = 600;
+// Stripe Checkout sessions last 24 hours, and Stripe remembers an idempotency key for the same period.
+export const CHECKOUT_TTL_SECONDS = 24 * 60 * 60;
 
 /** POST /api/checkout. 200 { url } to send the browser to. */
 export async function createCheckout(request, config, ports) {
@@ -14,8 +15,12 @@ export async function createCheckout(request, config, ports) {
   if (hasPass(rows)) throw new HttpError(409, 'already_active');
   if (!config.stripeSecretKey) throw new HttpError(500, 'misconfigured');
 
-  // Same account in the same 10 minutes gets the same Stripe session, so a double tap cannot open two.
-  const window = Math.floor(ports.clock.now() / IDEMPOTENCY_WINDOW_SECONDS);
+  const now = ports.clock.now();
+  const pending = await ports.store.first(SELECT_CHECKOUT, account.id);
+  if (pending && pending.expires_at > now) return json(200, { url: pending.url });
+
+  // Same account in the same 24 hours gets the same Stripe session, so a late webhook cannot open a second one.
+  const window = Math.floor(now / CHECKOUT_TTL_SECONDS);
   let session;
   try {
     session = await ports.stripe.createCheckoutSession({
@@ -29,5 +34,8 @@ export async function createCheckout(request, config, ports) {
   } catch {
     throw new HttpError(502, 'checkout_unavailable');
   }
+  await ports.store.batch([
+    { sql: UPSERT_CHECKOUT, params: [account.id, session.id, session.url, now, now + CHECKOUT_TTL_SECONDS] },
+  ]);
   return json(200, { url: session.url });
 }

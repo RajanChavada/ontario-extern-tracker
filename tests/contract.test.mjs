@@ -23,7 +23,7 @@ test('the pass: the refund sentence, the price and the product ids are the agree
   assert.equal(contract.pass.appleProductId, `${contract.apple.bundleId}.pass`);
   assert.match(contract.pass.stripeTestPriceId, /^price_[A-Za-z0-9]+$/);
   assert.ok(text(contract.pass.stripeMetadataApp));
-  assert.equal(contract.pass.benefits.length, 4);
+  assert.equal(contract.pass.benefits.length, 3);
   // a price id is public. A key is not, and none belongs in this file.
   assert.doesNotMatch(JSON.stringify(contract), /sk_(live|test)_|rk_(live|test)_|pk_live_|whsec_|-----BEGIN/);
 });

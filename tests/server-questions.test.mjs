@@ -125,3 +125,21 @@ serverTest('a signed Apple transaction opens the full sets, and reads with it ar
   h.clock.advance(3600);
   assert.equal((await h.call('GET', '/api/questions', withTx(jws))).status, 200, 'the next hour opens again');
 });
+
+// GET /api/guide: the interview guide goes to a pass holder only.
+serverTest('the guide: none without a pass, the whole guide with one', async () => {
+  const h = await createHarness();
+  const firstHeading = (await import('../shared/generated/guide.js')).default.sections[0].heading;
+  const signedIn = await h.signIn('noguide@example.test');
+  for (const options of [{}, { cookie: signedIn.cookie }, withTx('not.a.jws')]) {
+    const reply = await h.call('GET', '/api/guide', options);
+    assert.equal(reply.status, 200);
+    assert.deepEqual(reply.body, { access: 'none' });
+    assert.ok(!reply.text.includes(firstHeading));
+  }
+  const user = await holder(h, 'guide@example.test');
+  const full = await h.call('GET', '/api/guide', { cookie: user.cookie });
+  assert.equal(full.body.access, 'full');
+  assert.equal(full.body.guide.sections[0].heading, firstHeading);
+  assert.equal(full.headers.get('cache-control'), 'no-store');
+});

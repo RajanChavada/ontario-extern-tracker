@@ -36,12 +36,14 @@ Any sentence that is in `shared/contract.json` is read from it. Do not retype it
 
 ## Settings
 
-`Config.example.xcconfig` holds two names with empty values:
+`Config.example.xcconfig` holds two names. They are empty for Debug and `https://ontarioexterns.ca` for Release:
 
 - `EI_SITE_URL`: the public website. Empty means the app uses its bundled feed.
-- `EI_API_BASE_URL`: the origin that serves `/api`. Empty means sign-in, linking and full question sets report "unavailable".
+- `EI_API_BASE_URL`: the origin that serves `/api`. Empty means no server calls.
 
-To set them, copy the file to `Config.xcconfig` (git-ignored) and fill it in. Never put a secret in either file.
+A pass bought in the App Store always opens the practice sets and the interview guide bundled in the app (`shared/generated/pass-content.json`), with or without the server. Web sign-in, adding an email and email signup stay hidden until `auth.webAccountsOpen` is true in `shared/contract.json`.
+
+To override them, copy the file to `Config.xcconfig` (git-ignored) and fill it in. Never put a secret in either file.
 
 ## Launch arguments (Debug builds only)
 

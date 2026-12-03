@@ -15,13 +15,11 @@ struct NotificationPrimingView: View {
 
     private var highlightedTitle: AttributedString {
         var title = AttributedString(c["title"])
-        if let range = title.range(of: "when a new posting") { title[range].backgroundColor = Theme.yellow }
+        if let range = title.range(of: c["titleMark"]) { title[range].backgroundColor = Theme.yellow }
         return title
     }
 
     var body: some View {
-        let open = app.feed.postings.filter { app.displayState($0)?.status == .open }
-        let pools = open.filter { $0.type == .talentPool }.count
         // The frame is one column: the button and the email box sit at the bottom, the space above them grows.
         // Both halves keep their natural height, so the column never squeezes their text to fit the screen.
         return GeometryReader { proxy in
@@ -29,8 +27,7 @@ struct NotificationPrimingView: View {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         header
-                        preview(open: open.count - pools, pools: pools)
-                            .padding(.top, 8)
+                        preview.padding(.top, 8)
                         Text(highlightedTitle).textStyle(.screenTitle, lineHeight: 1.14).accessibilityAddTraits(.isHeader)
                             .padding(.top, 14)
                         Text(c("body", ["n": app.feed.hospitals.count])).textStyle(.lead).foregroundStyle(Theme.muted)
@@ -50,7 +47,7 @@ struct NotificationPrimingView: View {
                         Text(c["next"]).textStyle(.tiny).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                             .padding(.top, 8)
                             .padding(.bottom, 10)
-                        emailBlock
+                        if app.emailSignupOpen { emailBlock }
                         TextLink(title: c["notNow"]) { app.router.pop() }
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -74,7 +71,11 @@ struct NotificationPrimingView: View {
         .frame(height: Theme.minTap)
     }
 
-    private func preview(open: Int, pools: Int) -> some View {
+    /// What a reminder looks like, for the saved posting (or the first one in the feed when none is saved).
+    private var preview: some View {
+        let posting = savedPostingID.flatMap { app.feed.posting($0) } ?? app.feed.postings.first
+        let hospital = posting.flatMap { app.feed.hospital($0.hospitalId)?.name } ?? ""
+        return
         HStack(alignment: .top, spacing: 10) {
             Image("Logo").resizable().scaledToFit().frame(width: 38, height: 38).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
@@ -84,9 +85,8 @@ struct NotificationPrimingView: View {
                     Text(c["previewTime"]).textStyle(.tiny, lineHeight: 1.4)
                 }
                 .foregroundStyle(Theme.muted)
-                Text(c(open == 1 ? "onePosting" : "manyPostings", ["n": open]) + ", " + c(pools == 1 ? "onePool" : "manyPools", ["m": pools]))
-                    .textStyle(.bodyStrong)
-                Text(c["previewBody"]).textStyle(.small)
+                Text(posting?.title ?? "").textStyle(.bodyStrong)
+                Text(c("previewBody", ["hospital": hospital])).textStyle(.small)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

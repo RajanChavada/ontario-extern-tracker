@@ -1,15 +1,16 @@
-// Store over node:sqlite in memory, with the real migration applied. Tests and the dev server only.
+// Store over node:sqlite in memory, with the real migrations applied. Tests and the dev server only.
 // functions/ must never import this file: Cloudflare has no node:sqlite.
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { plainParams } from './plainParams.js';
 
-const MIGRATION = new URL('../migrations/0001_init.sql', import.meta.url);
+const MIGRATIONS = new URL('../migrations/', import.meta.url);
 
-/** A fresh in-memory database with every table from the migration. */
+/** A fresh in-memory database with every table from the migrations, in name order. */
 export function openDatabase() {
   const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(MIGRATION, 'utf8'));
+  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql')).sort();
+  for (const name of files) db.exec(readFileSync(new URL(name, MIGRATIONS), 'utf8'));
   return db;
 }
 

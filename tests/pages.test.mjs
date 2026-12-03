@@ -195,3 +195,10 @@ test('the privacy page is on a main build and says only what a build without the
   const full = plain(read(preview, 'privacy.html'));
   for (const need of ['Stripe', 'Email roundup', '6-digit code']) assert.ok(full.includes(need), `a build with the flags on says "${need}"`);
 });
+
+test('returning to /pass with the checkout marker still set goes to /pass/active, not a cancelled message', () => {
+  const src = readFileSync(root + 'assets/pass.js', 'utf8');
+  assert.match(src, /store\.get\(CHECKOUT\)[\s\S]{0,80}location\.replace\('\/pass\/active'\)/);
+  assert.doesNotMatch(src, /store\.get\(CHECKOUT\)[\s\S]{0,120}purchase_cancelled/);
+});
+

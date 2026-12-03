@@ -143,9 +143,11 @@ test('every questions page has the practice label, the date, "Sourced from" and 
     assert.doesNotMatch(text, /\b(reviewed|verified|official)\b/i, file);
   }
   for (const set of index.sets) {
-    const file = set.scope === 'posting' ? `p/${set.postingId}.html` : `questions/${set.hospitalId}.html`;
+    const file = set.scope === 'posting' ? `p/${set.postingId}.html` : `questions/${set.scope === 'general' ? set.id : set.hospitalId}.html`;
     const text = plain(read(fresh, file));
-    assert.match(text, /Generated [A-Z][a-z]{2} \d{1,2}, \d{4}/, `${file}: the generated-on date`);
+    // a general set is for every posting, so it carries no season date; the others say when they were made
+    if (set.scope !== 'general') assert.match(text, /Generated [A-Z][a-z]{2} \d{1,2}, \d{4}/, `${file}: the generated-on date`);
+    else assert.ok(text.includes(contract.questions.howMadeGeneral), `${file}: how a general set was made`);
     for (const source of set.sources) assert.ok(text.includes(source.label), `${file}: source "${source.label}"`);
     for (const q of set.free) assert.ok(text.includes(q.prompt), `${file}: free question ${q.id}`);
     if (set.sample) assert.ok(text.includes(Q.sampleTag), `${file}: the word ${Q.sampleTag}`);

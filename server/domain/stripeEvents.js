@@ -32,15 +32,20 @@ const refId = (ref) => (typeof ref === 'string' ? ref : typeof ref?.id === 'stri
 
 /**
  * What a verified Stripe event does to the pass.
+ * `environment` keeps test and live events apart: production ignores livemode !== true,
+ * and preview ignores livemode === true.
+ * @param {'production'|'preview'} [environment]
  * @returns {{ kind: 'grant', externalId: string, accountId: string }
  *   | { kind: 'revoke', externalId: string, reason: 'refund'|'dispute' }
  *   | { kind: 'ignore', externalId: string|null }}
  */
-export function stripeDecision(event) {
+export function stripeDecision(event, environment = 'preview') {
   const object = event?.data?.object ?? {};
   const externalId = refId(object.payment_intent);
   const ignore = { kind: 'ignore', externalId };
   if (!externalId) return ignore;
+  const live = event.livemode === true;
+  if (environment === 'production' ? !live : live) return ignore;
 
   if (event.type === 'checkout.session.completed') {
     const ours = object.mode === 'payment'

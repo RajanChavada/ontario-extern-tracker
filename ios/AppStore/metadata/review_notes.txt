@@ -1,0 +1,16 @@
+Extern Insider is free to use. No account or sign-in is needed to browse postings, open a posting, save postings, or buy the pass.
+
+In-app purchase: Extern Insider Pass (io.github.rajanchavada.externinsider.pass), a non-consumable, one-time purchase. Nothing renews.
+
+How to reach the paid screens:
+1. More tab > Your Pass > See the pass. This opens the pass screen with the Buy button and Restore Purchases.
+2. Or More tab > Practice question sets. Each set shows its free sample questions and the locked ones as counts. Tap See the pass.
+3. Or save any posting (bookmark icon), open the Saved tab and tap the locked Interview or Offer stage.
+
+After buying:
+- More tab > Practice question sets: all 7 sets open in full, with tips for every question.
+- More tab > Extern interview guide: the full guide opens.
+- The Interview and Offer stages on saved postings unlock.
+The practice sets and the guide are bundled in the app, so they open right after purchase with no server or account.
+
+Web sign-in is not offered in this version, so no demo login is needed.

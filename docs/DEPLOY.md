@@ -15,8 +15,8 @@ Workers & Pages → Create → Pages → **Connect to Git** → GitHub → insta
 | Build command | `npm test && node scripts/check-data.mjs && node scripts/build-dist.mjs` |
 | Build output directory | `dist` |
 | Root directory | *(empty: repository root)* |
-| Environment variables, **Production** | `NODE_VERSION` = `22`; `UMAMI_WEBSITE_ID` = *(the UUID from Umami)* |
-| Environment variables, **Preview** | `NODE_VERSION` = `22` (no Umami id; preview builds force analytics off anyway) |
+| Environment variables, **Production** | `NODE_VERSION` = `22`; `UMAMI_WEBSITE_ID` = *(the UUID from Umami)*; runtime: `EI_ENV` = `production` (set this on the Production environment, R-5; Functions may not see `CF_PAGES_BRANCH`) |
+| Environment variables, **Preview** | `NODE_VERSION` = `22` (no Umami id; preview builds force analytics off anyway); runtime: `EI_ENV` = `preview`, with its own D1 binding, `AUTH_SECRET`, and Stripe test keys — never Production's |
 
 Cloudflare installs dependencies from `package-lock.json` before the build command. The only dependency, `puppeteer-core`, is used by the carousel tools and downloads no browser.
 

@@ -45,7 +45,7 @@ nonisolated private struct FeedRulesFile: Decodable {
 
 @Test func feedRulesEqualTheJavaScriptRuleOnEveryCase() throws {
     let file = try Fixture.decode(FeedRulesFile.self, "feed-rules")
-    #expect(file.cases.count == 83)
+    #expect(file.cases.count >= 83, "the fixture grows when the data is re-checked")
     for c in file.cases {
         let got = FeedRules.displayState(c.posting, hospital: c.hospital, today: c.today, staleAfterDays: file.staleAfterDays)
         let want = DisplayState(status: c.expect.status, stale: c.expect.stale, daysLeft: c.expect.daysLeft, showTimeNotStated: c.expect.showTimeNotStated)

@@ -24,12 +24,14 @@ final class FakeAccount: AccountServing {
     private(set) var email: String?
     private(set) var signups: [SignupSurface] = []
 
-    init(_ kind: Kind) {
+    /// Follows the contract by default like the live client, so demo frames show what a Release build shows.
+    let isAvailable: Bool
+
+    init(_ kind: Kind, available: Bool = Contract.shared.auth.webAccountsOpen) {
         self.kind = kind
+        isAvailable = available
         email = kind == .none ? nil : Contract.shared.email.placeholder
     }
-
-    let isAvailable = true
     var hasSession: Bool { email != nil }
 
     private var emailHasPass: Bool { kind == .signedIn || kind == .linked }

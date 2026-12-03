@@ -9,7 +9,9 @@ import { isIsoDate } from '../assets/logic.js';
 const REPO_ROOT = new URL('../', import.meta.url).pathname;
 const SETS_DIR = 'content/questions';
 const SAMPLE_DIR = 'sample';
-export const FORMATS = Object.freeze(['star', 'scenario', 'prioritization']);
+export const FORMATS = Object.freeze(['star', 'scenario', 'prioritization', 'open']);
+/** Scopes: one posting, one hospital, or general (every posting; no hospital or posting id). */
+export const SCOPES = Object.freeze(['posting', 'hospital', 'general']);
 /** Where the public index goes inside dist/. One owner, so the build, the pages and the tests cannot disagree. */
 export const QUESTIONS_INDEX_PATH = 'questions/v1/index.json';
 
@@ -27,8 +29,9 @@ export function validateQuestionSet(set) {
   const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
   need(slug(set.id), 'id must be a slug (lowercase letters, digits and dashes)');
-  need(['posting', 'hospital'].includes(set.scope), 'scope must be "posting" or "hospital"');
-  need(slug(set.hospitalId), 'hospitalId is needed (the hospital id the feed uses)');
+  need(SCOPES.includes(set.scope), 'scope must be "posting", "hospital" or "general"');
+  if (set.scope === 'general') need(set.hospitalId === undefined && set.postingId === undefined, 'a general set must not carry hospitalId or postingId');
+  else need(slug(set.hospitalId), 'hospitalId is needed (the hospital id the feed uses)');
   if (set.scope === 'posting') need(slug(set.postingId), 'a posting set needs postingId (the posting id the feed uses)');
   if (set.scope === 'hospital') need(set.postingId === undefined, 'a hospital set must not carry postingId');
   need(text(set.title), 'title is needed');
@@ -61,6 +64,7 @@ export function validateQuestionSet(set) {
     need(FORMATS.includes(q.format), `${where}: format must be one of ${FORMATS.join(', ')}`);
     need(text(q.prompt), `${where}: prompt is needed`);
     need(typeof q.free === 'boolean', `${where}: free must be true or false`);
+    need(q.tips === undefined || (Array.isArray(q.tips) && q.tips.length > 0 && q.tips.every(text)), `${where}: tips, when given, must be a list of short texts`);
     if (!record(q.from)) { problems.push(`${where}: from is needed, as { source, note }`); return; }
     need(sourceIds.has(q.from.source), `${where}: from.source "${q.from.source}" is not one of this set's sources`);
     need(text(q.from.note), `${where}: from.note is needed (the words shown after "Sourced from:")`);
@@ -134,4 +138,49 @@ export function lockedPromptsIn(text, sets) {
   return sets.flatMap((set) => set.questions
     .filter((q) => q.free !== true && hay.includes(flat(q.prompt)))
     .map((q) => ({ set: set.id, question: q.id })));
+}
+
+// ---------------------------------------------------------------- the interview guide and the app's bundle
+const GUIDE_FILE = 'content/pass/interview-guide.json';
+
+/** Problems with the interview guide. An empty list means it is valid. */
+export function validateGuide(guide) {
+  if (!guide || typeof guide !== 'object' || Array.isArray(guide)) return ['the guide must be a JSON object'];
+  const problems = [];
+  const need = (ok, message) => { if (!ok) problems.push(message); };
+  const text = (v) => typeof v === 'string' && v.trim() !== '';
+  need(guide.id === 'interview-guide', 'id must be "interview-guide"');
+  need(text(guide.title), 'title is needed');
+  need(isIsoDate(guide.updatedOn), 'updatedOn must be a date (YYYY-MM-DD)');
+  need(Array.isArray(guide.sections) && guide.sections.length > 0, 'sections must be a non-empty list');
+  const ids = new Set();
+  (Array.isArray(guide.sections) ? guide.sections : []).forEach((section, i) => {
+    const where = `section ${i + 1}`;
+    need(text(section?.id) && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(section.id) && !ids.has(section.id), `${where}: id must be a unique slug`);
+    need(text(section?.heading), `${where}: heading is needed`);
+    need(Array.isArray(section?.blocks) && section.blocks.length > 0, `${where}: blocks must be a non-empty list`);
+    (Array.isArray(section?.blocks) ? section.blocks : []).forEach((b, j) => {
+      const one = b && typeof b === 'object' && Object.keys(b).length === 1;
+      need(one && (text(b.text) || (Array.isArray(b.list) && b.list.length > 0 && b.list.every(text))), `${where}, block ${j + 1}: must be { "text": "..." } or { "list": ["...", ...] }`);
+    });
+    ids.add(section?.id);
+  });
+  return problems;
+}
+
+/** Reads content/pass/interview-guide.json. Throws, naming each problem, if it is invalid. */
+export function loadGuide({ root = REPO_ROOT } = {}) {
+  let guide;
+  try { guide = JSON.parse(readFileSync(join(root, GUIDE_FILE), 'utf8')); } catch (e) { throw new Error(`${GUIDE_FILE}: not readable JSON (${e.message})`); }
+  const problems = validateGuide(guide);
+  if (problems.length) throw new Error(`${GUIDE_FILE}: not a valid guide:\n  ${problems.join('\n  ')}`);
+  return guide;
+}
+
+/**
+ * What the iPhone app bundles: every published, showable set in full, and the guide. The app opens them only
+ * with an active pass, so a purchase works with no server. Never write this into dist/: it holds locked prompts.
+ */
+export function passContent(sets, guide) {
+  return { schema: 1, sets: setsForBuild(sets, 'main').filter((set) => isShowable(set.questions.length)), guide };
 }

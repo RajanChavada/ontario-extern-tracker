@@ -1,6 +1,6 @@
 # Practice question sets
 
-Each `.json` file in this folder is one set of practice questions for a hospital or for one posting.
+Each `.json` file in this folder is one set of practice questions for a hospital, for one posting, or for every posting (`general/`).
 
 These are practice questions that Extern Insider writes from public pages. They are not a hospital's own interview questions. No hospital has seen or approved anything in this folder, and nothing here comes from hospital staff or past interviews. There is no answer key.
 
@@ -9,8 +9,8 @@ These are practice questions that Extern Insider writes from public pages. They 
 ```jsonc
 {
   "id": "sunnybrook-medicine",          // lowercase letters, digits and dashes
-  "scope": "posting",                   // "posting" or "hospital"
-  "hospitalId": "sunnybrook-health-sciences-centre",   // the hospital id the postings feed uses
+  "scope": "posting",                   // "posting", "hospital" or "general"
+  "hospitalId": "sunnybrook-health-sciences-centre",   // the hospital id the postings feed uses. Not on a general set
   "postingId": "sunnybrook",            // only on a posting set: the posting id the feed uses
   "title": "Clinical Extern, Medicine",
   "generatedOn": "2026-12-01",          // the day the set was written
@@ -26,9 +26,10 @@ A question:
 ```jsonc
 {
   "id": "q1",
-  "category": "behavioural",            // behavioural, clinical_scenario or prioritization
-  "format": "star",                     // star, scenario or prioritization
+  "category": "behavioural",            // behavioural, clinical_scenario, prioritization or motivation
+  "format": "star",                     // star, scenario, prioritization or open
   "prompt": "Tell us about a time you noticed a change in a patient. What did you do first?",
+  "tips": ["Pick one clear example from a placement."],   // optional: what a strong answer covers
   "from": { "source": "posting", "note": "a requirement in the hospital's posting" },
   "free": true
 }
@@ -59,7 +60,9 @@ Every question says `"free": true` or `"free": false`. The author picks which qu
 
 A set with the wrong number of free questions fails the check and the build stops.
 
-Locked questions never go into the website's files. The public only sees the free questions, plus a count of locked questions in each category. The full set is only sent by the server, and only to someone with a pass.
+Locked questions never go into the website's files. The public only sees the free questions, plus a count of locked questions in each category. On the web the full set is only sent by the server, and only to someone with a pass.
+
+The iPhone app also carries every published set in full, with the interview guide (`content/pass/interview-guide.json`), in `pass-content.json`. It opens them only when the App Store purchase is active, so a purchase works with no server.
 
 ## How a set is made
 

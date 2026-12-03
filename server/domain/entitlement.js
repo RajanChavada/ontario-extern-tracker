@@ -36,6 +36,18 @@ FROM entitlements WHERE account_id = ?1`;
 export const SELECT_BY_PURCHASE = `SELECT source, external_id, account_id, granted_at, revoked_at, revoke_reason
 FROM entitlements WHERE source = ?1 AND external_id = ?2`;
 
+/** One open Checkout session per account. Returned again until it expires. */
+export const SELECT_CHECKOUT = `SELECT account_id, session_id, url, created_at, expires_at FROM checkout_sessions WHERE account_id = ?1`;
+export const UPSERT_CHECKOUT = `INSERT INTO checkout_sessions (account_id, session_id, url, created_at, expires_at)
+VALUES (?1, ?2, ?3, ?4, ?5)
+ON CONFLICT (account_id) DO UPDATE SET
+  session_id = excluded.session_id, url = excluded.url, created_at = excluded.created_at, expires_at = excluded.expires_at`;
+export const DELETE_CHECKOUT = `DELETE FROM checkout_sessions WHERE account_id = ?1`;
+
+/** A second payment for an account that already holds the pass. Not granted; to be refunded. */
+export const FLAG_REFUND = `INSERT OR IGNORE INTO refund_flags (source, external_id, account_id, reason, flagged_at)
+VALUES (?1, ?2, ?3, ?4, ?5)`;
+
 /** A table row as the Entitlement the rules read. @returns {import('../types.js').Entitlement} */
 export const toEntitlement = (row) => ({
   source: row.source,
