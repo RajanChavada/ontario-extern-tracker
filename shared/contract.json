@@ -435,7 +435,10 @@
     "priming": {
       "previewApp": "EXTERN INSIDER · SAMPLE",
       "previewTime": "8:00 a.m.",
-      "previewTitle": "{n} open postings, {m} talent pools",
+      "onePosting": "{n} open posting",
+      "manyPostings": "{n} open postings",
+      "onePool": "{m} talent pool",
+      "manyPools": "{m} talent pools",
       "previewBody": "Closing dates are on every posting. A talent pool is not a posted vacancy.",
       "title": "Want a note when a new posting is added?",
       "body": "Hospitals post without warning. We check all {n} each morning and send one roundup at 8 a.m., only on days something new was added. A posting can be up to a day old when you hear.",

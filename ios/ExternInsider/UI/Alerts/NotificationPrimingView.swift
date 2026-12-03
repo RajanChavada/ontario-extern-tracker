@@ -17,31 +17,34 @@ struct NotificationPrimingView: View {
         let open = app.feed.postings.filter { app.displayState($0)?.status == .open }
         let pools = open.filter { $0.type == .talentPool }.count
         return VStack(spacing: 0) {
-            TopBar(title: savedTitle, onBack: { app.router.pop() })
+            TopBar(onBack: { app.router.pop() }) {
+                if let savedTitle { Text(savedTitle).textStyle(.small).foregroundStyle(Theme.muted).lineLimit(1) }
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     preview(open: open.count - pools, pools: pools)
                     Text(c["title"]).textStyle(.screenTitle).accessibilityAddTraits(.isHeader)
-                    Text(c("body", ["n": app.feed.hospitals.count])).textStyle(.body)
+                    Text(c("body", ["n": app.feed.hospitals.count])).textStyle(.body).foregroundStyle(Theme.muted)
                     ForEach([c["b1"], c["b2"]], id: \.self) { line in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Icon.check.image(size: 14, weight: .bold)
+                        HStack(spacing: 12) {
+                            Icon.check.image(size: 13, weight: .bold)
+                                .frame(width: 28, height: 28)
+                                .background(Circle().fill(Theme.yellow))
+                                .overlay(Circle().strokeBorder(Theme.navy, lineWidth: Theme.border))
                             Text(line).textStyle(.body)
                         }
                     }
+                    PrimaryButton(title: c["turnOn"], leading: .bell) {
+                        Task { await app.requestPush(); app.router.pop() }
+                    }
+                    .padding(.top, 14)
+                    Text(c["next"]).textStyle(.tiny).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                     emailBlock
+                    TextLink(title: c["notNow"]) { app.router.pop() }.frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, Theme.pad)
                 .padding(.bottom, 16)
             }
-            VStack(spacing: 4) {
-                PrimaryButton(title: c["turnOn"], leading: .bell) {
-                    Task { await app.requestPush(); app.router.pop() }
-                }
-                Text(c["next"]).textStyle(.tiny).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-                TextLink(title: c["notNow"]) { app.router.pop() }
-            }
-            .padding(.horizontal, Theme.pad).padding(.bottom, 8)
         }
         .screen("notification-priming")
     }
@@ -53,11 +56,12 @@ struct NotificationPrimingView: View {
                 Spacer()
                 Text(c["previewTime"]).textStyle(.tiny).foregroundStyle(Theme.muted)
             }
-            Text(c("previewTitle", ["n": open, "m": pools])).textStyle(.smallStrong)
+            Text(c(open == 1 ? "onePosting" : "manyPostings", ["n": open]) + ", " + c(pools == 1 ? "onePool" : "manyPools", ["m": pools]))
+                .textStyle(.smallStrong)
             Text(c["previewBody"]).textStyle(.small)
         }
         .padding(12)
-        .card(tinted: true)
+        .card()
         .accessibilityElement(children: .combine)
     }
 
@@ -72,6 +76,8 @@ struct NotificationPrimingView: View {
             }
             SenderLine(privacyTitle: HomeCopy.shared.privacyPolicy)
         }
+        .padding(12)
+        .card()
     }
 
     /// Pressing the button is the consent. Nothing is ticked for the student.
