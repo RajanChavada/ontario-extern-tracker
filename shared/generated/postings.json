@@ -111,9 +111,9 @@
    "initials": "LHS",
    "city": "London",
    "region": "london",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-04"
   },
   {
    "id": "cheo",
@@ -122,9 +122,9 @@
    "initials": "CHE",
    "city": "Ottawa",
    "region": "ottawa",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-04"
   },
   {
    "id": "sickkids",
@@ -133,9 +133,9 @@
    "initials": "SK",
    "city": "Toronto",
    "region": "gta",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-04"
   },
   {
    "id": "uhn-toronto-general-toronto-western",
@@ -144,9 +144,9 @@
    "initials": "UHN",
    "city": "Toronto",
    "region": "gta",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-04"
   },
   {
    "id": "william-osler-health-system",
@@ -155,9 +155,9 @@
    "initials": "WOH",
    "city": "Brampton / Etobicoke",
    "region": "gta",
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25"
+   "fresh_until": "2026-12-04"
   },
   {
    "id": "hamilton-health-sciences",
@@ -515,9 +515,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-04",
    "apply_url": null,
    "apply_host": null,
    "source_url": "https://www.lhsc.on.ca/nursing/recruitment",
@@ -539,9 +539,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-04",
    "apply_url": null,
    "apply_host": null,
    "source_url": "https://www.cheo.on.ca/en/about-us/careers/nursing-health-human-resources-programs-students-and-clinical-externs/",
@@ -563,9 +563,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-04",
    "apply_url": null,
    "apply_host": null,
    "source_url": "https://www.sickkids.ca/en/learning/student-centre/nursing-learners/nursing-clinical-extern-program/",
@@ -587,9 +587,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-04",
    "apply_url": null,
    "apply_host": null,
    "source_url": "https://www.uhn.ca/healthcareprofessionals/Meet_Professions/Collaborative_Academic_Practice/ClinicalExterns",
@@ -611,9 +611,9 @@
    "closes_on": null,
    "closes_at": null,
    "first_seen": null,
-   "last_checked": "2026-11-23",
+   "last_checked": "2026-12-02",
    "check_method": "manual",
-   "fresh_until": "2026-11-25",
+   "fresh_until": "2026-12-04",
    "apply_url": "https://jobs.smartrecruiters.com/WilliamOslerHealthSystem1/744000151923218-clinical-extern-medicine-and-surgery",
    "apply_host": "jobs.smartrecruiters.com",
    "source_url": "https://jobs.smartrecruiters.com/WilliamOslerHealthSystem1/744000151923218-clinical-extern-medicine-and-surgery",
