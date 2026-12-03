@@ -89,23 +89,61 @@
     "notGeneratedBadge": "NOT GENERATED YET",
     "guideButton": "Read the free interview guide",
     "categories": {
-      "behavioural": { "type": "Behavioural · STAR", "locked": "Behavioural (STAR)", "chip": "Behavioural", "unit": ["question", "questions"] },
-      "clinical_scenario": { "type": "Clinical scenario", "locked": "Clinical scenarios", "chip": "Scenarios", "unit": ["question", "questions"] },
-      "prioritization": { "type": "Prioritization", "locked": "Prioritization exercises", "chip": "Prioritization", "unit": ["exercise", "exercises"] }
+      "behavioural": {
+        "type": "Behavioural · STAR",
+        "locked": "Behavioural (STAR)",
+        "chip": "Behavioural",
+        "unit": [
+          "question",
+          "questions"
+        ]
+      },
+      "clinical_scenario": {
+        "type": "Clinical scenario",
+        "locked": "Clinical scenarios",
+        "chip": "Scenarios",
+        "unit": [
+          "question",
+          "questions"
+        ]
+      },
+      "prioritization": {
+        "type": "Prioritization",
+        "locked": "Prioritization exercises",
+        "chip": "Prioritization",
+        "unit": [
+          "exercise",
+          "exercises"
+        ]
+      }
     },
     "formats": {
-      "star": { "exercise": "Answer in four parts: Situation, Task, Action, Result. Aim for about 2 minutes out loud." },
-      "scenario": { "exercise": "Say what you would do first, who you would tell, and why. Aim for about 1 minute out loud." },
-      "prioritization": { "exercise": "Put the tasks in order and give one reason for each. Aim for about 1 minute out loud." }
+      "star": {
+        "exercise": "Answer in four parts: Situation, Task, Action, Result. Aim for about 2 minutes out loud."
+      },
+      "scenario": {
+        "exercise": "Say what you would do first, who you would tell, and why. Aim for about 1 minute out loud."
+      },
+      "prioritization": {
+        "exercise": "Put the tasks in order and give one reason for each. Aim for about 1 minute out loud."
+      }
     }
   },
   "feed": {
     "freshDays": 2,
     "maxApplyHostLength": 28,
     "labels": {
-      "types": { "vacancy": "POSTED VACANCY", "talent_pool": "TALENT POOL", "unstated": "POSTING LIVE" },
+      "types": {
+        "vacancy": "POSTED VACANCY",
+        "talent_pool": "TALENT POOL",
+        "unstated": "POSTING LIVE"
+      },
       "unstatedNote": "Posting live, type not stated",
-      "statuses": { "open": "Open", "unconfirmed": "Unconfirmed", "closed": "CLOSED" },
+      "statuses": {
+        "open": "Open",
+        "unconfirmed": "Unconfirmed",
+        "closed": "CLOSED"
+      },
       "new": "NEW",
       "added": "ADDED {date}",
       "daysLeft": "{n} DAYS LEFT",
@@ -139,7 +177,11 @@
     "consentText": "Extern Insider will email you a roundup of new postings, about once a week in hiring season. Unsubscribe any time.",
     "placeholder": "you@school.ca",
     "cardTitle": "Get new postings by email. Free.",
-    "buttons": { "app": "Sign me up", "web": "Email me new postings", "webMobile": "Sign me up" },
+    "buttons": {
+      "app": "Sign me up",
+      "web": "Email me new postings",
+      "webMobile": "Sign me up"
+    },
     "roundupCheckbox": "Also email me the weekly roundup of new postings. Free. Unsubscribe any time.",
     "roundupCheckboxSenderLead": "Sender:",
     "sentTitleWeb": "Got it. Now check your inbox.",
@@ -155,11 +197,26 @@
     "consentPageTitle": "Email and consent",
     "consentPageIntro": "Plain answers about the emails we send. This page is linked from every form and every email.",
     "consentPageCards": [
-      { "title": "Who is emailing you", "body": "Rajan Chavada, who runs Extern Insider, {postal}. Contact: {contactEmail}. We are independent and not part of any hospital." },
-      { "title": "What we send", "body": "A roundup of new postings, about once a week in hiring season. If you have a pass: the sign-in code you ask for and your receipt. Those two are not marketing and are sent only when you ask or pay." },
-      { "title": "How you said yes", "body": "You typed your address and pressed the signup button, then confirmed by a link we emailed. No box is ever ticked for you. We keep the date, the time and the form you used as the record." },
-      { "title": "How to stop", "body": "Every email has an unsubscribe link. One click, no login. We act on it right away, and always within 10 business days." },
-      { "title": "What we never do", "body": "Add you from a list we bought or scraped. Share your address with a hospital, a school or an advertiser. Send email that looks like it came from a hospital." }
+      {
+        "title": "Who is emailing you",
+        "body": "Rajan Chavada, who runs Extern Insider, {postal}. Contact: {contactEmail}. We are independent and not part of any hospital."
+      },
+      {
+        "title": "What we send",
+        "body": "A roundup of new postings, about once a week in hiring season. If you have a pass: the sign-in code you ask for and your receipt. Those two are not marketing and are sent only when you ask or pay."
+      },
+      {
+        "title": "How you said yes",
+        "body": "You typed your address and pressed the signup button, then confirmed by a link we emailed. No box is ever ticked for you. We keep the date, the time and the form you used as the record."
+      },
+      {
+        "title": "How to stop",
+        "body": "Every email has an unsubscribe link. One click, no login. We act on it right away, and always within 10 business days."
+      },
+      {
+        "title": "What we never do",
+        "body": "Add you from a list we bought or scraped. Share your address with a hospital, a school or an advertiser. Send email that looks like it came from a hospital."
+      }
     ],
     "unsubscribeButton": "Unsubscribe or change email settings"
   },
@@ -179,7 +236,12 @@
   },
   "app": {
     "comment": "Copy that only the iPhone app shows. One block per screen. Each screen's Swift file decodes its own block, so two screens never share a Swift type.",
-    "tabs": { "openings": "Openings", "saved": "Saved", "alerts": "Alerts", "more": "More" },
+    "tabs": {
+      "openings": "Openings",
+      "saved": "Saved",
+      "alerts": "Alerts",
+      "more": "More"
+    },
     "home": {
       "checkedAll": "All {count} hospitals checked {when}",
       "checkedOthers": "The other {count} were checked {when}",
@@ -188,8 +250,14 @@
       "whenSince": "since {date}",
       "staleManyTitle": "We couldn't check {count} hospitals since {date}.",
       "newSince": "New since {date}",
-      "newPostings": ["{n} posting", "{n} postings"],
-      "newPools": ["{n} talent pool", "{n} talent pools"],
+      "newPostings": [
+        "{n} posting",
+        "{n} postings"
+      ],
+      "newPools": [
+        "{n} talent pool",
+        "{n} talent pools"
+      ],
       "closingSoon": "Closing soon",
       "closingSoonNote": "within {days} days",
       "openPostings": "Open postings",
@@ -213,13 +281,220 @@
       "closingSoonDays": 7,
       "recentlyClosedDays": 14,
       "newDays": 7
+    },
+    "pass": {
+      "loadingTitle": "Getting the price from the App Store",
+      "loadingNote": "The Buy button shows once Apple returns it.",
+      "unavailableTitle": "The App Store is not available right now.",
+      "unavailableNote": "We could not get the price, so the pass can't be bought at the moment. Nothing was charged.",
+      "tryAgain": "Try again",
+      "pendingNote": "Your purchase is waiting for approval. Nothing has been charged yet. The pass opens by itself once it is approved. You can close this screen.",
+      "pendingButton": "Waiting for approval",
+      "restoreNone": "We did not find a pass on this Apple account. Nothing was charged. If you bought on the web, use \"Sign in\" at the top of this screen.",
+      "restoredTitle": "Your pass is active.",
+      "restoredNote": "Restored from your Apple account. Nothing was charged.",
+      "passActive": "PASS ACTIVE",
+      "nowOpen": "NOW OPEN FOR YOU",
+      "goHome": "Go to home",
+      "successNote": "Payment received. You pay nothing more.",
+      "successKeep": "Pay once. Yours to keep. No end date, and nothing renews.",
+      "webTitle": "Use your pass on the web too",
+      "webBody": "Add an email, then sign in on ontarioexterns.ca with it. Optional.",
+      "addEmail": "Add email",
+      "receiptLine": "Apple emails your receipt."
+    },
+    "questions": {
+      "title": "Practice questions",
+      "generatedLine": "Generated {date} from public pages. Sources are listed below.",
+      "freeHeader": "FREE SAMPLE · {free} OF {total} QUESTIONS",
+      "lockedBadge": "{n} LOCKED",
+      "seePass": "See the pass",
+      "seePassNote": "Opens the other {n}. Postings, dates and apply links stay free.",
+      "lockedHeader": "LOCKED · {n} MORE · CATEGORY AND COUNT ONLY",
+      "countsLine": "Generated {date} · {total} questions · {free} free · {locked} locked",
+      "alsoFor": "ALSO FOR {hospital}",
+      "hospitalWide": "Hospital-wide set",
+      "hospitalWideLine": "{total} questions · {free} free · {locked} locked",
+      "open": "Open",
+      "sourcedHeader": "SOURCED FROM",
+      "status": "Status",
+      "notGeneratedBody": "We haven't generated a set for this hospital or this posting. Nothing is hidden here and nothing is locked.",
+      "notGeneratedLater": "When a set is ready for {hospital}, this page will show its free sample questions, the locked count by category, its sources and the date it was made. A set is only shown once it has at least {min} questions.",
+      "notGeneratedPosting": "The posting itself is not affected. Its closing date, apply link and reminder are free. If you have a pass, nothing was taken away: this hospital has no set yet.",
+      "backToPosting": "Back to the posting",
+      "setTitle": "Practice set",
+      "openWithPass": "Generated {date} · {total} questions, all open with your pass",
+      "setSources": "Sourced from: {sources}",
+      "start": "Start practice · question 1 of {total}",
+      "of": "{i} of {n}",
+      "exercise": "Exercise: {text}"
+    },
+    "posting": {
+      "closingDate": "Closing date",
+      "fromPosting": "from the hospital's posting",
+      "remind": "Remind me the day before it closes",
+      "remindDetail": "{date} · free",
+      "openTo": "Open to",
+      "source": "Source",
+      "firstSeen": "First seen",
+      "stampLine": "Last checked {when}. The hospital's page is the final word.",
+      "somethingWrong": "Something wrong? Tell us",
+      "freeSample": "Free sample · {free} of {total}",
+      "seeAllFree": "See all {n} free sample questions",
+      "moreWithPass": "{n} more with the pass",
+      "added": "Added to our list",
+      "poolDiff": "Talent pool vs vacancy: what's the difference?",
+      "poolStamp": "{date} is the day we first saw this pool. It may have been open longer. We'll tell you if the hospital posts a dated vacancy.",
+      "closedTitle": "This posting has closed",
+      "closedOn": "Closed {date}",
+      "unit": "Unit",
+      "notListed": "Not listed by the hospital",
+      "seeOpenAt": "See open postings at {hospital}",
+      "stayUp": "This page stays up so old links still explain what happened.",
+      "sourceHeader": "SOURCE"
+    },
+    "account": {
+      "addEmailTitle": "Use your pass on the web too.",
+      "addEmailBody": "Your pass already works on this iPhone. Add an email and it also opens on ontarioexterns.ca when you sign in there with the same email. This step is optional.",
+      "yourEmail": "YOUR EMAIL",
+      "codeNote": "We email a 6-digit code to check the address is yours. No password. Adding an email does not sign you up for any other email.",
+      "oneApple": "One Apple purchase links to one email. A refund turns the pass off in the app and on the web.",
+      "sendCode": "Send me a code",
+      "notNow": "Not now",
+      "signInTitle": "Already bought on the web? Sign in.",
+      "signInBody": "Use the email you bought the pass with on ontarioexterns.ca. We email a 6-digit code. No password.",
+      "codeSent": "Code sent just now",
+      "change": "Change",
+      "newCode": "Send a new code",
+      "signInNote": "Signing in only brings a web purchase into the app. Buying in the app needs no account. Postings, dates and apply links never need one.",
+      "signIn": "Sign in",
+      "boughtInApp": "Bought in this app instead? Go back and tap Restore Purchases.",
+      "wrongCode": "That code did not work. Check it and try again.",
+      "couldNotSend": "We could not send the code. Try again in a moment.",
+      "settingsTitle": "Settings",
+      "yourPass": "YOUR PASS",
+      "notActive": "Not active on this iPhone",
+      "active": "Active on this iPhone",
+      "restoreDetail": "Bought before with this Apple account",
+      "restoreAction": "Restore",
+      "webQ": "Already bought on the web?",
+      "webA": "Sign in with an emailed code",
+      "account": "ACCOUNT",
+      "notSignedIn": "Not signed in",
+      "worksWithout": "The app works without an account",
+      "signOut": "Sign out",
+      "alerts": "ALERTS",
+      "alertsRow": "Notifications and email roundup",
+      "open": "Open",
+      "about": "ABOUT",
+      "howMade": "How practice questions are made",
+      "read": "Read",
+      "privacy": "Privacy Policy and Terms",
+      "contact": "Contact",
+      "emailAction": "Email",
+      "delete": "Delete my account and data",
+      "deleteAction": "Delete",
+      "deleteTitle": "Delete your account?",
+      "cancel": "Cancel",
+      "notAffiliated": "Not affiliated with any hospital"
+    },
+    "alerts": {
+      "title": "Alerts",
+      "where": "WHERE",
+      "push": "Push notifications",
+      "pushOn": "On",
+      "pushOff": "Off",
+      "pushDenied": "Off in iOS Settings",
+      "openSettings": "Open Settings",
+      "email": "Email",
+      "emailDetail": "Weekly roundup, all hospitals",
+      "addEmail": "Add email",
+      "offNotice": "Push is off, so the daily roundup and the day-before closing reminder won't reach this phone. Your hospital choices are kept. \"Add to calendar\" still works on every posting.",
+      "getWeekly": "Get the weekly roundup by email",
+      "deniedNotice": "Notifications for Extern Insider are off on this iPhone, so nothing below can reach you. Your choices are kept and start working when you turn notifications back on. Email works either way.",
+      "timing": "PUSH TIMING",
+      "daily": "Daily roundup",
+      "dailyDetail": "8 a.m., only if something is new",
+      "weekly": "Weekly roundup",
+      "weeklyDetail": "Sunday evening",
+      "hospitals": "PUSH HOSPITALS · {n} OF {total}",
+      "more": "+ {n} more",
+      "saved": "SAVED POSTINGS",
+      "closing": "Closing reminders",
+      "closingDetail": "The day before a saved posting closes",
+      "closingDenied": "Kept on. Paused until iOS allows notifications",
+      "changes": "Date changes and early closures",
+      "changesDetail": "Always included. Sent once we've confirmed the change",
+      "fromUs": "FROM EXTERN INSIDER",
+      "news": "Product news and offers",
+      "newsDetail": "Occasional notifications about new features or discounts. Off unless you turn it on.",
+      "privacyLink": "Privacy Policy",
+      "deleteLink": "Delete my data",
+      "notAffiliated": "Not affiliated with any hospital"
+    },
+    "priming": {
+      "previewApp": "EXTERN INSIDER · SAMPLE",
+      "previewTime": "8:00 a.m.",
+      "previewTitle": "{n} open postings, {m} talent pools",
+      "previewBody": "Closing dates are on every posting. A talent pool is not a posted vacancy.",
+      "title": "Want a note when a new posting is added?",
+      "body": "Hospitals post without warning. We check all {n} each morning and send one roundup at 8 a.m., only on days something new was added. A posting can be up to a day old when you hear.",
+      "b1": "A heads-up if a posting you saved changes or closes early",
+      "b2": "No promos unless you switch them on yourself",
+      "turnOn": "Turn on notifications",
+      "next": "Next, iOS will ask you to confirm. Change it anytime in Alerts. The app works fine without notifications or email.",
+      "orEmail": "Or get it by email",
+      "notNow": "Not now",
+      "savedTitle": "Saved: {title}"
+    },
+    "emailConfirm": {
+      "whatHeader": "WHAT YOU SIGNED UP FOR",
+      "openMail": "Open Mail",
+      "different": "Use a different address"
+    },
+    "saved": {
+      "title": "Saved",
+      "count": "{n} saved · kept on this phone",
+      "passRow": "Interview and offer stages, notes",
+      "passRowDetail": "2 stages and notes. Part of the pass.",
+      "freeNote": "Saving and marking Applied are free and stay free.",
+      "empty": "Nothing saved yet. Tap the bookmark on a posting to keep it here.",
+      "closes": "closes {date}",
+      "noClosing": "no closing date",
+      "applied": "applied {date}"
+    },
+    "onboarding": {
+      "skip": "Skip",
+      "title": "Nursing extern postings at {n} Ontario hospitals, before they close.",
+      "sub": "One tracker. {n} hospitals. Last checked {when}.",
+      "which": "Which {n}?",
+      "openNow": "Open right now",
+      "b1": "Real closing dates and direct links to the hospital's own posting",
+      "b2": "Talent pools are labelled as talent pools, never as vacancies",
+      "b3": "Closed postings are removed or marked closed",
+      "cta": "See what's open",
+      "foot": "Free. No account needed."
     }
   },
   "web": {
-    "nav": { "openings": "Openings", "hospitals": "Hospitals", "questions": "Practice questions", "pass": "Pass", "email": "Email alerts", "signIn": "Sign in", "signOut": "Sign out", "passActive": "PASS ACTIVE" },
+    "nav": {
+      "openings": "Openings",
+      "hospitals": "Hospitals",
+      "questions": "Practice questions",
+      "pass": "Pass",
+      "email": "Email alerts",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "passActive": "PASS ACTIVE"
+    },
     "whichHospitals": "Which {count}?",
     "openingsTitle": "Openings",
-    "groups": { "open": "Open postings", "pools": "Talent pools", "closed": "Recently closed", "unconfirmed": "Not confirmed" },
+    "groups": {
+      "open": "Open postings",
+      "pools": "Talent pools",
+      "closed": "Recently closed",
+      "unconfirmed": "Not confirmed"
+    },
     "poolsAside": "not posted vacancies",
     "poolDifference": "What's the difference?",
     "peekNew": "Added this week",
@@ -237,7 +512,13 @@
     "dayLeft": "1 day left",
     "closesAt": "Closes at {time}.",
     "addToCalendar": "Add to calendar",
-    "facts": { "firstSeen": "First seen", "unit": "Unit", "openTo": "Open to", "pay": "Pay", "positions": "Positions listed" },
+    "facts": {
+      "firstSeen": "First seen",
+      "unit": "Unit",
+      "openTo": "Open to",
+      "pay": "Pay",
+      "positions": "Positions listed"
+    },
     "source": "Source:",
     "tellUs": "Something wrong? Tell us",
     "sampleData": "Sample data",
@@ -250,14 +531,35 @@
     "emailLabel": "Email address",
     "signupTitleMobile": "Email me new postings",
     "signupFailed": "That did not work. Check the address and try again.",
-    "passBadges": { "pass": "PASS", "optional": "OPTIONAL", "oneTime": "ONE-TIME PURCHASE" },
+    "passBadges": {
+      "pass": "PASS",
+      "optional": "OPTIONAL",
+      "oneTime": "ONE-TIME PURCHASE"
+    },
     "passWhatYouGet": "What you get",
     "passNowOpen": "Now open for you",
     "passFeatures": [
-      { "icon": "chat", "title": "Practice questions and exercises", "body": "The locked questions in every practice set, for each hospital and each posting. Practice questions, not the hospital's actual questions. Up to 5 per set are free to read first.", "activeBody": "Every question in every practice set, for each hospital and each posting. Practice questions, not the hospital's actual questions." },
-      { "icon": "doc", "title": "Extern interview guide", "body": "How behavioural interviews work, written from public sources. Section 1 is free." },
-      { "icon": "list", "title": "Resume and cover letter templates", "body": "Samples for extern applications. Change every line." },
-      { "icon": "check", "title": "Tracker stages", "body": "Interview, offer and notes. Saving and marking Applied are free." }
+      {
+        "icon": "chat",
+        "title": "Practice questions and exercises",
+        "body": "The locked questions in every practice set, for each hospital and each posting. Practice questions, not the hospital's actual questions. Up to 5 per set are free to read first.",
+        "activeBody": "Every question in every practice set, for each hospital and each posting. Practice questions, not the hospital's actual questions."
+      },
+      {
+        "icon": "doc",
+        "title": "Extern interview guide",
+        "body": "How behavioural interviews work, written from public sources. Section 1 is free."
+      },
+      {
+        "icon": "list",
+        "title": "Resume and cover letter templates",
+        "body": "Samples for extern applications. Change every line."
+      },
+      {
+        "icon": "check",
+        "title": "Tracker stages",
+        "body": "Interview, offer and notes. Saving and marking Applied are free."
+      }
     ],
     "passCantTitle": "What it can't do",
     "passCant": [
@@ -316,14 +618,24 @@
     "lockedLab": "Locked · {count} more · category and count only",
     "lockedLabShort": "Locked · count and category only",
     "allSetsLab": "All sets for {hospital} · locked questions are shown by count and category only",
-    "setCols": ["Set", "In set", "Free", "Locked", "Locked, by category"],
+    "setCols": [
+      "Set",
+      "In set",
+      "Free",
+      "Locked",
+      "Locked, by category"
+    ],
     "setHospitalWide": "hospital-wide",
     "setShownAbove": "Free sample shown above",
     "setOnPosting": "Free sample on the posting page",
     "setAll": "All sets",
     "moreInPass": "{count} more {hospital} questions are in the pass",
     "alsoInPass": "Also in the pass:",
-    "alsoInPassItems": ["Extern interview guide. Section 1 is free.", "Resume and cover letter templates.", "Tracker stages: interview, offer, notes."],
+    "alsoInPassItems": [
+      "Extern interview guide. Section 1 is free.",
+      "Resume and cover letter templates.",
+      "Tracker stages: interview, offer, notes."
+    ],
     "onePassBoth": "One pass opens the website and the iPhone app.",
     "allQuestionsFor": "All practice questions for {hospital}",
     "moreWithPass": "{count} more with the pass · {price}",
@@ -369,7 +681,12 @@
     "unsubscribeNoToken": "To unsubscribe, use the link at the bottom of any email we sent you. It works with one click.",
     "hospitalsTitle": "The {count} hospitals we check",
     "hospitalsLede": "Each one is checked on its own careers page. The list shows what we found and when we last looked.",
-    "hospitalCols": ["Hospital", "City", "Postings we list", "Last checked"],
+    "hospitalCols": [
+      "Hospital",
+      "City",
+      "Postings we list",
+      "Last checked"
+    ],
     "privacyTitle": "Privacy Policy",
     "termsTitle": "Terms"
   },
@@ -387,14 +704,46 @@
     "disabled": "rgba(20,33,61,.08)",
     "switchOffTrack": "#D9DBE1",
     "switchOffBorder": "#8A90A0",
-    "radius": { "card": 18, "box": 16, "button": 16, "buttonSmall": 12, "input": 12, "notice": 14, "badge": 11, "chip": 18, "mono": 12, "lock": 8, "price": 18 },
-    "border": { "standard": 1.5, "button": 2 },
-    "shadow": { "card": "0 3px 0 #14213D", "primary": "0 4px 0 #14213D" },
+    "radius": {
+      "card": 18,
+      "box": 16,
+      "button": 16,
+      "buttonSmall": 12,
+      "input": 12,
+      "notice": 14,
+      "badge": 11,
+      "chip": 18,
+      "mono": 12,
+      "lock": 8,
+      "price": 18
+    },
+    "border": {
+      "standard": 1.5,
+      "button": 2
+    },
+    "shadow": {
+      "card": "0 3px 0 #14213D",
+      "primary": "0 4px 0 #14213D"
+    },
     "minTapTarget": 44
   },
   "analytics": {
-    "events": ["pass_viewed", "purchase_started", "purchase_completed", "purchase_cancelled", "purchase_failed", "purchase_restored"],
-    "passViewedFrom": ["posting_block", "locked_row", "saved_row", "settings", "hospital_questions", "home_card"]
+    "events": [
+      "pass_viewed",
+      "purchase_started",
+      "purchase_completed",
+      "purchase_cancelled",
+      "purchase_failed",
+      "purchase_restored"
+    ],
+    "passViewedFrom": [
+      "posting_block",
+      "locked_row",
+      "saved_row",
+      "settings",
+      "hospital_questions",
+      "home_card"
+    ]
   },
   "honesty": {
     "comment": "Case-insensitive regular expressions. The allowed phrases are removed from the text before the forbidden patterns are tested, so approved negations such as 'No subscription.' pass.",
@@ -442,7 +791,18 @@
       "\\bteaser\\b|\\bwaitlist\\b",
       "JobPosting"
     ],
-    "talentPoolNever": ["vacancy", "open position", "opening"],
-    "appNeverMentions": ["stripe", "checkout", "/pass", "buy on the web", "pay on the web", "cheaper on"]
+    "talentPoolNever": [
+      "vacancy",
+      "open position",
+      "opening"
+    ],
+    "appNeverMentions": [
+      "stripe",
+      "checkout",
+      "/pass",
+      "buy on the web",
+      "pay on the web",
+      "cheaper on"
+    ]
   }
 }

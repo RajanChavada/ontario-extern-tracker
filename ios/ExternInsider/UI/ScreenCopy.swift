@@ -74,3 +74,24 @@ nonisolated extension Contract {
         return piece
     }
 }
+
+/// One flat block of "app" copy, read by key: `let c = Copy.block("pass"); c["tryAgain"]`.
+/// A missing key is a broken build, the same as a block that fails to decode.
+nonisolated struct Copy: Decodable, Sendable {
+    private let values: [String: String]
+
+    init(from decoder: any Decoder) throws {
+        values = try [String: String](from: decoder)
+    }
+
+    static func block(_ name: String) -> Copy { Contract.appCopy(Copy.self, name) }
+
+    subscript(_ key: String) -> String {
+        guard let text = values[key] else { fatalError("contract.json app copy key is missing: \(key)") }
+        return text
+    }
+
+    func callAsFunction(_ key: String, _ fills: [String: any CustomStringConvertible]) -> String {
+        Contract.fill(self[key], fills)
+    }
+}
