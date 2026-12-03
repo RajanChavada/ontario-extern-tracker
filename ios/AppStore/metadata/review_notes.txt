@@ -1,0 +1,10 @@
+Extern Insider is free to use. No account or sign-in is needed to browse postings, open a posting, save postings, or buy the pass.
+
+In-app purchase: Extern Insider Pass (io.github.rajanchavada.externinsider.pass), a non-consumable, one-time purchase. Nothing renews.
+
+How to reach the paid screens:
+1. More tab > Your Pass > See the pass. This opens the pass screen with the Buy button and Restore Purchases.
+2. Or save any posting (bookmark icon), open the Saved tab and tap the locked Interview or Offer stage. This opens the same pass screen.
+3. After buying, the Interview and Offer stages on saved postings unlock.
+
+Sign-in is optional. It only links a pass the user already owns to an email address. Nothing in the app requires an account, so no demo login is needed.
