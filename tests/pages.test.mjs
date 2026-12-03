@@ -184,3 +184,10 @@ test('analytics: the six pass events are allowed and carry nothing but "from"', 
     assert.doesNotMatch(src, /https?:\/\//, `${file}: same-origin requests only`);
   }
 });
+
+test('returning to /pass with the checkout marker still set goes to /pass/active, not a cancelled message', () => {
+  const src = readFileSync(root + 'assets/pass.js', 'utf8');
+  assert.match(src, /store\.get\(CHECKOUT\)[\s\S]{0,80}location\.replace\('\/pass\/active'\)/);
+  assert.doesNotMatch(src, /store\.get\(CHECKOUT\)[\s\S]{0,120}purchase_cancelled/);
+});
+

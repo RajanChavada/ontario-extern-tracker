@@ -31,22 +31,34 @@ serverTest('checkout needs a session, asks Stripe for one session for this accou
   assert.equal((await pass(h, user)).hasPass, false);
 });
 
-serverTest('a double tap sends the same idempotency key, and a new 10-minute window sends a new one', async () => {
+serverTest('a second checkout while a session is still open returns the same URL and does not call Stripe again', async () => {
   const h = await createHarness();
   const user = await h.signIn(EMAIL);
-  h.clock.advance(600 - (START % 600)); // the start of a window
-  await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
-  h.clock.advance(599);
-  await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
-  h.clock.advance(1);
-  await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
-  const keys = h.stripe.calls.map((c) => c.idempotencyKey);
-  assert.equal(keys[0], keys[1]);
-  assert.notEqual(keys[1], keys[2]);
-  assert.ok(keys[0].includes(user.id));
+  const first = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
+  assert.equal(first.status, 200);
+  h.clock.advance(15 * 60); // a late webhook can take longer than the old 10-minute key
+  const again = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
+  assert.equal(again.status, 200);
+  assert.deepEqual(again.body, first.body);
+  assert.equal(h.stripe.calls.length, 1);
+  assert.ok(h.stripe.calls[0].idempotencyKey.includes(user.id));
   const other = await h.signIn('other@example.test');
-  await h.call('POST', '/api/checkout', { cookie: other.cookie, body: {} });
-  assert.notEqual(h.stripe.calls[3].idempotencyKey, keys[2], 'another account never shares a key');
+  const otherReply = await h.call('POST', '/api/checkout', { cookie: other.cookie, body: {} });
+  assert.equal(otherReply.status, 200);
+  assert.notEqual(otherReply.body.url, first.body.url, 'another account never shares a session');
+  assert.equal(h.stripe.calls.length, 2);
+});
+
+serverTest('a new checkout is allowed once the remembered session expires', async () => {
+  const h = await createHarness();
+  const user = await h.signIn(EMAIL);
+  const first = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
+  h.clock.advance(24 * 60 * 60);
+  const next = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
+  assert.equal(next.status, 200);
+  assert.notEqual(next.body.url, first.body.url);
+  assert.equal(h.stripe.calls.length, 2);
+  assert.notEqual(h.stripe.calls[0].idempotencyKey, h.stripe.calls[1].idempotencyKey);
 });
 
 serverTest('checkout refuses an account that already holds the pass, and is rate limited', async () => {
@@ -130,8 +142,9 @@ serverTest('the checkout route works end to end over the real adapter', async ()
     assert.deepEqual(reply.body, { url: 'https://checkout.example.test/c/pay/cs_fake_local_1' }, `fake Stripe at ${fake.url} saw ${fake.requests.length} request(s); fetch errors: ${networkErrors.join('; ') || 'none'}`);
     assert.equal(fake.requests[0].form.client_reference_id, user.id);
     assert.equal(fake.requests[0].form.mode, 'payment');
-    assert.equal(fake.requests[0].idempotencyKey, `ei-checkout-${user.id}-${Math.floor(START / 600)}`);
+    assert.equal(fake.requests[0].idempotencyKey, `ei-checkout-${user.id}-${Math.floor(START / (24 * 60 * 60))}`);
     fake.respondWith(500, { error: { message: 'boom' } });
+    h.clock.advance(24 * 60 * 60);
     assert.equal((await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} })).status, 502);
   } finally {
     await fake.close();
@@ -344,6 +357,47 @@ serverTest('stripeSignatureOk accepts one matching v1 among several, and nothing
   assert.equal(await stripeSignatureOk(raw + ' ', good, secret, 1000), false);
   assert.equal(await stripeSignatureOk(raw, good, '', 1000), false);
   assert.equal(await stripeSignatureOk(raw, null, secret, 1000), false);
+});
+
+serverTest('a second paid session for an account that already holds the pass is flagged and not granted', async () => {
+  const h = await createHarness();
+  const user = await h.signIn(EMAIL);
+  assert.equal((await h.stripeEvent('checkout.session.completed', h.paidSession(user.id, 'pi_1'))).status, 200);
+  assert.equal((await pass(h, user)).hasPass, true);
+  assert.equal((await h.stripeEvent('checkout.session.completed', h.paidSession(user.id, 'pi_2'))).status, 200);
+  assert.equal((await pass(h, user)).hasPass, true);
+  assert.equal(await h.entitlementRow('stripe', 'pi_2'), null);
+  assert.deepEqual(await h.store.first('SELECT source, external_id, account_id, reason FROM refund_flags'), {
+    source: 'stripe', external_id: 'pi_2', account_id: user.id, reason: 'duplicate',
+  });
+  assert.equal((await h.store.first("SELECT outcome FROM provider_events WHERE external_id = 'pi_2'")).outcome, 'ignore');
+  assert.equal((await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} })).status, 409);
+});
+
+serverTest('stripeDecision ignores a live event in preview and a test event in production', () => {
+  const account = 'f'.repeat(32);
+  const session = { mode: 'payment', payment_status: 'paid', metadata: { app: 'extern-insider' }, client_reference_id: account, payment_intent: 'pi_x' };
+  const grant = { kind: 'grant', externalId: 'pi_x', accountId: account };
+  const paid = (livemode) => ({ type: 'checkout.session.completed', livemode, data: { object: session } });
+  assert.deepEqual(stripeDecision(paid(false), 'preview'), grant);
+  assert.deepEqual(stripeDecision(paid(true), 'preview'), { kind: 'ignore', externalId: 'pi_x' });
+  assert.deepEqual(stripeDecision(paid(true), 'production'), grant);
+  assert.deepEqual(stripeDecision(paid(false), 'production'), { kind: 'ignore', externalId: 'pi_x' });
+  assert.deepEqual(stripeDecision({ type: 'checkout.session.completed', data: { object: session } }, 'production'), { kind: 'ignore', externalId: 'pi_x' });
+});
+
+serverTest('the webhook ignores a live event in preview and a test event in production', async () => {
+  const preview = await createHarness();
+  const buyer = await preview.signIn(EMAIL);
+  assert.equal((await preview.stripeEvent('checkout.session.completed', preview.paidSession(buyer.id, 'pi_live'), { livemode: true })).status, 200);
+  assert.equal((await pass(preview, buyer)).hasPass, false);
+
+  const prod = await createHarness({ env: { EI_ENV: 'production', EI_LAUNCH: '1', STRIPE_PRICE_ID: 'price_fake' } });
+  const user = await prod.signIn(EMAIL);
+  assert.equal((await prod.stripeEvent('checkout.session.completed', prod.paidSession(user.id, 'pi_test'), { livemode: false })).status, 200);
+  assert.equal((await pass(prod, user)).hasPass, false);
+  assert.equal((await prod.stripeEvent('checkout.session.completed', prod.paidSession(user.id, 'pi_live'))).status, 200);
+  assert.equal((await pass(prod, user)).hasPass, true);
 });
 
 serverTest('stripeDecision reads an expanded payment intent and ignores what it does not know', () => {

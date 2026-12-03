@@ -76,10 +76,14 @@ export async function createHarness({ env: overrides = {}, questionSets = QUESTI
     EI_ENV: 'preview',
     SITE_URL,
     AUTH_SECRET: randomHex(),
-    STRIPE_SECRET_KEY: 'sk_' + 'test_' + randomHex(12),
     STRIPE_WEBHOOK_SECRET: 'wh' + 'sec_' + randomHex(16),
     ...overrides,
   };
+  if (!Object.hasOwn(overrides, 'STRIPE_SECRET_KEY')) {
+    const named = typeof env.EI_ENV === 'string' ? env.EI_ENV.trim() : '';
+    const production = named === 'production' || ((named === '' || env.EI_ENV === undefined) && env.CF_PAGES_BRANCH === 'main');
+    env.STRIPE_SECRET_KEY = 'sk_' + (production ? 'live_' : 'test_') + randomHex(12);
+  }
 
   questionSets.forEach((set, position) => {
     base.db.prepare('INSERT INTO question_sets (id, position, full_json) VALUES (?, ?, ?)').run(set.id, position, JSON.stringify(set));
@@ -135,8 +139,9 @@ export async function createHarness({ env: overrides = {}, questionSets = QUESTI
 
   let eventCounter = 0;
   /** Sends a Stripe event to the webhook, signed with this harness's webhook secret. */
-  async function stripeEvent(type, object, { id = `evt_fake_${++eventCounter}`, secret = env.STRIPE_WEBHOOK_SECRET, at = now } = {}) {
-    const raw = JSON.stringify({ id, type, data: { object } });
+  async function stripeEvent(type, object, { id = `evt_fake_${++eventCounter}`, secret = env.STRIPE_WEBHOOK_SECRET, at = now, livemode } = {}) {
+    const live = livemode ?? (env.EI_ENV === 'production' || (env.EI_ENV === undefined && env.CF_PAGES_BRANCH === 'main'));
+    const raw = JSON.stringify({ id, type, livemode: live, data: { object } });
     return call('POST', '/api/stripe/webhook', { body: raw, headers: { 'stripe-signature': await stripeSignature(raw, secret, at) } });
   }
   /** The object of a paid `checkout.session.completed` for `accountId`. */

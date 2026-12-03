@@ -15,6 +15,16 @@ export class HttpError extends Error {
   }
 }
 
+/** A settings problem. The caller still sees only `misconfigured`. The reason is for the log, and never holds a secret. */
+export class ConfigError extends HttpError {
+  /** @param {string} reason */
+  constructor(reason) {
+    super(500, 'misconfigured');
+    this.name = 'ConfigError';
+    this.reason = reason;
+  }
+}
+
 /** @param {number} status @param {unknown} body @param {Record<string, string>} [headers] */
 export function json(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {

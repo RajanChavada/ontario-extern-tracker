@@ -63,6 +63,26 @@ serverTest('live-key guard: a live Stripe key in a preview environment gives 500
   }
 });
 
+serverTest('a test Stripe key in production, or a live key in preview, is refused with a clear log that never contains the key', async () => {
+  const testKey = 'sk_' + 'test_' + randomHex(12);
+  const liveKey = 'sk_' + 'live_' + randomHex(12);
+  const cases = [
+    { env: { EI_ENV: 'production', EI_LAUNCH: '1', STRIPE_PRICE_ID: 'price_fake', STRIPE_SECRET_KEY: testKey }, key: testKey, kind: /test key/, where: /production/ },
+    { env: { STRIPE_SECRET_KEY: liveKey }, key: liveKey, kind: /live key/, where: /not production/ },
+  ];
+  for (const c of cases) {
+    let reply;
+    const lines = await captureLogs(async () => {
+      const h = await createHarness({ env: c.env });
+      reply = await h.call('GET', '/api/entitlement');
+    });
+    assert.equal(reply.status, 500);
+    assert.deepEqual(reply.body, { error: 'misconfigured' });
+    assert.ok(lines.some((line) => line.startsWith('api misconfigured ') && c.kind.test(line) && c.where.test(line)), lines.join('\n'));
+    assert.ok(lines.every((line) => !line.includes(c.key)), 'the key itself must not be logged');
+  }
+});
+
 serverTest('the environment is read on every request: a missing secret or site URL is a 500', async () => {
   for (const env of [{ AUTH_SECRET: '' }, { AUTH_SECRET: 'too-short' }, { SITE_URL: '' }, { SITE_URL: 'not a url' }]) {
     const h = await createHarness({ env: { AUTH_SECRET: randomHex(), ...env } });

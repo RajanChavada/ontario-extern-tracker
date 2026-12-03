@@ -17,7 +17,8 @@ async function passPage(page) {
 
   const e = await entitlement();
   if (e.hasPass) { location.replace('/pass/active'); return; }
-  if (store.get(CHECKOUT)) { store.del(CHECKOUT); track('purchase_cancelled'); say(C.web.passCancelled); }
+  // A late webhook can still be in flight. Wait on /pass/active instead of saying nothing was charged.
+  if (store.get(CHECKOUT)) { location.replace('/pass/active'); return; }
   if (e.signedIn && e.email) { email.value = e.email; email.readOnly = true; }
 
   const checkout = async () => {

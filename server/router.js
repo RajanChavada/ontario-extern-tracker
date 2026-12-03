@@ -1,7 +1,7 @@
 // The one entry point: route table, environment check, origin rule, error replies and common headers.
 // Design: docs/product/build-log/03-architecture.md section 8.
 import { readEnv } from './env.js';
-import { HttpError, json } from './http.js';
+import { ConfigError, HttpError, json } from './http.js';
 import { deleteAccount, getEntitlement } from './handlers/account.js';
 import { appStoreNotification, linkApplePurchase } from './handlers/apple.js';
 import { requestCode, signOut, verifyCode } from './handlers/auth.js';
@@ -62,6 +62,7 @@ export async function handleRequest(request, env, ports) {
     response = await dispatch(request, env, ports);
   } catch (err) {
     if (err instanceof HttpError) {
+      if (err instanceof ConfigError) console.error(`api misconfigured ${err.reason}`);
       response = json(err.status, { error: err.code }, err.headers);
     } else {
       // The path of a known route and the error's class name only. Never a message, a body, a code, a token or an email.

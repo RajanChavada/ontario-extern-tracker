@@ -67,8 +67,8 @@ In this order. None of them was done by the build.
 ### Cloudflare
 
 12. **Turn on Pages Functions** for the project and **create a D1 database**. Bind it as `DB`.
-13. **Apply** `server/migrations/0001_init.sql` to the database.
-14. **Set the settings** listed in `.dev.vars.example`: `EI_ENV`, `SITE_URL`, `AUTH_SECRET` (a long random value), and `EI_LAUNCH=1` only when ready.
+13. **Apply** every file in `server/migrations/` in name order (`0001_init.sql`, then `0002_checkouts.sql`).
+14. **Set the settings** listed in `.dev.vars.example`: `SITE_URL`, `AUTH_SECRET` (a long random value), and `EI_LAUNCH=1` only when ready. On Production set `EI_ENV=production` (R-5: do not rely on the branch name at run time). On Preview set `EI_ENV=preview`. Give Preview its own D1 database, `AUTH_SECRET`, and Stripe test keys, and Production its own database, secret, and live Stripe keys.
 15. **Load the question sets** with the SQL that `node scripts/seed-questions.mjs` prints.
 
 ### Email
