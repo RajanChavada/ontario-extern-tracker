@@ -126,7 +126,7 @@ test('the build-time headline matches the page script for the same data and date
 
 test('drafts show on preview builds only', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'et-repo-'));
-  for (const d of ['assets', 'cal', 'data', 'scripts', 'content', 'marketing']) cpSync(root + d, join(tmp, d), { recursive: true });
+  for (const d of ['assets', 'cal', 'data', 'scripts', 'content', 'marketing', 'shared']) cpSync(root + d, join(tmp, d), { recursive: true });
   for (const f of ['index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg', 'site.json']) cpSync(root + f, join(tmp, f));
   writeFileSync(join(tmp, 'content/guides/zz-draft.md'), `---\ntitle: Draft\ndescription: D\nslug: zz-draft\nstatus: draft\ndate_published: 2026-11-24\ndate_modified: 2026-11-24\nfacts: [sjhh]\nanswer: ${'word '.repeat(45).trim()}\n---\nIt closes {{sjhh.deadline|date}}.`);
   const run = (env) => { const out = mkdtempSync(join(tmpdir(), 'et-d-')); execFileSync(process.execPath, [join(tmp, 'scripts/build-dist.mjs'), '--out', out, '--allow-stale'], { stdio: 'pipe', env: cleanEnv(env) }); return out; };

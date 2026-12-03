@@ -1,6 +1,10 @@
 // Usage:
 //   node scripts/build-dist.mjs [--umami-id <uuid>] [--gsc <token>] [--site https://<host>] [--out <dir>] [--allow-stale]
+//                               [--preview] [--launch]
 //   --site defaults to "origin" in site.json (https://ontarioexterns.ca). --out defaults to dist/.
+//   --preview  build as a preview: every feature flag on, sample question sets included, stale data only warns.
+//   --launch   (or EI_LAUNCH=1) turn the feature flags on in a main build. A plain build is main with them off.
+//   The mode and the flags are worked out once, by scripts/flags.mjs.
 //
 // On Cloudflare Pages (CF_PAGES=1) settings come from build environment variables instead of flags:
 //   UMAMI_WEBSITE_ID   Umami website UUID (set for Production only)
@@ -14,8 +18,10 @@
 // whole dataset is older than 7 days, or if dist/ contains anything that looks private.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { validateData, ontarioToday, daysBetween, staleOpenEntries } from '../assets/logic.js';
+import { validateData, ontarioToday, daysBetween, staleOpenEntries, buildFeed } from '../assets/logic.js';
 import { GUIDES_PATH, loadGuides, renderPost, renderHub, staticIntro, staticResults, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript } from './site-pages.mjs';
+import { resolveBuild, releaseProblems } from './flags.mjs';
+import { QUESTIONS_INDEX_PATH, loadQuestionSets, setsForBuild, questionsIndex, lockedPromptsIn } from './questions.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -26,9 +32,12 @@ const site = (opt('--site') || JSON.parse(readFileSync(root + 'site.json')).orig
 if (!/^https:\/\/[a-z0-9.-]+$/.test(site)) fail('pass --site https://<host> (https, no path)');
 const onPages = process.env.CF_PAGES === '1';
 const branch = process.env.CF_PAGES_BRANCH || '';
-const isPreview = onPages && branch !== 'main';
+// The one place the environment decides what ships: build = { mode: 'main'|'preview', flags: { pass, questions, signup } }.
+// Page renderers are handed `build` (see 3d). None of them reads process.env.
+const build = resolveBuild(process.env, process.argv);
+const isPreview = build.mode === 'preview';
 let umamiId = (opt('--umami-id') || process.env.UMAMI_WEBSITE_ID || '').trim();
-if (isPreview && umamiId) { console.log(`preview build (${branch}): analytics forced OFF`); umamiId = ''; }
+if (isPreview && umamiId) { console.log(`preview build (${branch || 'local'}): analytics forced OFF`); umamiId = ''; }
 if (umamiId && !/^[0-9a-f-]{36}$/i.test(umamiId)) fail('--umami-id must be the website UUID from Umami');
 const gsc = (opt('--gsc') || process.env.GSC_VERIFICATION || '').trim();
 if (gsc && !/^[A-Za-z0-9_-]{20,80}$/.test(gsc)) fail('--gsc must be the content value of the Search Console meta tag');
@@ -53,6 +62,15 @@ if (strict && staleOpen.length) fail(`shown as open on a check older than 2 days
 if (age > 2) console.log(`note: the page's "Last full check" line reads ${data.dataset_checked} (the oldest entry check, ${age} days ago)`);
 const oldest = data.entries.map(e => e.last_verified).sort()[0];
 
+// 1b. Release gate for the flagged features (architecture 14). A main build stops here while the postal address
+// is pending, while the legal pages are drafts, or if a sample question set would be shown.
+const contract = JSON.parse(readFileSync(process.env.ET_CONTRACT || root + 'shared/contract.json')); // ET_CONTRACT: tests only
+let questionSets; // every set under content/questions/, in full. Full sets are never written into dist/.
+try { questionSets = loadQuestionSets({ includeSamples: true }); } catch (e) { fail(e.message); }
+const shownSets = setsForBuild(questionSets, build.mode); // published sets, plus sample sets in a preview
+const notReady = releaseProblems(build, contract, shownSets);
+if (notReady.length) fail(notReady.join('\n  '));
+
 // 2. Calendar files from the current data
 execFileSync(process.execPath, [root + 'scripts/build-ics.mjs'], { stdio: 'inherit' });
 
@@ -71,6 +89,23 @@ for (const f of PUBLIC) { mkdirSync(dist + f.split('/').slice(0, -1).join('/'), 
 // Public data copy: drop the internal maintainer note.
 const { note: _internalNote, ...publicData } = data;
 writeFileSync(dist + 'data/hospitals.json', JSON.stringify(publicData, null, 1) + '\n');
+
+// 3a. Generated data files. Each one is listed here so the allow-list in step 7 knows it.
+const FEED_PATH = 'feed/v1/postings.json';
+const GENERATED_DATA = ['_routes.json', FEED_PATH, ...(build.flags.questions ? [QUESTIONS_INDEX_PATH] : [])];
+const writeJson = (path, value) => { mkdirSync(dist + path.split('/').slice(0, -1).join('/'), { recursive: true }); writeFileSync(dist + path, JSON.stringify(value, null, 1) + '\n'); };
+// The postings feed (architecture 5), for the app and the home page. Not behind a flag. A test build with a
+// pinned date (ET_TODAY) keeps the default timestamp, so two builds of the same day give the same file.
+const feed = buildFeed(data, today, {
+  freshDays: contract.feed.freshDays, maxApplyHostLength: contract.feed.maxApplyHostLength, siteUrl: site,
+  ...(!process.env.ET_TODAY && { generatedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z') }),
+});
+writeJson(FEED_PATH, feed);
+// Only /api/* runs a Pages Function. Every other path is served as a static file.
+writeJson('_routes.json', { version: 1, include: ['/api/*'], exclude: [] });
+// Practice questions: public views only (free questions, locked ones as counts). Step 7 checks no locked text got out.
+const questions = questionsIndex(shownSets);
+if (build.flags.questions) writeJson(QUESTIONS_INDEX_PATH, questions);
 
 // 3b. Generated pages: guides hub + posts (content/guides/*.md), postings rendered into the home page's HTML,
 // llms.txt. Drafts appear on preview builds only, never on main.
@@ -100,6 +135,16 @@ writeFileSync(dist + 'llms.txt', llmsTxt({ site, data, today, posts, guides: sta
   if (!/id="results">\s*<section/.test(html)) fail('could not render the listings into index.html');
   writeFileSync(dist + 'index.html', html);
 }
+
+// 3d. FLAGGED PAGES GO HERE (next unit: pass, questions, sign-in, email and legal pages).
+// Hand every renderer the same object and let it decide from the flags. A renderer never reads process.env.
+//   pageContext.build      { mode: 'main'|'preview', flags: { pass, questions, signup } }
+//   pageContext.contract   shared/contract.json
+//   pageContext.feed       the feed written to feed/v1/postings.json
+//   pageContext.questions  the public index: free questions and locked counts only, never a full set
+// Push each page written onto `generated` ({ file, path, lastmod, type }) so it gets head tags, a sitemap line
+// and a place on the allow-list. Nothing is rendered from it yet.
+const pageContext = { build, contract, feed, questions, site, today };
 
 // 4. Production config (no debug logging; analytics only if an id was given)
 writeFileSync(dist + 'assets/config.js', `// Generated by scripts/build-dist.mjs on ${today}. Do not edit in dist/.
@@ -180,6 +225,9 @@ https://:version.:project.pages.dev/*
 /data/*
   Cache-Control: public, max-age=300, must-revalidate
 
+/feed/*
+  Cache-Control: public, max-age=300, must-revalidate
+
 /assets/*
   Cache-Control: public, max-age=300, must-revalidate
 
@@ -198,15 +246,22 @@ writeFileSync(dist + '_redirects', Object.entries(LINKS.links).flatMap(([k, l]) 
 // 7. Leak scan: only allow-listed files, nothing private inside them
 const walk = d => readdirSync(d).flatMap(f => statSync(d + f).isDirectory() ? walk(d + f + '/') : [d + f]);
 const files = walk(dist).map(f => f.slice(dist.length));
-const allowed = new Set([...PUBLIC, 'assets/config.js', 'robots.txt', 'sitemap.xml', '_headers', '_redirects', 'llms.txt', ...generated.map(g => g.file)]);
+const allowed = new Set([...PUBLIC, ...GENERATED_DATA, 'assets/config.js', 'robots.txt', 'sitemap.xml', '_headers', '_redirects', 'llms.txt', ...generated.map(g => g.file)]);
 const extra = files.filter(f => !allowed.has(f));
 if (extra.length) fail('unexpected files in dist: ' + extra.join(', '));
+// The only addresses a page may show: the contact address and the input hint, both from the contract. Exact
+// occurrences are taken out of the text before the scan. Any other address still fails the build.
+const SHOWN_ADDRESSES = [contract.brand.contactEmail, contract.email.placeholder].filter(a => typeof a === 'string' && a.includes('@'));
 const BAD = [/\/Users\/|\/home\/|[A-Z]:\\\\Users/, /research\//, /\.git\b/, /127\.0\.0\.1|localhost|192\.168\./, /DEBUG:\s*true/, /@[a-z0-9-]+\.(com|ca|org)\b/i];
 // Optional extra patterns (e.g. names of unrelated private projects), one regex per line, kept out of git.
 if (existsSync(root + '.leakscan.local')) for (const l of readFileSync(root + '.leakscan.local', 'utf8').split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('#'))) BAD.push(new RegExp(l, 'i'));
 for (const f of files) {
-  const text = readFileSync(dist + f, 'utf8');
+  const raw = readFileSync(dist + f, 'utf8');
+  const text = SHOWN_ADDRESSES.reduce((t, address) => t.replaceAll(address, ''), raw);
   for (const re of BAD) if (re.test(text)) fail(`${f} matches private pattern ${re}`);
+  // Locked question text never ships, from any set on disk: sample, draft or published.
+  const locked = lockedPromptsIn(raw, questionSets);
+  if (locked.length) fail(`${f} contains locked question text (${locked.map(l => `${l.set} ${l.question}`).join(', ')}). Only the public view may be written into dist/. Fix: pass the set through publicView() in assets/rules.js before rendering it.`);
 }
 for (const f of files.filter(f => f.endsWith('.html'))) if (/JobPosting/.test(readFileSync(dist + f, 'utf8'))) fail(`${f}: JobPosting structured data must not be used`);
 for (const f of files.filter(f => f.endsWith('.html'))) for (const m of readFileSync(dist + f, 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -216,6 +271,7 @@ console.log(`guides: ${posts.length} post(s)${isPreview ? ' incl. drafts' : ''} 
 
 console.log(`\ndist/ built for ${site}`);
 console.log(`output: ${dist}${onPages ? ` (Cloudflare Pages, branch ${branch || '?'}, ${isPreview ? 'preview' : 'production'})` : ''}`);
+console.log(`mode ${build.mode}; flags ${Object.entries(build.flags).map(([k, on]) => `${k} ${on ? 'ON' : 'off'}`).join(', ')}; question sets shown: ${build.flags.questions ? questions.sets.length : 'none (flag off)'}${questions.sets.some(s => s.sample) ? ' (sample sets, preview only)' : ''}`);
 if (onPages && !isPreview && !umamiId) console.warn('WARNING: production build without UMAMI_WEBSITE_ID: the site works but nothing is measured.');
 console.log(`data checked ${data.dataset_checked} (oldest entry ${oldest}); analytics ${umamiId ? 'ON (' + umamiDomains + ' only)' : 'OFF (no --umami-id)'}; Search Console tag ${gsc ? 'included' : 'not included'}`);
 let total = 0;

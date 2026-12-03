@@ -177,7 +177,7 @@ test('the two sample sets are valid and carry the counts and wording of the v3.1
     assert.deepEqual([set.sample, set.status, set.generatedOn], [true, 'draft', '2026-12-01'], set.id);
     for (const s of set.sources) assert.match(`${s.title} ${s.url}`, /sample link.*sample-/, `${set.id}: source ${s.id} is marked as a sample link`);
     assert.doesNotMatch(JSON.stringify(set), /\b(official|verified|reviewed|approved|real questions|actual interview)\b/i, set.id);
-    assert.doesNotMatch(JSON.stringify(set), /—/, `${set.id}: no em dash`);
+    assert.equal(JSON.stringify(set).includes(String.fromCharCode(0x2014)), false, `${set.id}: no long dash`);
   }
   // total, free, then locked behavioural, scenarios, prioritization
   assert.deepEqual(counts(publicView(byId['sunnybrook-medicine'])), [12, 5, 4, 2, 1]);
