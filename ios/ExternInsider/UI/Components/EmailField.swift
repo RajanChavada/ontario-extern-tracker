@@ -5,14 +5,15 @@ struct EmailField: View {
     @Binding var email: String
 
     var body: some View {
-        TextField(Contract.shared.email.placeholder, text: $email)
+        // The frames draw the placeholder in the muted navy, not the system grey.
+        TextField("", text: $email, prompt: Text(Contract.shared.email.placeholder).foregroundStyle(Theme.muted))
             .textStyle(.body)
             .foregroundStyle(Theme.navy)
             .keyboardType(.emailAddress)
             .textContentType(.emailAddress)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 12 + Theme.border)
             .frame(minHeight: 46)
             .background(RoundedRectangle(cornerRadius: Theme.radius.input).fill(Theme.white))
             .overlay(RoundedRectangle(cornerRadius: Theme.radius.input).strokeBorder(Theme.navy, lineWidth: Theme.border))

@@ -170,6 +170,8 @@ private struct ScaledFont: ViewModifier {
     func body(content: Content) -> some View {
         // CSS puts half the extra line height above and below each line. SwiftUI adds none, so the
         // frames' text sits 2 to 4 pt further apart than plain SwiftUI text. Pad to the same line box.
+        // Measured from the plain font, and never negative. Fix round 3 tried the rounded font's height with
+        // negative padding: SwiftUI draws rounded lines taller than UIFont reports, and 3 frames got worse.
         let natural = UIFont.systemFont(ofSize: size, weight: style.uiWeight).lineHeight
         let extra = max(0, size * lineHeight - natural)
         content

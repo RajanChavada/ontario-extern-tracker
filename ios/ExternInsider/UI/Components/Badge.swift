@@ -56,7 +56,8 @@ struct Badge: View {
                 .foregroundStyle(textColor)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 8)
+        // CSS: padding 0 8px outside a 1.5px border.
+        .padding(.horizontal, 8 + Theme.border)
         .frame(minHeight: 22)
         .background(Capsule().fill(fill))
         .overlay(
