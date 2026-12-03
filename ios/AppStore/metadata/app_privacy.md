@@ -19,8 +19,8 @@ Nothing else is collected. No other data types, no third-party advertising, no a
 
 ## Why
 
-- **Email address:** only when the user adds one, to link the pass to an email and sign in with a 6-digit code. Optional.
-- **Purchase history:** the pass purchase is checked on the server so the pass can follow the user's email. Only when the user adds an email.
+- **Email address:** only when the user adds one, to link the pass to an email and sign in with a 6-digit code. Optional. Build 2 hides every email form (web accounts are not open yet), so build 2 collects no email. Declaring it anyway is safe and matches the privacy manifest, so the label does not need to change when accounts open.
+- **Purchase history:** with an active pass, build 2 sends the signed App Store purchase record to `/api/questions` to fetch the sets from the server. Today that call gets a 404 and the app uses the sets bundled in it. Later, the pass can also follow the user's email.
 
 ## Tracking
 

@@ -8,12 +8,14 @@ const { PNG } = createRequire(import.meta.url)(`${TOOLS}/pngjs`);
 const t = JSON.parse(fs.readFileSync("shared/contract.json", "utf8")).tokens;
 const RAW = "ios/AppStore/screenshots/raw", OUT = "ios/AppStore/screenshots/6.9";
 
+// Screens with no closing dates, no SAMPLE tags and no prices (build 2 brief). Raw captures come from the Debug
+// build's launch arguments, which open the real bundled sets and guide.
 export const SLIDES = [
-  { file: "home", head: "Ontario nursing extern postings, <mark>in one list</mark>", sub: "Free. No account needed." },
-  { file: "posting-detail", head: "Closing dates from <mark>the hospital's own posting</mark>", sub: "Apply on the hospital's site. Get a reminder the day before it closes." },
-  { file: "posting-detail-talent-pool", head: "Talent pools are labelled <mark>as talent pools</mark>", sub: "Never shown as a posted vacancy." },
-  { file: "saved-tracker", head: "Save postings and <mark>mark them applied</mark>", sub: "Your list stays on your phone. Free." },
-  { file: "practice-set", head: "An optional pass for <mark>interview practice</mark>", sub: "Pay once. No subscription. The tracker stays free." },
+  { file: "practice-sets", head: "Practice for <mark>extern interviews</mark>", sub: "7 practice sets, each with free sample questions." },
+  { file: "questions-general", head: "Free sample questions <mark>in every set</mark>", sub: "Practice questions, not the hospital's actual questions." },
+  { file: "practice-set-general", head: "Tips for <mark>every answer</mark>", sub: "What a strong answer covers, with the optional pass. Pay once." },
+  { file: "guide", head: "A written <mark>interview guide</mark>", sub: "How to prepare, STAR answers, questions to ask, and what to do after." },
+  { file: "alerts-settings", head: "A reminder before <mark>a saved posting closes</mark>", sub: "The day before, at 9 a.m. Free. No account needed." },
 ];
 
 const b64 = f => fs.readFileSync(f).toString("base64");

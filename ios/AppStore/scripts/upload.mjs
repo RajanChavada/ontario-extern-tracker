@@ -1,11 +1,12 @@
 // Uploads the listing in ios/AppStore to App Store Connect. Safe to re-run: every step finds before it creates.
 // Never submits (asc.mjs blocks submission endpoints). Run from the repo root: node ios/AppStore/scripts/upload.mjs [step ...]
 import fs from "node:fs"; import crypto from "node:crypto";
-import { get, post, patch, APP_ID } from "./asc.mjs";
+import { get, post, patch, del, APP_ID } from "./asc.mjs";
 const m = JSON.parse(fs.readFileSync("ios/AppStore/metadata/metadata.json", "utf8"));
 const contract = JSON.parse(fs.readFileSync("shared/contract.json", "utf8"));
 const IAP_ID = "6842624637", SHOTS = "ios/AppStore/screenshots/6.9", DISPLAY = process.env.DISPLAY_TYPE || "APP_IPHONE_67";
 const rel = (type, id) => ({ data: { type, id } });
+const md5 = file => crypto.createHash("md5").update(fs.readFileSync(file)).digest("hex");
 const all = async p => { let out = [], next = p; while (next) { const j = await get(next); out = out.concat(j.data); next = j.links?.next?.replace("https://api.appstoreconnect.apple.com", ""); } return out; };
 
 const appInfo = async () => (await get(`/v1/apps/${APP_ID}/appInfos`)).data.find(i => i.attributes.state !== "READY_FOR_DISTRIBUTION");
@@ -21,8 +22,7 @@ async function uploadAsset(file, create, commitPath, type) {
     const r = await fetch(op.url, { method: op.method, headers, body: buf.subarray(op.offset, op.offset + op.length) });
     if (!r.ok) throw new Error(`upload part ${name} ${r.status}`);
   }
-  const md5 = crypto.createHash("md5").update(buf).digest("hex");
-  await patch(`${commitPath}/${res.id}`, { data: { type, id: res.id, attributes: { uploaded: true, sourceFileChecksum: md5 } } });
+  await patch(`${commitPath}/${res.id}`, { data: { type, id: res.id, attributes: { uploaded: true, sourceFileChecksum: md5(file) } } });
   for (let i = 0; i < 40; i++) {
     const s = (await get(`${commitPath}/${res.id}`)).data.attributes.assetDeliveryState;
     if (s?.state === "COMPLETE" || s?.state === "FAILED") return `${name} ${s.state}${s.errors?.length ? " " + JSON.stringify(s.errors) : ""}`;
@@ -77,9 +77,19 @@ const steps = {
     for (const vl of (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data.filter(l => m.locales.includes(l.attributes.locale))) {
       let set = (await get(`/v1/appStoreVersionLocalizations/${vl.id}/appScreenshotSets`)).data.find(s => s.attributes.screenshotDisplayType === DISPLAY);
       set ??= (await post("/v1/appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: DISPLAY }, relationships: { appStoreVersionLocalization: rel("appStoreVersionLocalizations", vl.id) } } })).data;
-      const have = new Set((await get(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).data.map(s => s.attributes.fileName));
+      // Keep a screenshot only if the same file, byte for byte, is still in the folder. Delete the rest.
+      const have = new Set();
+      for (const s of (await get(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).data) {
+        const f = s.attributes.fileName;
+        if (files.includes(f) && s.attributes.sourceFileChecksum === md5(`${SHOTS}/${f}`)) { have.add(f); continue; }
+        await del(`/v1/appScreenshots/${s.id}`);
+        out.push(`${vl.attributes.locale} deleted ${f}`);
+      }
       for (const f of files.filter(f => !have.has(f)))
         out.push(`${vl.attributes.locale} ` + await uploadAsset(`${SHOTS}/${f}`, a => post("/v1/appScreenshots", { data: { type: "appScreenshots", attributes: a, relationships: { appScreenshotSet: rel("appScreenshotSets", set.id) } } }), "/v1/appScreenshots", "appScreenshots"));
+      // Show them in file-name order.
+      const now = (await get(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).data.sort((a, b) => a.attributes.fileName.localeCompare(b.attributes.fileName));
+      await patch(`/v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: now.map(s => ({ type: "appScreenshots", id: s.id })) });
     }
     return out.join("; ") || "already uploaded";
   },
@@ -122,8 +132,13 @@ const steps = {
     return `${ids.length} territories, CHN off`;
   },
   async iapScreenshot() {
-    try { const s = (await get(`/v2/inAppPurchases/${IAP_ID}/appStoreReviewScreenshot`)).data; if (s) return `already there: ${s.attributes.fileName} ${s.attributes.assetDeliveryState?.state}`; } catch {}
-    return uploadAsset(m.iap.reviewScreenshot, a => post("/v1/inAppPurchaseAppStoreReviewScreenshots", { data: { type: "inAppPurchaseAppStoreReviewScreenshots", attributes: a, relationships: { inAppPurchaseV2: rel("inAppPurchases", IAP_ID) } } }),
+    let replaced = "";
+    try {
+      const s = (await get(`/v2/inAppPurchases/${IAP_ID}/appStoreReviewScreenshot`)).data;
+      if (s && s.attributes.sourceFileChecksum === md5(m.iap.reviewScreenshot)) return `already there: ${s.attributes.fileName} ${s.attributes.assetDeliveryState?.state}`;
+      if (s) { await del(`/v1/inAppPurchaseAppStoreReviewScreenshots/${s.id}`); replaced = "replaced old one, "; }
+    } catch {}
+    return replaced + await uploadAsset(m.iap.reviewScreenshot, a => post("/v1/inAppPurchaseAppStoreReviewScreenshots", { data: { type: "inAppPurchaseAppStoreReviewScreenshots", attributes: a, relationships: { inAppPurchaseV2: rel("inAppPurchases", IAP_ID) } } }),
       "/v1/inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseAppStoreReviewScreenshots");
   },
   async reviewDetail() {
