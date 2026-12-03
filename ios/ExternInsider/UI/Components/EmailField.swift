@@ -3,10 +3,12 @@ import SwiftUI
 /// The email box used by every email form. The placeholder comes from the contract.
 struct EmailField: View {
     @Binding var email: String
+    @FocusState private var focused: Bool
 
     var body: some View {
         // The frames draw the placeholder in the muted navy, not the system grey.
         TextField("", text: $email, prompt: Text(Contract.shared.email.placeholder).foregroundStyle(Theme.muted))
+            .focused($focused)
             .textStyle(.body)
             .foregroundStyle(Theme.navy)
             .keyboardType(.emailAddress)
@@ -17,6 +19,9 @@ struct EmailField: View {
             .frame(minHeight: 46)
             .background(RoundedRectangle(cornerRadius: Theme.radius.input).fill(Theme.white))
             .overlay(RoundedRectangle(cornerRadius: Theme.radius.input).strokeBorder(Theme.navy, lineWidth: Theme.border))
+            // iOS keeps the text field one line high. A tap anywhere in the 46 pt box focuses it.
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
     }
 
     /// A light check before sending: something, an at sign, something with a dot. The server decides the rest.

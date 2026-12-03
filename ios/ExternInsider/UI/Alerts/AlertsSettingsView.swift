@@ -164,10 +164,12 @@ struct AlertsSettingsView: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 if let privacy = AppConfig.current.siteURL?.appendingPathComponent("privacy") {
-                    Button { openURL(privacy) } label: { footerLink(c["privacyLink"]) }.buttonStyle(.plain)
+                    Button { openURL(privacy) } label: { footerLink(c["privacyLink"]) }
+                        .buttonStyle(.plain).frame(minHeight: Theme.minTap).contentShape(Rectangle())
                     Text(" · ").textStyle(.body)
                 }
-                Button { app.router.push(.settings) } label: { footerLink(c["deleteLink"]) }.buttonStyle(.plain)
+                Button { app.router.push(.settings) } label: { footerLink(c["deleteLink"]) }
+                    .buttonStyle(.plain).frame(minHeight: Theme.minTap).contentShape(Rectangle())
             }
             .padding(.top, 2)
             Text(c["notAffiliated"]).textStyle(.tiny).foregroundStyle(Theme.muted)
