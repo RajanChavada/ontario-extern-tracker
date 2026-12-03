@@ -13,6 +13,12 @@ struct NotificationPrimingView: View {
         savedPostingID.flatMap { app.feed.posting($0)?.title }.map { c("savedTitle", ["title": $0]) }
     }
 
+    private var highlightedTitle: AttributedString {
+        var title = AttributedString(c["title"])
+        if let range = title.range(of: "when a new posting") { title[range].backgroundColor = Theme.yellow }
+        return title
+    }
+
     var body: some View {
         let open = app.feed.postings.filter { app.displayState($0)?.status == .open }
         let pools = open.filter { $0.type == .talentPool }.count
@@ -23,7 +29,8 @@ struct NotificationPrimingView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     preview(open: open.count - pools, pools: pools)
-                    Text(c["title"]).textStyle(.screenTitle).accessibilityAddTraits(.isHeader)
+                    Text(highlightedTitle).textStyle(.screenTitle).accessibilityAddTraits(.isHeader)
+                        .padding(.top, 6)
                     Text(c("body", ["n": app.feed.hospitals.count])).textStyle(.body).foregroundStyle(Theme.muted)
                     ForEach([c["b1"], c["b2"]], id: \.self) { line in
                         HStack(spacing: 12) {
@@ -52,13 +59,17 @@ struct NotificationPrimingView: View {
     private func preview(open: Int, pools: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(c["previewApp"]).textStyle(.tiny).foregroundStyle(Theme.muted)
+                Text(c["previewApp"]).textStyle(.sampleTag).foregroundStyle(Theme.muted)
                 Spacer()
-                Text(c["previewTime"]).textStyle(.tiny).foregroundStyle(Theme.muted)
+                Text(c["previewTime"]).textStyle(.sampleTag).foregroundStyle(Theme.muted)
             }
             Text(c(open == 1 ? "onePosting" : "manyPostings", ["n": open]) + ", " + c(pools == 1 ? "onePool" : "manyPools", ["m": pools]))
-                .textStyle(.smallStrong)
-            Text(c["previewBody"]).textStyle(.small)
+                .textStyle(.bodyStrong)
+            Text(c["previewBody"]).textStyle(.body)
+        }
+        .padding(.leading, 52)
+        .overlay(alignment: .topLeading) {
+            Image("Logo").resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
         }
         .padding(12)
         .card()
