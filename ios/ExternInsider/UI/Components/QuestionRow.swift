@@ -8,11 +8,13 @@ struct QuestionRow: View {
     /// "1 of 12", shown beside the type.
     var position: String?
     var showsExercise = false
+    /// The gap between the lines. The frames' `.fq` rows use 0.
+    var spacing: CGFloat = 2
 
     private var copy: Contract.Questions { Contract.shared.questions }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: spacing) {
             HStack(spacing: 6) {
                 Text((copy.categories[question.category.rawValue]?.type ?? "").uppercased())
                     .textStyle(.questionType)

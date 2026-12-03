@@ -7,6 +7,8 @@ struct SignInCodeView: View {
     @State private var address = ""
     @State private var editing = false
     @State private var code = ""
+    /// Debug frames only: the demo code, marked SAMPLE until it is changed.
+    @State private var sampleCode: String?
     @State private var message: String?
     @State private var working = false
     @State private var sentAgain = false
@@ -19,31 +21,48 @@ struct SignInCodeView: View {
         VStack(spacing: 0) {
             TopBar(title: c["signIn"], onBack: { app.router.pop() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(c["signInTitle"]).textStyle(.screenTitle).accessibilityAddTraits(.isHeader)
-                    Text(c["signInBody"]).textStyle(.body)
+                VStack(alignment: .leading, spacing: 0) {
+                    FrameKit.markedTitle(c["signInTitle"], marked: "Sign in.")
+                        .padding(.top, 12)
+                        .padding(.bottom, 8)
+                    Text(c["signInBody"]).textStyle(.lead).foregroundStyle(Theme.muted)
+                        .padding(.bottom, 12)
                     emailBlock
-                    FieldLabel(text: Contract.shared.auth.codeLabel.uppercased())
+                    FrameKit.Lab(text: Contract.shared.auth.codeLabel) {
+                        if sampleCode != nil, code == sampleCode { SampleTag() }
+                    }
                     codeBoxes
-                    if let message { Text(message).textStyle(.smallStrong) }
-                    TextLink(title: c["newCode"], style: .small) { Task { await sendCode() } }
-                    Text(c["signInNote"]).textStyle(.small).foregroundStyle(Theme.muted)
+                    if let message { Text(message).textStyle(.smallStrong).padding(.top, 6) }
+                    Button { Task { await sendCode() } } label: {
+                        Text(c["newCode"]).font(.system(size: 14, weight: .semibold)).underline().foregroundStyle(Theme.ink)
+                            .frame(minHeight: Theme.minTap)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    FrameKit.notice(Text(c["signInNote"]))
                 }
                 .padding(.horizontal, Theme.pad)
                 .padding(.bottom, 16)
             }
-            VStack(spacing: 6) {
+            VStack(spacing: 0) {
+                // Full colour like the frame; it stays disabled until all six digits are in.
                 PrimaryButton(title: c["signIn"]) { Task { await verify() } }
                     .disabled(working || code.count != length)
-                    .opacity(code.count == length ? 1 : 0.5)
                 Text(c["boughtInApp"]).textStyle(.tiny).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                    .padding(.top, 10)
             }
-            .padding(.horizontal, Theme.pad).padding(.bottom, 8)
+            .padding(.horizontal, Theme.pad)
         }
         .screen("sign-in-code")
         .onAppear {
             address = email ?? ""
             editing = email == nil
+            #if DEBUG
+            if let sample = DemoLaunch.sampleCode {
+                code = sample
+                sampleCode = sample
+            }
+            #endif
         }
     }
 
@@ -52,17 +71,13 @@ struct SignInCodeView: View {
         if editing {
             EmailField(email: $address)
         } else {
-            HStack {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(address).textStyle(.bodyStrong)
-                    Text(c["codeSent"]).textStyle(.tiny).foregroundStyle(Theme.muted)
+            FrameKit.SetGroup {
+                FrameKit.SetRow(title: address, detail: c["codeSent"], divider: false) {
+                    Icon.mail.image(size: 16)
+                } trailing: {
+                    Button { editing = true } label: { FrameKit.Go(title: c["change"]) }.buttonStyle(.plain)
                 }
-                Spacer(minLength: 6)
-                TextLink(title: c["change"], style: .small) { editing = true }
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: Theme.minTap)
-            .box()
         }
     }
 
@@ -72,8 +87,9 @@ struct SignInCodeView: View {
                 ForEach(0..<length, id: \.self) { index in
                     let digit = index < code.count ? String(Array(code)[index]) : ""
                     Text(digit)
-                        .textStyle(.sectionTitle)
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .font(.system(size: 24, weight: .heavy))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
                         .background(CardBackground(radius: Theme.radius.input, shadow: nil))
                 }
             }

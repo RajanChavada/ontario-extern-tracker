@@ -12,83 +12,83 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
                 ScreenTitle(text: c["settingsTitle"])
-                SectionHeader(title: c["yourPass"])
-                RowGroup {
-                    InfoRow(title: pass.name, detail: app.hasPass ? c["active"] : c["notActive"]) {
-                        Badge(text: app.hasPass ? Copy.block("pass")["passActive"] : PassBadge.text, kind: .pass)
-                    }
-                    RowDivider()
+                FrameKit.Lab(text: c["yourPass"])
+                FrameKit.SetGroup {
+                    passRow
                     Button { Task { await app.restorePass() } } label: {
-                        InfoRow(title: pass.buttons.restore, detail: c["restoreDetail"]) { RowAction(title: c["restoreAction"]) }
+                        FrameKit.SetRow(title: pass.buttons.restore, detail: c["restoreDetail"], divider: !app.hasPass) {
+                            FrameKit.Go(title: c["restoreAction"])
+                        }
                     }
                     .buttonStyle(.plain)
                     if !app.hasPass {
-                        RowDivider()
                         Button { app.router.push(.signInCode(email: nil)) } label: {
-                            InfoRow(title: c["webQ"], detail: c["webA"]) { RowAction(title: c["signIn"]) }
+                            FrameKit.SetRow(title: c["webQ"], detail: c["webA"], divider: false) { FrameKit.Go(title: c["signIn"]) }
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                if !app.hasPass {
-                    PrimaryButton(title: pass.buttons.see) { app.router.push(.pass(from: .settings)) }.padding(.top, 6)
-                }
 
-                SectionHeader(title: c["account"])
-                RowGroup {
+                FrameKit.Lab(text: c["account"])
+                FrameKit.SetGroup {
                     if let email = app.accountEmail {
-                        InfoRow(title: email) {
+                        FrameKit.SetRow(title: email, divider: false) {
+                            Icon.mail.image(size: 16)
+                        } trailing: {
                             TextLink(title: c["signOut"], style: .small) { Task { await app.account.signOut(); await app.refreshEntitlement() } }
                         }
                     } else {
-                        InfoRow(title: c["notSignedIn"], detail: c["worksWithout"])
+                        FrameKit.SetRow(title: c["notSignedIn"], detail: c["worksWithout"], divider: false) {
+                            Icon.mail.image(size: 16)
+                        } trailing: { EmptyView() }
                     }
                 }
 
-                SectionHeader(title: c["alerts"])
-                RowGroup {
+                FrameKit.Lab(text: c["alerts"])
+                FrameKit.SetGroup {
                     Button { app.router.push(.alerts) } label: {
-                        InfoRow(title: c["alertsRow"]) { RowAction(title: c["open"]) }
+                        FrameKit.SetRow(title: c["alertsRow"], divider: false) {
+                            Icon.bell.image(size: 16)
+                        } trailing: { FrameKit.Go(title: c["open"]) }
                     }
                     .buttonStyle(.plain)
                 }
 
-                SectionHeader(title: c["about"])
-                RowGroup {
+                FrameKit.Lab(text: c["about"])
+                FrameKit.SetGroup {
                     Button { showsHowMade.toggle() } label: {
-                        InfoRow(title: c["howMade"]) { RowAction(title: c["read"]) }
+                        FrameKit.SetRow(title: c["howMade"], divider: !showsHowMade) { FrameKit.Go(title: c["read"]) }
                     }
                     .buttonStyle(.plain)
                     if showsHowMade {
                         Text(Contract.shared.questions.howMadeShort + " " + Contract.shared.questions.noAnswerKey)
                             .textStyle(.small).padding(.bottom, 8)
+                        RowDivider()
                     }
-                    RowDivider()
                     Button { openSite("/privacy") } label: {
-                        InfoRow(title: c["privacy"]) { RowAction(title: c["read"]) }
+                        FrameKit.SetRow(title: c["privacy"]) { FrameKit.Go(title: c["read"]) }
                     }
                     .buttonStyle(.plain)
-                    RowDivider()
                     Button { if let url = URL(string: "mailto:\(Contract.shared.brand.contactEmail)") { openURL(url) } } label: {
-                        InfoRow(title: c["contact"], detail: Contract.shared.brand.contactEmail) { RowAction(title: c["emailAction"]) }
+                        FrameKit.SetRow(title: c["contact"], detail: Contract.shared.brand.contactEmail) { FrameKit.Go(title: c["emailAction"]) }
                     }
                     .buttonStyle(.plain)
-                    RowDivider()
                     Button { confirmsDelete = true } label: {
-                        InfoRow(title: c["delete"]) { RowAction(title: c["deleteAction"]) }
+                        FrameKit.SetRow(title: c["delete"], divider: false) { FrameKit.Go(title: c["deleteAction"]) }
                     }
                     .buttonStyle(.plain)
                 }
 
-                VStack(spacing: 4) {
+                VStack(spacing: 0) {
                     Text(pass.appleRefundLine)
                     Text(c["notAffiliated"])
                 }
                 .textStyle(.tiny).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 10)
+                .padding(.top, 8)
             }
             .padding(.horizontal, Theme.pad)
             .padding(.bottom, 16)
@@ -104,8 +104,153 @@ struct SettingsView: View {
         }
     }
 
+    /// No pass: the lock tile and "See the pass" (paywall entry point 4). A pass with no email: "Add email".
+    /// A pass with an email: the PASS ACTIVE badge.
+    @ViewBuilder
+    private var passRow: some View {
+        if !app.hasPass {
+            Button { app.router.push(.pass(from: .settings)) } label: {
+                FrameKit.SetRow(title: pass.name, detail: c["notActive"]) { LockTile() } trailing: { FrameKit.Go(title: pass.buttons.see) }
+            }
+            .buttonStyle(.plain)
+        } else if app.accountEmail == nil {
+            Button { app.router.push(.addEmail) } label: {
+                FrameKit.SetRow(title: pass.name, detail: c["active"]) { FrameKit.Go(title: Copy.block("pass")["addEmail"]) }
+            }
+            .buttonStyle(.plain)
+        } else {
+            FrameKit.SetRow(title: pass.name, detail: c["active"]) { Badge(text: Copy.block("pass")["passActive"], kind: .pass) }
+        }
+    }
+
     private func openSite(_ path: String) {
         let site = Contract.shared.brand.site
         if let url = URL(string: (site.hasPrefix("http") ? site : "https://" + site) + path) { openURL(url) }
+    }
+}
+
+/// Pieces of the frames' CSS that the settings, account and questions screens share.
+/// Sizes are the CSS values. A bordered box adds `Theme.border` to its CSS padding, because the CSS border sits outside the padding.
+enum FrameKit {
+    /// `.lab`: the small upper-case label above a group, with an optional note or tag on the right. Margin 10 2 5.
+    struct Lab<Trailing: View>: View {
+        let text: String
+        var top: CGFloat = 10
+        var bottom: CGFloat = 5
+        var inset: CGFloat = 2
+        @ViewBuilder var trailing: Trailing
+
+        var body: some View {
+            HStack(spacing: 6) {
+                FrameKit.labText(text)
+                Spacer(minLength: 6)
+                trailing
+            }
+            .padding(.horizontal, inset)
+            .padding(.top, top)
+            .padding(.bottom, bottom)
+        }
+    }
+
+    /// The `.lab` type: 11.5 pt bold, upper case, 0.06 em apart, muted.
+    static func labText(_ text: String) -> some View {
+        Text(text.uppercased()).textStyle(.label).tracking(0.69).foregroundStyle(Theme.muted).accessibilityAddTraits(.isHeader)
+    }
+
+    /// `.set`: white rows inside a navy outline, padding 0 14.
+    struct SetGroup<Content: View>: View {
+        @ViewBuilder let content: Content
+
+        var body: some View {
+            VStack(spacing: 0) { content }
+                .padding(.horizontal, 14 + Theme.border)
+                .padding(.vertical, Theme.border)
+                .background(CardBackground(radius: Theme.radius.box, shadow: nil))
+        }
+    }
+
+    /// `.set > *`: at least 44 pt including its 1 pt bottom line, padding 5 0, a 14.5 pt title and a 12 pt detail at line height 1.25.
+    /// `divider` is false on the last row of a group.
+    struct SetRow<Leading: View, Trailing: View>: View {
+        let title: String
+        var detail: String?
+        var divider = true
+        @ViewBuilder var leading: Leading
+        @ViewBuilder var trailing: Trailing
+
+        var body: some View {
+            VStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    leading
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title).textStyle(.row)
+                        if let detail {
+                            Text(detail).textStyle(.rowDetail, lineHeight: 1.25).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.leading)
+                    trailing
+                }
+                .padding(.vertical, 5)
+                .frame(minHeight: divider ? Theme.minTap - 1 : Theme.minTap)
+                if divider { RowDivider() }
+            }
+            .foregroundStyle(Theme.navy)
+            .contentShape(Rectangle())
+        }
+    }
+
+    /// `.go`: the underlined action word at the end of a row. 14 pt, and semibold like the row it sits in.
+    struct Go: View {
+        let title: String
+
+        var body: some View {
+            Text(title).font(.system(size: 14, weight: .semibold)).underline().foregroundStyle(Theme.ink)
+        }
+    }
+
+    /// `.sticky`: the white bar pinned above the home indicator, with a 1.5 pt navy line on top. Padding 10 20 34;
+    /// the 34 is the home indicator area.
+    struct Sticky<Content: View>: View {
+        @ViewBuilder let content: Content
+
+        var body: some View {
+            content
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, Theme.pad)
+                .padding(.top, 10 + Theme.border)
+                .background(Theme.white.ignoresSafeArea(edges: .bottom))
+                .overlay(alignment: .top) { Rectangle().fill(Theme.navy).frame(height: Theme.border) }
+        }
+    }
+
+    /// An `h1` of the account and questions screens: 26 pt, line height 1.15, with `marked` on the yellow highlight.
+    static func markedTitle(_ text: String, marked: String) -> some View {
+        var title = AttributedString(text)
+        if let range = title.range(of: marked) { title[range].backgroundColor = Theme.yellow }
+        return Text(title).tracking(-0.26).textStyle(.screenTitle, lineHeight: 1.15).accessibilityAddTraits(.isHeader)
+    }
+
+    /// `.notice`: white, navy outline, radius 14, padding 8 12, 12.5 pt.
+    static func notice(_ text: Text) -> some View {
+        text.textStyle(.small)
+            .foregroundStyle(Theme.navy)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12 + Theme.border)
+            .padding(.vertical, 8 + Theme.border)
+            .background(CardBackground(radius: Theme.radius.notice, shadow: nil))
+    }
+}
+
+extension FrameKit.Lab where Trailing == EmptyView {
+    init(text: String, top: CGFloat = 10, bottom: CGFloat = 5, inset: CGFloat = 2) {
+        self.init(text: text, top: top, bottom: bottom, inset: inset) { EmptyView() }
+    }
+}
+
+extension FrameKit.SetRow where Leading == EmptyView {
+    init(title: String, detail: String? = nil, divider: Bool = true, @ViewBuilder trailing: () -> Trailing) {
+        self.init(title: title, detail: detail, divider: divider, leading: { EmptyView() }, trailing: trailing)
     }
 }
