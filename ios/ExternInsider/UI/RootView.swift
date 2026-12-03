@@ -1,0 +1,52 @@
+import SwiftUI
+
+/// The four tabs, each with its own navigation stack. The tab bar shows on a tab's first screen only.
+struct RootView: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let router = app.router
+        VStack(spacing: 0) {
+            ZStack {
+                ForEach(AppTab.allCases, id: \.self) { tab in
+                    if tab == router.tab {
+                        NavigationStack(path: Binding(get: { router.path(tab) }, set: { router.setPath($0, for: tab) })) {
+                            RouteView(route: tab.root)
+                                .navigationDestination(for: Route.self) { RouteView(route: $0) }
+                        }
+                    }
+                }
+            }
+            if router.isAtRoot {
+                TabBar(selection: Binding(get: { router.tab }, set: { router.tab = $0 }))
+            }
+        }
+        .background(Theme.paper.ignoresSafeArea())
+        .tint(Theme.ink)
+        .task { await app.start() }
+    }
+}
+
+/// The one place a route becomes a view.
+struct RouteView: View {
+    let route: Route
+
+    var body: some View {
+        switch route {
+        case .home: HomeView()
+        case .saved: SavedTrackerView()
+        case .alerts: AlertsSettingsView()
+        case .settings: SettingsView()
+        case .onboarding: OnboardingView()
+        case .posting(let id): PostingDetailView(postingID: id)
+        case .notificationPriming(let id): NotificationPrimingView(savedPostingID: id)
+        case .emailConfirm(let email): EmailConfirmView(email: email)
+        case .questions(let target, let startAtLocked): QuestionsView(target: target, startAtLocked: startAtLocked)
+        case .practiceSet(let id): PracticeSetView(setID: id)
+        case .pass(let entry): PassView(entry: entry)
+        case .purchaseSuccess: PurchaseSuccessView()
+        case .addEmail: AddEmailView()
+        case .signInCode(let email): SignInCodeView(email: email)
+        }
+    }
+}

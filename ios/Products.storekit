@@ -1,0 +1,43 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "en_US",
+        "policyText": "",
+        "policyURL": ""
+      }
+    ]
+  },
+  "identifier": "E1A7C0D0",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "codeOffers": [],
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "E1A7C0D1",
+      "localizations": [
+        {
+          "description": "All practice questions and exercises, the interview guide, templates and tracker stages.",
+          "displayName": "Extern Insider Pass",
+          "locale": "en_CA"
+        }
+      ],
+      "productID": "io.github.rajanchavada.externinsider.pass",
+      "referenceName": "Extern Insider Pass",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_CA",
+    "_storeKitErrors": [],
+    "_storefront": "CAN"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

@@ -1,0 +1,15 @@
+// Committed defaults: variable names only, with empty values. No secret ever goes in this file.
+// Real values go in ios/Config.xcconfig (git-ignored), which overrides these.
+// Setup: copy this file to Config.xcconfig, delete the last line in the copy, then fill it in.
+//
+// xcconfig treats two slashes as the start of a comment, so write a URL with $() between them:
+//   EI_SITE_URL = https:/$()/example.org
+//
+// EI_SITE_URL      Public website. The app reads the postings feed, the public question index and the
+//                  privacy, terms and email-consent pages from it. Empty: the app uses its bundled feed.
+// EI_API_BASE_URL  Origin that serves /api. Empty: sign-in, linking and full question sets report "unavailable".
+
+EI_SITE_URL =
+EI_API_BASE_URL =
+
+#include? "Config.xcconfig"

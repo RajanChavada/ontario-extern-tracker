@@ -1,0 +1,67 @@
+import SwiftUI
+
+/// The names under the four tabs, from "app.tabs" in the contract.
+nonisolated struct TabsCopy: Decodable, Sendable {
+    let openings, saved, alerts, more: String
+
+    static let shared = Contract.appCopy(TabsCopy.self, "tabs")
+}
+
+/// The app's tab bar: white, a navy line on top, and a yellow pill behind the selected icon.
+struct TabBar: View {
+    @Binding var selection: AppTab
+
+    private func title(_ tab: AppTab) -> String {
+        switch tab {
+        case .openings: TabsCopy.shared.openings
+        case .saved: TabsCopy.shared.saved
+        case .alerts: TabsCopy.shared.alerts
+        case .more: TabsCopy.shared.more
+        }
+    }
+
+    private func icon(_ tab: AppTab) -> Icon {
+        switch tab {
+        case .openings: .list
+        case .saved: .bookmark
+        case .alerts: .bell
+        case .more: .dots
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(AppTab.allCases, id: \.self) { tab in
+                let isOn = tab == selection
+                Button {
+                    selection = tab
+                } label: {
+                    VStack(spacing: 3) {
+                        icon(tab).image()
+                            .frame(width: 46, height: 28)
+                            .background {
+                                if isOn {
+                                    RoundedRectangle(cornerRadius: 10).fill(Theme.yellow)
+                                    RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.navy, lineWidth: Theme.border)
+                                }
+                            }
+                        Text(title(tab)).textStyle(.tab)
+                    }
+                    .foregroundStyle(isOn ? Theme.navy : Theme.muted)
+                    .frame(maxWidth: .infinity, minHeight: Theme.minTap)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                .accessibilityIdentifier("tab-" + tab.rawValue)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 2)
+        .background(Theme.white.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) {
+            Rectangle().fill(Theme.navy).frame(height: Theme.border)
+        }
+    }
+}
