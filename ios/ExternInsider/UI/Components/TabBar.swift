@@ -58,7 +58,9 @@ struct TabBar: View {
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
-        .padding(.bottom, 2)
+        // The frames draw an 83 pt bar that includes the 34 pt home-indicator area, so the labels run
+        // about 5 pt into it and the bar's top line sits 49 pt above the safe area.
+        .padding(.bottom, -5)
         .background(Theme.white.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) {
             Rectangle().fill(Theme.navy).frame(height: Theme.border)

@@ -60,6 +60,127 @@
    "last_checked": "2026-12-02T07:42:00-05:00",
    "check_method": "auto",
    "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "southlake-health",
+   "name": "Southlake Health",
+   "short_name": "Southlake Health",
+   "initials": "SH",
+   "city": "Newmarket",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "scarborough-health-network",
+   "name": "Scarborough Health Network",
+   "short_name": "Scarborough Health Network",
+   "initials": "SHN",
+   "city": "Scarborough",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "north-york-general-hospital",
+   "name": "North York General Hospital",
+   "short_name": "North York General Hospital",
+   "initials": "NYG",
+   "city": "Toronto",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "womens-college-hospital",
+   "name": "Women's College Hospital",
+   "short_name": "Women's College Hospital",
+   "initials": "WCH",
+   "city": "Toronto",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "michael-garron-hospital",
+   "name": "Michael Garron Hospital",
+   "short_name": "Michael Garron Hospital",
+   "initials": "MGH",
+   "city": "Toronto",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "london-health-sciences-centre",
+   "name": "London Health Sciences Centre",
+   "short_name": "London Health Sciences Centre",
+   "initials": "LHS",
+   "city": "London",
+   "region": "london",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "cheo",
+   "name": "CHEO",
+   "short_name": "CHEO",
+   "initials": "CHE",
+   "city": "Ottawa",
+   "region": "ottawa",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "sickkids",
+   "name": "SickKids",
+   "short_name": "SickKids",
+   "initials": "SK",
+   "city": "Toronto",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "uhn-toronto-general-toronto-western",
+   "name": "UHN (Toronto General / Toronto Western)",
+   "short_name": "UHN",
+   "initials": "UHN",
+   "city": "Toronto",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "william-osler-health-system",
+   "name": "William Osler Health System",
+   "short_name": "William Osler Health System",
+   "initials": "WOH",
+   "city": "Brampton / Etobicoke",
+   "region": "gta",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
+  },
+  {
+   "id": "st-josephs-healthcare-hamilton",
+   "name": "St. Joseph's Healthcare Hamilton",
+   "short_name": "St. Joseph's Healthcare Hamilton",
+   "initials": "SJH",
+   "city": "Hamilton (Charlton Campus)",
+   "region": "hamilton",
+   "last_checked": "2026-12-02T07:42:00-05:00",
+   "check_method": "auto",
+   "fresh_until": "2026-12-04T07:42:00-05:00"
   }
  ],
  "postings": [

@@ -62,8 +62,9 @@ struct PostingRow: View {
             .accessibilityLabel(saveLabel)
             .accessibilityAddTraits(isSaved ? .isSelected : [])
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        // CSS borders sit outside the padding; the card's border is drawn inside, so add it.
+        .padding(.horizontal, 12 + Theme.border)
+        .padding(.vertical, 8 + Theme.border)
         .card()
     }
 }

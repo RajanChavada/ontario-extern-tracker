@@ -135,25 +135,54 @@ enum TextStyle {
         case .label, .tiny, .badge, .tab, .monogram, .sampleTag, .questionType: .caption2
         }
     }
+
+    /// The CSS line-height of the frames, as a multiple of the size. The page default is 1.4.
+    var lineHeight: CGFloat {
+        switch self {
+        case .cardTitle: 1.25
+        case .sectionTitle: 1.2
+        case .tiny, .question, .questionType: 1.35
+        default: 1.4
+        }
+    }
+
+    var uiWeight: UIFont.Weight {
+        switch weight {
+        case .heavy: .heavy
+        case .bold: .bold
+        case .semibold: .semibold
+        default: .regular
+        }
+    }
 }
 
 private struct ScaledFont: ViewModifier {
     @ScaledMetric private var size: CGFloat
     private let style: TextStyle
+    private let lineHeight: CGFloat
 
-    init(_ style: TextStyle) {
+    init(_ style: TextStyle, lineHeight: CGFloat?) {
         self.style = style
+        self.lineHeight = lineHeight ?? style.lineHeight
         _size = ScaledMetric(wrappedValue: style.size, relativeTo: style.relativeTo)
     }
 
     func body(content: Content) -> some View {
-        content.font(.system(size: size, weight: style.weight, design: style.design))
+        // CSS puts half the extra line height above and below each line. SwiftUI adds none, so the
+        // frames' text sits 2 to 4 pt further apart than plain SwiftUI text. Pad to the same line box.
+        let natural = UIFont.systemFont(ofSize: size, weight: style.uiWeight).lineHeight
+        let extra = max(0, size * lineHeight - natural)
+        content
+            .font(.system(size: size, weight: style.weight, design: style.design))
+            .lineSpacing(extra)
+            .padding(.vertical, extra / 2)
     }
 }
 
 extension View {
-    /// One of the frame text sizes, scaled with Dynamic Type.
-    func textStyle(_ style: TextStyle) -> some View {
-        modifier(ScaledFont(style))
+    /// One of the frame text sizes, scaled with Dynamic Type, with the frame's line height.
+    /// `lineHeight` overrides the style's CSS line-height where one screen sets its own.
+    func textStyle(_ style: TextStyle, lineHeight: CGFloat? = nil) -> some View {
+        modifier(ScaledFont(style, lineHeight: lineHeight))
     }
 }
