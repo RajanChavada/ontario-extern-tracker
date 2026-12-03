@@ -389,7 +389,9 @@ export function buildFeed(data, asOf, { freshDays = 2, siteUrl = '', maxApplyHos
   const hospitals = [...byHospital].map(([name, list]) => {
     const oldest = oldestStamp(list); // the oldest check among its postings
     // v1 data is checked by hand, with dates only. The live pipeline will send 'auto' and a time.
-    const { id, short_name, initials } = hospitalDisplay(name);
+    const { id, short_name: derived, initials } = hospitalDisplay(name);
+    const given = list.map(e => e.hospital_short).find(s => typeof s === 'string' && s.trim()); // optional, from the data
+    const short_name = given ? given.trim() : derived;
     return { id, name, short_name, initials, city: list[0].location ?? null, region: list[0].region ?? null, last_checked: oldest, check_method: 'manual', fresh_until: freshUntil(oldest && oldest.slice(0, 10)) };
   });
 
