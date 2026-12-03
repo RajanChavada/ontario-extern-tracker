@@ -53,6 +53,22 @@ test('a preview build has every page in the table, with its key words', () => {
   for (const h of feed.hospitals) assert.ok(files.includes(`questions/${h.id}.html`), h.id);
 });
 
+test('web fixes: practice crumb and last-checked line, email sent sentence, hospital sets, header and Buy wiring', () => {
+  const crumb = read(preview, 'practice.html').match(/<p class="crumb">[\s\S]*?<\/p>/)[0];
+  assert.match(crumb, /href="\/hospitals">Hospitals<\/a><span id="set-crumb">/, 'the crumb starts with Hospitals');
+  const practice = readFileSync(root + 'assets/practice.js', 'utf8');
+  assert.ok(practice.includes('W.postingLastChecked') && practice.includes('hospital.name'), 'practice.js adds the hospital and the posting stamp');
+  assert.match(contract.web.postingLastChecked, /^Posting last checked \{when\}\.$/);
+  assert.ok(plain(read(preview, 'email/sent.html')).includes('Tap it to confirm. We won\'t email you anything else until you do.'));
+  assert.ok(!plain(read(preview, 'email/sent.html')).includes("you're on the list"));
+  const hq = plain(read(preview, 'questions/sunnybrook-health-sciences-centre.html'));
+  assert.ok(hq.includes('Both sets') && hq.includes('Medicine posting:') && !hq.includes('All sets '.concat('21')));
+  // browser-only behaviour, proved with /tmp/ei-webfix/browser.mjs: signed-out Buy goes to /sign-in?next=/pass
+  const passJs = readFileSync(root + 'assets/pass.js', 'utf8');
+  assert.ok(passJs.includes("location.assign('/sign-in?next=/pass')") && passJs.includes('!valid && e.signedIn'), 'signed-out Buy never stops on /pass');
+  assert.ok(readFileSync(root + 'assets/site.js', 'utf8').includes('e.signedIn && !e.hasPass'), 'header handles signed in without a pass');
+});
+
 test('every page: header, nav, main, footer, one h1, no inline style or script, a label for every control', () => {
   for (const file of htmlFiles(preview)) {
     const html = read(preview, file);

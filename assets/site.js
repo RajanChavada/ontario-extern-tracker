@@ -56,6 +56,15 @@ if (C.flags.pass) {
       }
       for (const a of document.querySelectorAll('[data-nav="pass"]:not([aria-current])')) a.hidden = true;
     }
+    // Signed in without a pass: "Sign in" no longer fits, so the header link signs out instead.
+    if (e.signedIn && !e.hasPass) {
+      for (const a of document.querySelectorAll('[data-nav="signIn"]')) {
+        a.textContent = C.web.nav.signOut;
+        a.href = '/';
+        a.removeAttribute('aria-current');
+        a.addEventListener('click', async (event) => { event.preventDefault(); await api('/api/auth/sign-out', {}); location.assign('/'); });
+      }
+    }
     for (const button of document.querySelectorAll('[data-sign-out]')) {
       button.hidden = !e.signedIn;
       button.addEventListener('click', async () => { await api('/api/auth/sign-out', {}); location.assign('/'); });

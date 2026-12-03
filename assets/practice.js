@@ -2,7 +2,8 @@
 // access: 'full'. Otherwise the free questions are drawn in full and the locked ones as a count per category.
 // No locked text is in this page or in any file of the site: it exists only in a 'full' reply.
 import { C, api } from './site.js';
-import { esc, fill, icon, dateLong } from './render.js';
+import { esc, fill, icon, dateLong, checkedLong } from './render.js';
+import { ontarioToday } from './logic.js';
 
 const Q = C.questions;
 const W = C.web;
@@ -25,15 +26,21 @@ const card = (q, set, corner) => `<div class="card qcard" data-cat="${esc(q.cate
   <p class="from">${esc(Q.sourcedFromLead)} ${esc(q.from.note)}</p>
 </div>`;
 
-load().then(({ set, full }) => {
+const feedOf = () => fetch('/feed/v1/postings.json').then((res) => (res.ok ? res.json() : null)).catch(() => null);
+
+load().then(async ({ set, full }) => {
   if (!set) { $('set-meta').textContent = W.practiceMissing; return; }
+  const feed = await feedOf();
+  const hospital = feed?.hospitals?.find((h) => h.id === set.hospitalId);
+  const posting = set.postingId ? feed?.postings?.find((p) => p.id === set.postingId) : null;
+  const checked = posting ? checkedLong(posting.last_checked, ontarioToday()) : '';
   const list = full ? set.questions : set.free;
   const total = full ? list.length : set.total;
   $('set-title').textContent = fill(W.practiceSetTitle, { title: set.title });
   document.title = `${fill(W.practiceSetTitle, { title: set.title })} · ${C.brand.name}`;
-  $('set-crumb').innerHTML = ` › <a class="link" href="/questions/${esc(set.hospitalId)}">${esc(W.nav.questions)}</a> › ${esc(set.title)}`;
+  $('set-crumb').innerHTML = ` › ${esc(hospital ? hospital.name : set.hospitalId)} › <a class="link" href="/questions/${esc(set.hospitalId)}">${esc(W.nav.questions)}</a> › ${esc(set.title)}`;
   $('set-sample').hidden = $('set-sample-links').hidden = !set.sample;
-  $('set-meta').textContent = `${fill(W.generatedOn, { date: dateLong(set.generatedOn) })} ${full ? fill(W.setSummaryOpen, { total }) : fill(W.setSummaryPosting, { total, free: list.length, locked: total - list.length })}`;
+  $('set-meta').textContent = `${fill(W.generatedOn, { date: dateLong(set.generatedOn) })}${checked ? ` ${fill(W.postingLastChecked, { when: checked })}` : ''} ${full ? fill(W.setSummaryOpen, { total }) : fill(W.setSummaryPosting, { total, free: list.length, locked: total - list.length })}`;
   $('set-sources').innerHTML = `${set.sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}.`;
   $('set-questions').innerHTML = list.map((q, i) => card(q, set, full ? fill(W.practiceOf, { n: i + 1, total }) : Q.freeSample)).join('');
   const cards = [...$('set-questions').children];

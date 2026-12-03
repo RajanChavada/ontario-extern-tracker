@@ -30,7 +30,7 @@ export function passCard(c, lead, from, cls = '') {
 // ---------------------------------------------------------------- practice-question parts
 const freeRow = (q, set, c) => `<div class="fq"><span class="ty"><span>${esc(c.questions.categories[q.category].type)}</span>${smp(c, set.sample)}</span><p class="q">${esc(q.prompt)}</p><p class="from">${esc(c.questions.sourcedFromLead)} ${esc(q.from.note)}</p></div>`;
 const lockedRows = (set, c) => set.locked.map((r) => { const cat = c.questions.categories[r.category]; return `<div><span class="lk">${icon('lock')}</span><span class="t">${esc(cat.locked)}<small>${esc(fill(c.questions.lockedMore, { count: r.count, unit: cat.unit[r.count === 1 ? 0 : 1] }))}</small></span><span class="badge pass">${esc(c.web.passBadges.pass)}</span></div>`; }).join('');
-const sourcesLine = (sources, c, sample, cls = '', extra = '') => `<p class="disc${cls}"><b>${esc(c.questions.sourcedFromLead)}</b> ${sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}. ${smp(c, sample, c.web.sampleLinks)}${extra}</p>`;
+const sourcesLine = (sources, c, sample, cls = '', extra = '', short = '') => `<p class="disc${cls}"><b>${esc(c.questions.sourcedFromLead)}</b> ${short ? `<span class="d-only">` : ''}${sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}.${short ? `</span><span class="m-only">${esc(short)}</span>` : ''} ${smp(c, sample, c.web.sampleLinks)}${extra}</p>`;
 const howMade = (c, hospital, cls = '', id = '') => `<p class="disc${cls}"${id ? ` id="${id}"` : ''}><b>${esc(c.questions.howMadeLead)}</b> ${esc(fill(c.questions.howMade, { hospital }))}</p>`;
 const uniqueSources = (sets) => [...new Map(sets.flatMap((s) => s.sources).map((s) => [s.label, s])).values()];
 
@@ -93,7 +93,7 @@ function hospitalQuestions(h, sets, { contract: c, flags }) {
   const sample = sets.some((s) => s.sample);
   const lockBadge = `<span class="row"><span class="lk">${icon('lock')}</span><span class="badge pass">${esc(W.passBadges.pass)}</span></span>`;
   const setRow = (s) => `<tr><td class="role">${s.scope === 'posting' ? `<a class="link" href="/p/${esc(s.postingId)}">${esc(s.title)}</a>` : esc(s.title)}<br><span class="small muted fw4">${esc(s === wide ? W.setShownAbove : W.setOnPosting)}</span></td><td><b>${s.total}</b></td><td><b>${s.free.length}</b></td><td><b>${lockedTotal(s)}</b></td><td class="small">${esc(lockedLine(s.locked))}</td><td>${lockBadge}</td></tr>`;
-  const listRow = (s) => `<a href="${s.scope === 'posting' ? `/p/${esc(s.postingId)}` : flags.pass ? '/pass?from=locked_row' : '#how-made'}"><span class="lk">${icon('lock')}</span><span class="t">${esc(s === wide ? W.setHospitalWide.charAt(0).toUpperCase() + W.setHospitalWide.slice(1) : s.title)}: ${lockedTotal(s)} locked<small>${esc(lockedLine(s.locked))}</small></span><span class="badge pass">${esc(W.passBadges.pass)}</span></a>`;
+  const listRow = (s) => `<a href="${s.scope === 'posting' ? `/p/${esc(s.postingId)}` : flags.pass ? '/pass?from=locked_row' : '#how-made'}"><span class="lk">${icon('lock')}</span><span class="t">${esc(s === wide ? W.setHospitalWide.charAt(0).toUpperCase() + W.setHospitalWide.slice(1) : fill(W.setPostingLabel, { unit: s.title.split(', ').pop() }))}: ${lockedTotal(s)} locked<small>${esc(lockedLine(s.locked))}</small></span><span class="badge pass">${esc(W.passBadges.pass)}</span></a>`;
   const getPass = fill(c.pass.buttons.getWeb, { price: price(c) });
   const passSide = flags.pass ? `<div class="w-card passcard hq-pass">
           <div class="row gap8 mb10"><span class="badge pass">${esc(W.passBadges.pass)}</span></div>
@@ -108,7 +108,7 @@ function hospitalQuestions(h, sets, { contract: c, flags }) {
     <p class="crumb"><a class="link" href="/hospitals">${esc(W.nav.hospitals)}</a> › ${esc(h.name)} › ${esc(W.nav.questions)}</p>
     <div class="row gap12"><span class="mono">${esc(h.initials)}</span><h1><span class="d-only">${esc(title)}</span><span class="m-only">${esc(fill(W.questionsForMobile, { hospital: h.short_name }))}</span></h1>${smp(c, sample)}</div>
     <div class="plabel">${esc(Q.label)}<small><span class="d-only">${esc(fill(W.generatedOn, { date: made }))} ${esc(fill(W.pagesLastRead, { hospital: h.short_name, date: read }))} ${esc(fill(W.setsSummary, { total, sets: setsText, free, locked }))}</span><span class="m-only">${esc(fill(W.generatedOn, { date: made }).replace(/\.$/, ''))} · ${total} questions in ${setsText}</span></small></div>
-    ${sourcesLine(uniqueSources(sets), c, sample, ' hq-sources', ` <a class="link m-only" href="#how-made">${esc(W.howMadeLink)}</a>`)}
+    ${sourcesLine(uniqueSources(sets), c, sample, ' hq-sources', ` <a class="link m-only" href="#how-made">${esc(W.howMadeLink)}</a>`, fill(W.sourcesShortMobile, { hospital: h.short_name }))}
     <div class="w-grid">
       <div>
         <div class="lab"><span class="d-only">${esc(fill(W.freeSampleHospital, { free: wide.free.length, total: wide.total }))}</span><span class="m-only">${esc(c.questions.freeSample)} · ${esc(W.setHospitalWide)} · ${wide.free.length} of ${wide.total}</span></div>
@@ -121,7 +121,7 @@ function hospitalQuestions(h, sets, { contract: c, flags }) {
     <div class="lab all hq-sets"><span>${esc(fill(W.allSetsLab, { hospital: h.short_name }))}</span></div>
     <table class="w-table sets hq-sets"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
       <thead><tr>${[...W.setCols, ''].map((t) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead>
-      <tbody>${sets.map(setRow).join('')}${sets.length > 1 ? `<tr><td class="role">${esc(W.setAll)}</td><td><b>${total}</b></td><td><b>${free}</b></td><td><b>${locked}</b></td><td class="small">${esc(lockedLine(mergeLocked(sets)))}</td><td></td></tr>` : ''}</tbody>
+      <tbody>${sets.map(setRow).join('')}${sets.length > 1 ? `<tr><td class="role">${esc(sets.length === 2 ? W.setBoth : W.setAll)}</td><td><b>${total}</b></td><td><b>${free}</b></td><td><b>${locked}</b></td><td class="small">${esc(lockedLine(mergeLocked(sets)))}</td><td></td></tr>` : ''}</tbody>
     </table>
     <div class="grow hq-spacer"></div>
     ${flags.pass ? `<a class="btn primary hq-buy" href="/pass?from=hospital_questions" data-pass-cta>${esc(getPass)}</a>` : ''}
@@ -154,7 +154,7 @@ function practicePage({ contract: c, flags }) {
   const Q = c.questions;
   const W = c.web;
   const body = `<div class="w-page" id="practice" data-state="loading">
-    <p class="crumb"><a class="link" href="/questions">${esc(W.nav.questions)}</a><span id="set-crumb"></span></p>
+    <p class="crumb"><a class="link" href="/hospitals">${esc(W.nav.hospitals)}</a><span id="set-crumb"></span></p>
     <div class="row gap12"><h1 class="w-h1" id="set-title">${esc(fill(W.practiceSetTitle, { title: '' }).replace(/[:\s]+$/, ''))}</h1><span class="smp" id="set-sample" hidden>${esc(Q.sampleTag)}</span></div>
     <div class="plabel mt16">${esc(Q.label)}<small id="set-meta">${esc(W.practiceLoading)}</small></div>
     <p class="disc mt12"><b>${esc(Q.sourcedFromLead)}</b> <span id="set-sources">${esc(W.practiceSourcesFallback)}</span> <span class="smp" id="set-sample-links" hidden>${esc(W.sampleLinks)}</span></p>
@@ -305,7 +305,7 @@ function emailSentPage({ contract: c, flags }) {
     <div class="hero-c">
       ${logo(88)}
       <h1>${marked(E.sentTitleWeb, 'your inbox.')}</h1>
-      <p class="muted">${esc(E.sentBody).replace('{email}', `<b class="navy" data-email>${esc(W.yourAddress)}</b>`)}</p>
+      <p class="muted">${esc(c.web.emailSentBody).replace('{email}', `<b class="navy" data-email>${esc(W.yourAddress)}</b>`)}</p>
     </div>
     <div class="box">
       <div class="lab">${esc(W.signedUpForTitle)}</div>

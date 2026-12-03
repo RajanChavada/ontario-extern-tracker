@@ -37,11 +37,13 @@ async function passPage(page) {
   page.querySelector('#buy-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const address = email.value.trim();
-    if (!address || !email.checkValidity()) { say(C.web.signupFailed); email.focus(); return; }
+    const valid = Boolean(address) && email.checkValidity();
+    // Signed out, Buy always goes on to sign-in (the address is only a head start there). Signed in, it must be valid.
+    if (!valid && e.signedIn) { say(C.web.signupFailed); email.focus(); return; }
     // The roundup is its own choice: only a ticked box signs up, through the same signup route as every form.
-    if (page.querySelector('#roundup').checked) await api('/api/signup', { email: address, surface: 'web-pass-checkbox', consentVersion: C.email.consentVersion });
+    if (valid && page.querySelector('#roundup').checked) await api('/api/signup', { email: address, surface: 'web-pass-checkbox', consentVersion: C.email.consentVersion });
     if (e.signedIn) { checkout(); return; }
-    store.set('ei_signin_email', address);
+    if (valid) store.set('ei_signin_email', address);
     store.set(BUY, '1');
     location.assign('/sign-in?next=/pass');
   });
