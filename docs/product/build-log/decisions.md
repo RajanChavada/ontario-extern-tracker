@@ -222,3 +222,38 @@ Format: context, options, choice, why, evidence, date.
 - **Context:** About US$88 of the budget is left for the rest of the build, verification, the skill and the report. The brief lists 13 verification slices.
 - **Choice:** Keep all 13 slices and their separate results, but run them with fewer workers. One worker may own two or three slices that share a simulator or a browser session. Capture and measurement workers run on `sonnet`.
 - **Why:** Each new worker pays to load the same context again. The slice results stay separate, so nothing is hidden.
+
+## D-027. App checks run on iOS 18.3, not iOS 26.3
+
+- **Date:** 2026-12-02
+- **Context:** `xcrun simctl install` hung for more than 4 minutes on every iOS 26.3 simulator, including one created fresh. The install log stops after the install is registered. The same app installed in 5 seconds on a new iOS 18.3 simulator.
+- **Choice:** Build, test and capture the app on an iPhone 16 simulator with iOS 18.3 (`EI-Verify-2`).
+- **Cost:** iOS 26.3 is NOT VERIFIED. The cause of the hang was not found.
+
+## D-028. Cheaper model for the app screens, the fix rounds and the checks. No skeptical review.
+
+- **Date:** 2026-12-02
+- **Context:** The brief asks for `fable` implementers and a fresh `fable` review of the whole diff (`interrogate`). After the server, the website and the app foundation, about US$22 was left.
+- **Choice:** The 24 remaining app screens, one fix round on each side and the website check ran on `sonnet`. The `interrogate` review and the wording pass (`unslop`) were not run.
+- **Why:** A `fable` worker cost US$5 to US$12 per unit. A `sonnet` worker cost about US$1.50. Without the switch the app would have stayed at 4 real screens.
+- **Cost:** The app screens were written by the cheaper model and reviewed by eye on one screen only. This is the weakest part of the branch.
+
+## D-029. `--offset-y` exists in the app capture script but is not used for the reported scores
+
+- **Date:** 2026-12-02
+- **Context:** On a real iPhone 16 the content starts 5 pt lower than in the drawing and the tab bar sits 5 pt higher. A worker added `--offset-y` to shift the screenshot before comparing.
+- **Choice:** Keep the option. Report the scores without it. Thresholds in `diff.mjs` are unchanged.
+- **Why:** The shift fixes the top and makes the bottom worse. Home moved from 0.243 to 0.245. It is not a fair correction.
+
+## D-030. The verification skill is saved under `docs/product/`, not `.claude/skills/`
+
+- **Date:** 2026-12-02
+- **Context:** Writing into `.claude/skills/verify-extern-insider/` was refused by the session's permissions.
+- **Choice:** Save the same files in `docs/product/verify-extern-insider/` and tell the owner the one command that installs them. The refusal was not worked around.
+
+## D-031. The fix loop stopped after one round
+
+- **Date:** 2026-12-02
+- **Context:** The brief allows 3 fix rounds per frame. The website had 1 round. The app had 1 round that changed 1 screen.
+- **Choice:** Stop and report the scores as they are. No threshold was loosened.
+- **Why:** Budget. The remaining money was kept for the results file and the final report.

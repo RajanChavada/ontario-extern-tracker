@@ -4,6 +4,15 @@ A free, mobile-first page that answers one question: **which Ontario paid nursin
 
 **Status:** set up for GitHub → Cloudflare Pages (`docs/DEPLOY.md`); not deployed yet. No backend, no accounts, no payments.
 
+## Extern Insider Pass (branch `feat/extern-insider-pass`, not live)
+
+The product is now called **Extern Insider**. This branch adds the v3.1 restyle, email signup, practice questions, the one-time Extern Insider Pass, a small server (`server/`, `functions/`) and an iPhone app (`ios/`). Nothing is deployed and nothing is switched on in a `main` build.
+
+- **How to build, run and launch, and the steps only the owner can do:** `docs/product/BUILD.md`.
+- **Design rules:** `docs/DESIGN.md` (v0.4).
+- **What was checked and what was not:** `docs/product/build-log/04-verification.md` and `FINAL-REPORT.md` in the same folder.
+- **Shared prices, ids, sentences and colours:** `shared/contract.json`.
+
 ## Run it
 ```
 npm test                              # 25 tests: Ontario dates, deadlines, staleness, criteria, .ics (folding, static files, Google link), data validation
