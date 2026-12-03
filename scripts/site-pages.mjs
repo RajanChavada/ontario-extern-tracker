@@ -12,6 +12,13 @@ import { fill, icon, smp, homeLists, homePeek, checkLine, postingMain, viewRows,
 export const GUIDES_PATH = '/guides'; // hub URL; posts are GUIDES_PATH/<slug>. Change here only, before anything is indexed.
 export const ORG_NAME = 'Extern Insider';
 
+/** Puts the brand on a title tag. The home page leads with it; every other page keeps its own words first and ends with it. */
+export function brandTitle(title, { home = false } = {}) {
+  const base = title.replace(/\s*(?:[:·|–-])\s*Extern Insider\s*$/i, '').trim();
+  if (base.includes(ORG_NAME)) return base; // the brand is already in the words, as in "Extern Insider emails"
+  return home ? `${ORG_NAME} | ${base}` : `${base} | ${ORG_NAME}`;
+}
+
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const longDate = (iso) => formatDate(iso).replace(/^\w+, /, ''); // "Nov 23, 2026"
 const shortDate = (iso) => longDate(iso).replace(/, \d{4}$/, ''); // "Nov 23"
@@ -141,7 +148,7 @@ export function faqFromHtml(html) {
 export function orgGraph(site) {
   return [
     { '@type': 'Organization', '@id': `${site}/#org`, name: ORG_NAME, url: `${site}/`, description: "Independent tracker of Ontario nursing extern postings, checked on hospitals' own career pages. Not affiliated with any hospital or Ontario Health." },
-    { '@type': 'WebSite', '@id': `${site}/#website`, name: ORG_NAME, url: `${site}/`, inLanguage: 'en-CA', publisher: { '@id': `${site}/#org` } },
+    { '@type': 'WebSite', '@id': `${site}/#website`, name: ORG_NAME, alternateName: new URL(site).hostname, url: `${site}/`, inLanguage: 'en-CA', publisher: { '@id': `${site}/#org` } },
   ];
 }
 export function faqNode(url, faqs) {
@@ -156,7 +163,7 @@ export function ldScript(nodes) {
 // ---------------------------------------------------------------- pages
 // The build hands over what every page frame needs, once: the contract, the feed, the flags and the day.
 const SITE = { contract: null, feed: null, flags: {}, today: '' };
-export function configureSite({ contract, feed, build, today }) { Object.assign(SITE, { contract, feed, flags: build.flags, today }); }
+export function configureSite({ contract, feed, build, today, appStoreLive = false }) { Object.assign(SITE, { contract, feed, flags: build.flags, today, appStoreLive }); }
 const anyFlag = (flags) => Object.values(flags || {}).some(Boolean);
 
 /** "Rajan Chavada, Extern Insider, <postal address> · <contact email>": who sends the email, under every form. */
@@ -183,6 +190,7 @@ export function footer({ nav = '', flags = SITE.flags } = {}) {
     flags.signup && `<a class="link" href="/email">${esc(c.email.consentPageTitle)}</a>`,
     anyFlag(flags) && `<a class="link" href="mailto:${esc(c.brand.contactEmail)}">${esc(W.contactLink)}</a>`,
     anyFlag(flags) && senderLine(c),
+    `<a class="link" href="/app">${esc(W.app.footerLink)}</a>`,
     `<a class="link" href="${GUIDES_PATH}">${esc(W.guidesLink)}</a>`,
     `<a class="link" href="/what-is-a-clinical-extern-ontario">${esc(W.explainerLink)}</a>`,
   ].filter(Boolean).join(' · ');
@@ -341,7 +349,7 @@ export function signupForm(c, surface) {
 }
 
 /** The home page's <main>: headline, signup (flag signup), the lists, the pass card (flag pass, handed in). */
-export function renderHomeMain({ feed, today, contract: c, flags, passCard = '', poolGuide = GUIDES_PATH }) {
+export function renderHomeMain({ feed, today, contract: c, flags, passCard = '', appCard = '', poolGuide = GUIDES_PATH }) {
   const count = feed.hospitals.length;
   const title = fill(c.brand.heroTitle, { count });
   const tail = title.slice(title.lastIndexOf(', ') + 2);
@@ -359,6 +367,7 @@ export function renderHomeMain({ feed, today, contract: c, flags, passCard = '',
     </div>
     ${flags.signup ? signupForm(c, 'web-mobile') : ''}
     ${passCard}
+    ${appCard}
   </div>`;
 }
 
@@ -419,6 +428,7 @@ Data: last full check ${data.dataset_checked}. ${data.entries.length} listings a
 ## Main pages
 - [Ontario extern postings: what's open, closing dates and criteria](${site}/): the tracker, with per-listing status, closing date, the date of the last check and a link to the hospital's own posting
 - [What is a clinical extern in Ontario?](${site}/what-is-a-clinical-extern-ontario): extern vs clinical placement vs Nursing Graduate Guarantee, recruiting windows, typical requirements
+- [Extern Insider for iPhone](${site}/app): the free iPhone tracker of Ontario nursing extern postings, with an optional CA$9.99 one-time pass for practice questions and an interview guide
 - [Guides](${site}${GUIDES_PATH}): short sourced answers for nursing students
 
 ## Guides

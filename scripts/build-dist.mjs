@@ -19,10 +19,11 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { validateData, ontarioToday, daysBetween, staleOpenEntries, buildFeed } from '../assets/logic.js';
-import { GUIDES_PATH, ORG_NAME, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals } from './site-pages.mjs';
+import { GUIDES_PATH, ORG_NAME, brandTitle, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals } from './site-pages.mjs';
 import { flaggedPages, publicLegalPages, passCard, postingQuestionsCard } from './pass-pages.mjs';
+import { appCard, appPages, smartBanner } from './app-page.mjs';
 import { stampParts } from '../assets/render.js';
-import { resolveBuild, releaseProblems } from './flags.mjs';
+import { resolveBuild, isAppStoreLive, releaseProblems } from './flags.mjs';
 import { QUESTIONS_INDEX_PATH, loadQuestionSets, setsForBuild, questionsIndex, lockedPromptsIn } from './questions.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -38,6 +39,8 @@ const branch = process.env.CF_PAGES_BRANCH || '';
 // Page renderers are handed `build` (see 3d). None of them reads process.env.
 const build = resolveBuild(process.env, process.argv);
 const isPreview = build.mode === 'preview';
+// The App Store listing is public only when the owner says so (APP_STORE_LIVE=1). Off in every mode by default.
+const appStoreLive = isAppStoreLive(process.env, process.argv);
 let umamiId = (opt('--umami-id') || process.env.UMAMI_WEBSITE_ID || '').trim();
 if (isPreview && umamiId) { console.log(`preview build (${branch || 'local'}): analytics forced OFF`); umamiId = ''; }
 if (umamiId && !/^[0-9a-f-]{36}$/i.test(umamiId)) fail('--umami-id must be the website UUID from Umami');
@@ -86,6 +89,7 @@ const PUBLIC = [
   'index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg',
   'assets/home.js', 'assets/posting.js', 'assets/render.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/styles.css',
   'assets/brand/logo.png',
+  ...readdirSync(root + 'assets/app').filter(f => f.endsWith('.webp')).map(f => 'assets/app/' + f),
   // Browser modules for the flagged features. A build with the flag off does not ship them.
   ...(build.flags.pass || build.flags.signup ? ['assets/site.js'] : []),
   ...(build.flags.signup ? ['assets/email.js'] : []),
@@ -119,7 +123,7 @@ const questions = questionsIndex(shownSets);
 if (build.flags.questions) writeJson(QUESTIONS_INDEX_PATH, questions);
 // Every page renderer gets the same object and decides from the flags. A renderer never reads process.env.
 //   build { mode, flags: { pass, questions, signup } } · contract · feed · questions (public views only) · site · today
-const pageContext = { build, contract, feed, questions, site, today };
+const pageContext = { build, contract, feed, questions, site, today, appStoreLive };
 configureSite(pageContext);
 // The copy the browser modules need, as a module (a browser cannot import JSON). No ids or keys go in it.
 const { priceCents: _cents, appleProductId: _apple, stripeTestPriceId: _stripe, stripeMetadataApp: _app, ...passCopy } = contract.pass;
@@ -148,7 +152,7 @@ generated.push({ file: 'guides.html', path: GUIDES_PATH, lastmod: hubModified, t
 writeFileSync(dist + 'llms.txt', llmsTxt({ site, data, today, posts, guides: standaloneGuides }));
 { // home page: the lists home.js draws are in the HTML too, from the same renderer, for crawlers and no-script readers
   const poolGuide = posts.some(p => p.slug === 'talent-pool-vs-vacancy') ? `${GUIDES_PATH}/talent-pool-vs-vacancy` : GUIDES_PATH;
-  const home = renderHomeMain({ feed, today, contract, flags: build.flags, poolGuide, passCard: build.flags.pass ? passCard(contract, contract.pass.cardLeadHome, 'home_card') : '' });
+  const home = renderHomeMain({ feed, today, contract, flags: build.flags, poolGuide, passCard: build.flags.pass ? passCard(contract, contract.pass.cardLeadHome, 'home_card') : '', appCard: appCard(contract, { appStoreLive }) });
   const html = fillShell(readFileSync(dist + 'index.html', 'utf8'), { nav: 'openings', scripts: ['home.js'] }).replace('<!--home-->', () => home);
   if (!/id="results"[^>]*>\s*<div class="between sec-head"/.test(html)) fail('could not render the listings into index.html');
   writeFileSync(dist + 'index.html', html);
@@ -166,7 +170,7 @@ for (const p of feed.postings) {
 }
 writePage('hospitals.html', renderHospitals({ feed, today, contract, flags: build.flags }));
 generated.push({ file: 'hospitals.html', path: '/hospitals', lastmod: data.dataset_checked, type: 'website' });
-for (const page of [...publicLegalPages(pageContext), ...flaggedPages(pageContext)]) {
+for (const page of [...publicLegalPages(pageContext), ...appPages(pageContext), ...flaggedPages(pageContext)]) {
   writePage(page.file, page.html);
   generated.push({ file: page.file, path: page.path, lastmod: data.dataset_checked, type: 'website', noindex: page.noindex });
 }
@@ -200,7 +204,8 @@ for (const p of pages) {
     const h1 = html.match(/<h1>([^<]+)<\/h1>/)[1];
     html = html.replace('</head>', `  ${ldScript([...orgGraph(site), { '@type': 'Article', '@id': `${url}#article`, headline: h1, url, mainEntityOfPage: url, dateModified: guideModified, inLanguage: 'en-CA', author: { '@id': `${site}/#org` }, publisher: { '@id': `${site}/#org` } }, faqNode(url, faqFromHtml(html))])}\n</head>`);
   }
-  const title = html.match(/<title>([^<]+)<\/title>/)[1];
+  const title = brandTitle(html.match(/<title>([^<]+)<\/title>/)[1], { home: p.file === 'index.html' });
+  html = html.replace(/<title>[^<]+<\/title>/, `<title>${title}</title>`);
   const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
   const tags = `
   <link rel="canonical" href="${site}${p.path}">
@@ -209,7 +214,7 @@ for (const p of pages) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
   <meta property="og:url" content="${site}${p.path}">
-  <meta name="twitter:card" content="summary">${gscTag}${umamiTag}`;
+  <meta name="twitter:card" content="summary">${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag}`;
   html = html.replace('<link rel="stylesheet"', tags.trimStart() + '\n  <link rel="stylesheet"');
   // Link straight to the final URLs so clicks don't go through a redirect.
   html = html.replaceAll('href="what-is-a-clinical-extern-ontario.html"', 'href="/what-is-a-clinical-extern-ontario"').replaceAll('href="./"', 'href="/"');

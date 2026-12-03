@@ -22,7 +22,9 @@
   "apple": {
     "teamId": "2FA6733X3D",
     "bundleId": "io.github.rajanchavada.externinsider",
-    "refundUrlText": "reportaproblem.apple.com"
+    "refundUrlText": "reportaproblem.apple.com",
+    "appStoreId": "6842622506",
+    "appStoreUrl": "https://apps.apple.com/ca/app/id6842622506"
   },
   "pass": {
     "name": "Extern Insider Pass",
@@ -718,7 +720,97 @@
     "setSummaryGeneral": "{total} questions: {free} free sample, {locked} locked.",
     "guidePageTitle": "The extern interview guide",
     "guideLocked": "The interview guide is part of the pass. Sign in with the email you bought it with to read it.",
-    "guideLoading": "Loading the guide."
+    "guideLoading": "Loading the guide.",
+    "app": {
+      "footerLink": "Extern Insider on iPhone",
+      "title": "Extern Insider for iPhone",
+      "pageTitle": "iPhone app for nursing externships in Ontario",
+      "description": "Extern Insider is an iPhone app that tracks nursing extern postings at Ontario hospitals. The tracker is free. An optional {price} one-time pass adds practice questions and an interview guide.",
+      "lead": [
+        "Yes. Extern Insider is an iPhone app that tracks nursing externship postings at Ontario hospitals.",
+        "The tracker is free, and a {price} one-time pass unlocks interview practice questions and an interview guide."
+      ],
+      "badge": "iPhone app",
+      "soonBadge": "Coming soon to the App Store",
+      "soonNote": "The app is not on the App Store yet. The tracker on this website is free to use in the meantime.",
+      "storeButton": "Download on the App Store",
+      "aboutLink": "About the iPhone app",
+      "requirements": "iPhone only. Needs iOS 17 or later.",
+      "cardLead": "A free tracker. An optional {price} one-time pass adds 7 practice sets and an interview guide. Not affiliated with any hospital.",
+      "shotsTitle": "What it looks like",
+      "freeTitle": "What the free tracker includes",
+      "free": [
+        "One list of public extern postings from Ontario hospitals, with the soonest closing date first.",
+        "Each posting shows its status, the closing date the hospital published, who it is open to, and when it was last checked.",
+        "Talent pools are labelled as talent pools, not as posted vacancies.",
+        "A link to the hospital's own careers page. The app never collects applications.",
+        "Save postings, mark the ones you applied to, and get a reminder the day before a saved posting closes.",
+        "Free sample questions in every practice set.",
+        "No account needed."
+      ],
+      "passTitle": "What the {price} pass adds",
+      "pass": [
+        "7 practice sets, each with tips on what a strong answer covers for every question.",
+        "The written extern interview guide: how to prepare, the STAR method, questions to ask the panel, and what to do after.",
+        "Interview and offer stages for the postings you save."
+      ],
+      "passPrice": "One payment of {price}. Pay once. Yours to keep. No subscription.",
+      "independentExtra": "It is not affiliated with any hospital, Ontario Health or the Ministry of Health.",
+      "linksTitle": "Keep reading",
+      "faqTitle": "FAQ",
+      "storeStatusSoon": "The app is coming soon to the App Store.",
+      "storeStatusLive": "It is on the App Store.",
+      "faq": [
+        {
+          "q": "Is there an iPhone app for nursing externships in Ontario?",
+          "a": "Yes. Extern Insider tracks clinical extern postings at Ontario hospitals on iPhone. The tracker is free.",
+          "store": true
+        },
+        {
+          "q": "What does the {price} pass include?",
+          "a": "7 practice sets with tips for every answer, the extern interview guide, and the interview and offer stages for saved postings. It is paid once. No subscription."
+        },
+        {
+          "q": "Is Extern Insider affiliated with any hospital?",
+          "a": "No. It is an independent tracker and is not affiliated with any hospital, Ontario Health or the Ministry of Health. Always confirm details on the hospital's own page."
+        },
+        {
+          "q": "Does a talent pool posting mean a job is open?",
+          "a": "No. A talent pool collects applications in case a spot comes up later. It is not a posted vacancy. The app and the website label talent pools as talent pools."
+        },
+        {
+          "q": "Does the app send applications to hospitals?",
+          "a": "No. It never applies for you. Apply on the hospital's own careers page."
+        },
+        {
+          "q": "Do the practice questions come from a hospital?",
+          "a": "No. They are general practice questions that Extern Insider generated from public sources. They are not the hospital's actual questions."
+        }
+      ],
+      "shots": [
+        {
+          "file": "iphone-practice-sets.webp",
+          "alt": "The Practice sets screen in Extern Insider, listing 7 sets, each with 4 free questions."
+        },
+        {
+          "file": "iphone-free-samples.webp",
+          "alt": "A practice set in Extern Insider showing 4 free sample questions and the locked ones as a count."
+        },
+        {
+          "file": "iphone-answer-tips.webp",
+          "alt": "A practice question in Extern Insider with a list of what a strong answer covers."
+        },
+        {
+          "file": "iphone-interview-guide.webp",
+          "alt": "The written extern interview guide in Extern Insider."
+        },
+        {
+          "file": "iphone-closing-reminder.webp",
+          "alt": "The Alerts screen in Extern Insider with the closing reminder switched on."
+        }
+      ],
+      "poolLink": "Talent pool vs vacancy: what Ontario extern postings mean"
+    }
   },
   "tokens": {
     "navy": "#14213D",

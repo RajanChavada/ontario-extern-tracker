@@ -1,4 +1,4 @@
-# Ontario Extern Tracker: https://ontarioexterns.ca
+# Extern Insider: https://ontarioexterns.ca
 
 A free, mobile-first page that answers one question: **which Ontario paid nursing extern postings are open now, which are talent pools, what's the closing date, and do I meet the listed criteria?** Each entry links to the hospital's own posting and shows when it was last verified.
 
