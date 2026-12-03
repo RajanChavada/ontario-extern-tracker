@@ -212,9 +212,11 @@ struct QuestionsView: View {
         }
     }
 
+    /// The site's guides page. There is no interview guide yet (open item O-016), so the button names the guides
+    /// that exist instead of linking to a page that does not.
     private var guideURL: URL {
         let site = Contract.shared.brand.site
-        return URL(string: site.hasPrefix("http") ? site + "/guide" : "https://" + site + "/guide") ?? URL(string: "https://example.com")!
+        return URL(string: site.hasPrefix("http") ? site + "/guides" : "https://" + site + "/guides") ?? URL(string: "https://example.com")!
     }
 }
 

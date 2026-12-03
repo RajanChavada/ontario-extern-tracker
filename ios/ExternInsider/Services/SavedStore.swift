@@ -20,6 +20,11 @@ final class SavedStore {
         static let emailCardDismissed = "ei.home.emailCardDismissed"
         static let primingShown = "ei.alerts.primingShown"
         static let pushWanted = "ei.alerts.pushWanted"
+        static let closingReminders = "ei.alerts.closing"
+        static let productNews = "ei.alerts.news"
+        static let dailyRoundup = "ei.alerts.daily"
+        static let alertHospitals = "ei.alerts.hospitals"
+        static let reminders = "ei.alerts.reminders"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -35,6 +40,16 @@ final class SavedStore {
     var primingShown: Bool { didSet { defaults.set(primingShown, forKey: Key.primingShown) } }
     /// The student's own push switch in Alerts. iOS permission is separate.
     var pushWanted: Bool { didSet { defaults.set(pushWanted, forKey: Key.pushWanted) } }
+    /// "Closing reminders" in Alerts: the day-before reminder for every saved posting. On by default.
+    var closingReminders: Bool { didSet { defaults.set(closingReminders, forKey: Key.closingReminders) } }
+    /// "Product news" in Alerts. Off by default.
+    var productNews: Bool { didSet { defaults.set(productNews, forKey: Key.productNews) } }
+    /// Timing in Alerts: true is the daily roundup, false the weekly one.
+    var dailyRoundup: Bool { didSet { defaults.set(dailyRoundup, forKey: Key.dailyRoundup) } }
+    /// Hospital ids chosen in Alerts. nil until the student picks: the screen then shows its default pick.
+    var alertHospitals: [String]? { didSet { defaults.set(alertHospitals, forKey: Key.alertHospitals) } }
+    /// Posting ids that have a day-before reminder scheduled on this phone.
+    private(set) var reminderIDs: [String]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -45,9 +60,29 @@ final class SavedStore {
         emailCardDismissed = defaults.bool(forKey: Key.emailCardDismissed)
         primingShown = defaults.bool(forKey: Key.primingShown)
         pushWanted = defaults.object(forKey: Key.pushWanted) as? Bool ?? true
+        closingReminders = defaults.object(forKey: Key.closingReminders) as? Bool ?? true
+        productNews = defaults.bool(forKey: Key.productNews)
+        dailyRoundup = defaults.object(forKey: Key.dailyRoundup) as? Bool ?? true
+        alertHospitals = defaults.stringArray(forKey: Key.alertHospitals)
+        reminderIDs = defaults.stringArray(forKey: Key.reminders) ?? []
     }
 
     func isSaved(_ id: String) -> Bool { savedIDs.contains(id) }
+
+    func hasReminder(_ id: String) -> Bool { reminderIDs.contains(id) }
+
+    func setReminder(_ id: String, on: Bool) {
+        reminderIDs.removeAll { $0 == id }
+        if on { reminderIDs.append(id) }
+        defaults.set(reminderIDs, forKey: Key.reminders)
+    }
+
+    /// Adds or removes one hospital from the alert choice. `current` is the pick shown before the first change.
+    func toggleAlertHospital(_ id: String, current: [String]) {
+        var ids = alertHospitals ?? current
+        if ids.contains(id) { ids.removeAll { $0 == id } } else { ids.append(id) }
+        alertHospitals = ids
+    }
 
     func stage(_ id: String) -> TrackerStage? {
         isSaved(id) ? stages[id] ?? .saved : nil

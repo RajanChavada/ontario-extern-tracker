@@ -104,6 +104,7 @@ final class AppModel {
         pass.start()
         pushStatus = await push.status()
         await refreshFeed()
+        await remindAllSaved()
         await refreshEntitlement()
     }
 
@@ -148,11 +149,63 @@ final class AppModel {
             saved.primingShown = true
             router.push(.notificationPriming(savedPostingID: postingID))
         }
+        Task { await setReminder(postingID, on: nowSaved && saved.closingReminders) }
     }
 
     /// Asks iOS for notification permission. Only the priming screen and Alerts call this.
+    /// A yes schedules the day-before reminder for every posting saved so far.
     func requestPush() async {
         pushStatus = await push.request()
+        await remindAllSaved()
+    }
+
+    // MARK: Reminders
+
+    /// The day-before reminder for a posting: 9 a.m. Ontario time on the day before it closes.
+    /// nil when the posting has no closing date or that moment has passed.
+    func reminder(for posting: Posting) -> Reminder? {
+        guard let closesOn = posting.closesOn, let zone = TimeZone(identifier: "America/Toronto") else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let parts = closesOn.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let closing = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 9)),
+              let fire = calendar.date(byAdding: .day, value: -1, to: closing), fire > clock.now() else { return nil }
+        var when = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        when.timeZone = zone
+        let hospital = feed.hospital(posting.hospitalId)?.name ?? ""
+        return Reminder(id: posting.id, title: posting.title, body: "\(hospital) · closes tomorrow", when: when)
+    }
+
+    /// Turns one posting's day-before reminder on or off. `askIOS` shows the iOS prompt first when it was never answered.
+    /// Nothing is scheduled while iOS says no; the switch then stays off.
+    func setReminder(_ postingID: String, on: Bool, askIOS: Bool = false) async {
+        guard on else {
+            push.cancel(id: postingID)
+            saved.setReminder(postingID, on: false)
+            return
+        }
+        if askIOS, pushStatus == .undetermined { pushStatus = await push.request() }
+        guard pushStatus == .allowed,
+              let posting = feed.postings.first(where: { $0.id == postingID }),
+              let reminder = reminder(for: posting) else { return }
+        await push.schedule(reminder)
+        saved.setReminder(postingID, on: true)
+    }
+
+    /// "Closing reminders" on: every saved posting gets its reminder. Off: none keeps one.
+    func setClosingReminders(_ on: Bool) async {
+        saved.closingReminders = on
+        if on {
+            await remindAllSaved()
+        } else {
+            for id in saved.reminderIDs { await setReminder(id, on: false) }
+        }
+    }
+
+    private func remindAllSaved() async {
+        guard saved.closingReminders, pushStatus == .allowed else { return }
+        for id in saved.savedIDs where !saved.hasReminder(id) { await setReminder(id, on: true) }
     }
 
     func buyPass(from entry: PassEntry?) async -> BuyOutcome {

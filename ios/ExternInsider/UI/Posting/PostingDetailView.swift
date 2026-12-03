@@ -169,7 +169,7 @@ struct PostingDetailView: View {
         .box()
     }
 
-    /// The reminder row (`.set`). Only its look is built: the switch shows ON while the posting is saved.
+    /// The reminder row (`.set`). The switch schedules or cancels this posting's day-before reminder.
     @ViewBuilder
     private func remindRow(_ posting: Posting) -> some View {
         if let closes = posting.closesOn, let day = DateText.addDays(closes, -1) {
@@ -182,10 +182,12 @@ struct PostingDetailView: View {
                 }
                 .padding(.vertical, 5)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Toggle(isOn: .constant(app.saved.isSaved(postingID))) { Text(c["remind"]) }
+                Toggle(isOn: Binding(
+                    get: { app.saved.hasReminder(postingID) },
+                    set: { on in Task { await app.setReminder(postingID, on: on, askIOS: true) } }
+                )) { Text(c["remind"]) }
                     .toggleStyle(SwitchStyle())
                     .labelsHidden()
-                    .allowsHitTesting(false)
             }
             .frame(minHeight: Theme.minTap)
             .padding(.horizontal, 14 + Theme.border)

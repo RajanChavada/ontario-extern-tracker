@@ -6,8 +6,6 @@ struct AlertsSettingsView: View {
     @Environment(\.openURL) private var openURL
     @State private var email = ""
     @State private var signingUp = false
-    @State private var closingReminders = true
-    @State private var productNews = false
 
     private let c = Copy.block("alerts")
 
@@ -75,25 +73,39 @@ struct AlertsSettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             FieldLabel(text: c["timing"])
             SetGroup {
-                SetRow(title: c["daily"], detail: c["dailyDetail"], leading: { Radio(isOn: true) })
-                    .accessibilityAddTraits(.isSelected)
+                timingRow(daily: true)
                 RowDivider()
-                SetRow(title: c["weekly"], detail: c["weeklyDetail"], leading: { Radio(isOn: false) })
+                timingRow(daily: false)
             }
         }
     }
 
-    /// The first four hospitals show as chosen and the next one as not, as in the frame. Choosing is wired later.
+    private func timingRow(daily: Bool) -> some View {
+        let isOn = app.saved.dailyRoundup == daily
+        return Button { app.saved.dailyRoundup = daily } label: {
+            SetRow(title: c[daily ? "daily" : "weekly"], detail: c[daily ? "dailyDetail" : "weeklyDetail"], leading: { Radio(isOn: isOn) })
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// The first five hospitals as chips, then "+ n more". Until the student picks, the first four are chosen,
+    /// as in the frame. Tapping a chip adds or removes it, saved on this phone. "+ n more" has no list screen yet.
     private var hospitals: some View {
         let all = app.feed.hospitals
-        let chosen = all.prefix(4)
-        let next = all.dropFirst(chosen.count).prefix(1)
-        let more = all.count - chosen.count - next.count
+        let defaultPick = all.prefix(4).map(\.id)
+        let chosen = Set(app.saved.alertHospitals ?? defaultPick)
+        let shown = all.prefix(5)
+        let more = all.count - shown.count
         return VStack(alignment: .leading, spacing: 0) {
-            FieldLabel(text: c("hospitals", ["n": chosen.count, "total": all.count]))
+            FieldLabel(text: c("hospitals", ["n": all.filter { chosen.contains($0.id) }.count, "total": all.count]))
             WrapLayout(spacing: 6) {
-                ForEach(chosen) { Chip(title: $0.shortName, isOn: true) {} }
-                ForEach(next) { Chip(title: $0.shortName, isOn: false) {} }
+                ForEach(shown) { hospital in
+                    Chip(title: hospital.shortName, isOn: chosen.contains(hospital.id)) {
+                        app.saved.toggleAlertHospital(hospital.id, current: defaultPick)
+                    }
+                }
                 if more > 0 { Chip(title: c("more", ["n": more]), isOn: false) {} }
             }
         }
@@ -104,7 +116,10 @@ struct AlertsSettingsView: View {
             FieldLabel(text: c["saved"])
             SetGroup {
                 SetRow(title: c["closing"], detail: denied ? c["closingDenied"] : c["closingDetail"], trailing: {
-                    SetSwitch(title: c["closing"], isOn: $closingReminders)
+                    SetSwitch(title: c["closing"], isOn: Binding(
+                        get: { app.saved.closingReminders },
+                        set: { on in Task { await app.setClosingReminders(on) } }
+                    ))
                 })
                 RowDivider()
                 SetRow(title: c["changes"], detail: c["changesDetail"])
@@ -116,7 +131,7 @@ struct AlertsSettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             FieldLabel(text: c["fromUs"])
             SetGroup {
-                SetRow(title: c["news"], detail: c["newsDetail"], trailing: { SetSwitch(title: c["news"], isOn: $productNews) })
+                SetRow(title: c["news"], detail: c["newsDetail"], trailing: { SetSwitch(title: c["news"], isOn: Binding(get: { app.saved.productNews }, set: { app.saved.productNews = $0 })) })
             }
         }
     }
@@ -143,13 +158,16 @@ struct AlertsSettingsView: View {
         .padding(.top, 12)
     }
 
-    /// Link look only for now: the privacy page and the delete-my-data step are wired later.
+    /// Privacy opens the site's privacy page (shown only when this build has a site address). Delete opens Settings,
+    /// where the delete step is.
     private var footer: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                footerLink(c["privacyLink"])
-                Text(" · ").textStyle(.body)
-                footerLink(c["deleteLink"])
+                if let privacy = AppConfig.current.siteURL?.appendingPathComponent("privacy") {
+                    Button { openURL(privacy) } label: { footerLink(c["privacyLink"]) }.buttonStyle(.plain)
+                    Text(" · ").textStyle(.body)
+                }
+                Button { app.router.push(.settings) } label: { footerLink(c["deleteLink"]) }.buttonStyle(.plain)
             }
             .padding(.top, 2)
             Text(c["notAffiliated"]).textStyle(.tiny).foregroundStyle(Theme.muted)
