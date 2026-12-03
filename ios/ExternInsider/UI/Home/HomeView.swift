@@ -28,7 +28,7 @@ struct HomeView: View {
                 } else {
                     // The check line has a 4 pt margin under it; the stale banner that replaces it has none.
                     checkLine(sections).padding(.bottom, sections.staleHospitals.isEmpty ? 4 : 0)
-                    if !sections.isReturning, !app.saved.emailCardDismissed {
+                    if app.emailSignupOpen, !sections.isReturning, !app.saved.emailCardDismissed {
                         emailCard.padding(.top, 2).padding(.bottom, 6)
                     }
                     chips(sections)

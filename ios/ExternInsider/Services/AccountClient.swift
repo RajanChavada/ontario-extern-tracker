@@ -46,7 +46,8 @@ final class AccountClient: AccountServing {
         token = Keychain.load()
     }
 
-    var isAvailable: Bool { base != nil }
+    /// Needs a server address and the website's accounts to be open (auth.webAccountsOpen in the contract).
+    var isAvailable: Bool { base != nil && Contract.shared.auth.webAccountsOpen }
     var hasSession: Bool { token != nil }
 
     func requestCode(email: String) async throws {

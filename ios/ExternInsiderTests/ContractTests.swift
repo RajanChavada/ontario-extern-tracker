@@ -12,7 +12,7 @@ import Testing
     #expect(!contract.pass.refundText.isEmpty)
     #expect(contract.pass.appleProductId == pass["appleProductId"] as? String)
     #expect(contract.questions.label == questions["label"] as? String)
-    #expect(contract.pass.benefits.count == 4)
+    #expect(contract.pass.benefits.count == 3)
     #expect(contract.questions.freeMax == 5 && contract.questions.minSetSize == 3)
     #expect(Set(contract.questions.categories.keys) == Set(QuestionCategory.allCases.map(\.rawValue)))
     #expect(contract.analytics.events.count == 6)

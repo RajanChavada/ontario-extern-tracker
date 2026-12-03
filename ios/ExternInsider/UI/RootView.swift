@@ -43,6 +43,8 @@ struct RouteView: View {
         case .emailConfirm(let email): EmailConfirmView(email: email)
         case .questions(let target, let startAtLocked): QuestionsView(target: target, startAtLocked: startAtLocked)
         case .practiceSet(let id): PracticeSetView(setID: id)
+        case .practiceSets: PracticeSetsView()
+        case .guide: GuideView()
         case .pass(let entry): PassView(entry: entry)
         case .purchaseSuccess: PurchaseSuccessView()
         case .addEmail: AddEmailView()

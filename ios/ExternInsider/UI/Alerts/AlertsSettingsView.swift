@@ -33,25 +33,22 @@ struct AlertsSettingsView: View {
                             SetSwitch(title: c["push"], isOn: $saved.pushWanted)
                         }
                     }
-                    RowDivider()
-                    Button { app.router.push(.addEmail) } label: {
-                        SetRow(title: c["email"], detail: c["emailDetail"]) { rowIcon(.mail) } trailing: { GoLink(title: c["addEmail"]) }
+                    if app.emailSignupOpen {
+                        RowDivider()
+                        Button { app.router.push(.addEmail) } label: {
+                            SetRow(title: c["email"], detail: c["emailDetail"]) { rowIcon(.mail) } trailing: { GoLink(title: c["addEmail"]) }
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
 
                 if denied { Notice { Text(c["deniedNotice"]) }.padding(.top, 10) }
                 if off {
                     Notice { Text(c["offNotice"]) }.padding(.top, 10)
-                    emailCard
+                    if app.emailSignupOpen { emailCard }
                 } else {
                     // Denied: the push-only groups stay, dimmed, because the choices are kept.
-                    VStack(alignment: .leading, spacing: 0) {
-                        timing
-                        hospitals
-                        savedPostings(denied: denied)
-                    }
-                    .opacity(denied ? 0.5 : 1)
+                    savedPostings(denied: denied).opacity(denied ? 0.5 : 1)
                 }
 
                 if !denied {
@@ -69,48 +66,6 @@ struct AlertsSettingsView: View {
         icon.image(size: 16).foregroundStyle(Theme.navy)
     }
 
-    private var timing: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FieldLabel(text: c["timing"])
-            SetGroup {
-                timingRow(daily: true)
-                RowDivider()
-                timingRow(daily: false)
-            }
-        }
-    }
-
-    private func timingRow(daily: Bool) -> some View {
-        let isOn = app.saved.dailyRoundup == daily
-        return Button { app.saved.dailyRoundup = daily } label: {
-            SetRow(title: c[daily ? "daily" : "weekly"], detail: c[daily ? "dailyDetail" : "weeklyDetail"], leading: { Radio(isOn: isOn) })
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    /// The first five hospitals as chips, then "+ n more". Until the student picks, the first four are chosen,
-    /// as in the frame. Tapping a chip adds or removes it, saved on this phone. "+ n more" has no list screen yet.
-    private var hospitals: some View {
-        let all = app.feed.hospitals
-        let defaultPick = all.prefix(4).map(\.id)
-        let chosen = Set(app.saved.alertHospitals ?? defaultPick)
-        let shown = all.prefix(5)
-        let more = all.count - shown.count
-        return VStack(alignment: .leading, spacing: 0) {
-            FieldLabel(text: c("hospitals", ["n": all.filter { chosen.contains($0.id) }.count, "total": all.count]))
-            WrapLayout(spacing: 6) {
-                ForEach(shown) { hospital in
-                    Chip(title: hospital.shortName, isOn: chosen.contains(hospital.id)) {
-                        app.saved.toggleAlertHospital(hospital.id, current: defaultPick)
-                    }
-                }
-                if more > 0 { Chip(title: c("more", ["n": more]), isOn: false) {} }
-            }
-        }
-    }
-
     private func savedPostings(denied: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             FieldLabel(text: c["saved"])
@@ -121,8 +76,6 @@ struct AlertsSettingsView: View {
                         set: { on in Task { await app.setClosingReminders(on) } }
                     ))
                 })
-                RowDivider()
-                SetRow(title: c["changes"], detail: c["changesDetail"])
             }
         }
     }
@@ -166,14 +119,18 @@ struct AlertsSettingsView: View {
                 if let privacy = AppConfig.current.siteURL?.appendingPathComponent("privacy") {
                     Button { openURL(privacy) } label: { footerLink(c["privacyLink"]) }
                         .buttonStyle(.plain).frame(minHeight: Theme.minTap).contentShape(Rectangle())
-                    Text(" · ").textStyle(.body)
+                    if app.account.isAvailable { Text(" · ").textStyle(.body) }
                 }
-                Button { app.router.push(.settings) } label: { footerLink(c["deleteLink"]) }
-                    .buttonStyle(.plain).frame(minHeight: Theme.minTap).contentShape(Rectangle())
+                // The delete step lives with the account, so it shows only once web accounts are open.
+                if app.account.isAvailable {
+                    Button { app.router.push(.settings) } label: { footerLink(c["deleteLink"]) }
+                        .buttonStyle(.plain).frame(minHeight: Theme.minTap).contentShape(Rectangle())
+                }
             }
             .padding(.top, 2)
+            // Tucked under the links when there are any, else clear of the box above.
             Text(c["notAffiliated"]).textStyle(.tiny).foregroundStyle(Theme.muted)
-                .padding(.top, -6)
+                .padding(.top, AppConfig.current.siteURL != nil || app.account.isAvailable ? -6 : 14)
         }
         .frame(maxWidth: .infinity)
     }
@@ -266,59 +223,11 @@ private struct SetSwitch: View {
     }
 }
 
-/// The frames' radio dot: a 22 pt white circle with a navy ring, and a 12 pt navy dot when chosen.
-private struct Radio: View {
-    let isOn: Bool
-
-    var body: some View {
-        Circle().fill(Theme.white)
-            .overlay(Circle().strokeBorder(Theme.navy, lineWidth: Theme.border))
-            .overlay { if isOn { Circle().fill(Theme.navy).frame(width: 12, height: 12) } }
-            .frame(width: 22, height: 22)
-            .accessibilityHidden(true)
-    }
-}
-
 /// The underlined action at the end of a row, 14 pt semibold like the frames' `.go`.
 private struct GoLink: View {
     let title: String
 
     var body: some View {
         Text(title).font(.system(size: 14, weight: .semibold)).underline().foregroundStyle(Theme.ink)
-    }
-}
-
-/// Views laid out left to right, wrapping onto a new line when the next one does not fit, like the frames' `.wrapchips`.
-private struct WrapLayout: Layout {
-    var spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let frames = arrange(subviews, width: proposal.width ?? .infinity)
-        return CGSize(width: proposal.width ?? frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (subview, frame) in zip(subviews, arrange(subviews, width: bounds.width)) {
-            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func arrange(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
-        var frames: [CGRect] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var lineHeight: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > width {
-                x = 0
-                y += lineHeight
-                lineHeight = 0
-            }
-            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
-            x += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
-        }
-        return frames
     }
 }

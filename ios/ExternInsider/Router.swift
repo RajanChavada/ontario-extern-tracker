@@ -16,10 +16,11 @@ nonisolated enum AppTab: String, CaseIterable, Hashable, Sendable {
     }
 }
 
-/// Which practice questions to open: the set for one posting, or the hospital-wide set.
+/// Which practice questions to open: the set for one posting, the hospital-wide set, or one general set by id.
 nonisolated enum QuestionsTarget: Hashable, Sendable {
     case posting(id: String)
     case hospital(id: String)
+    case set(id: String)
 }
 
 /// Every screen of the app. This is the only route type.
@@ -49,6 +50,10 @@ nonisolated enum Route: Hashable, Sendable {
     case questions(QuestionsTarget, startAtLocked: Bool)
     /// practice-set
     case practiceSet(setID: String)
+    /// practice-sets: the general sets, for every posting, and the guide
+    case practiceSets
+    /// guide: the interview guide, part of the pass
+    case guide
     /// paywall, paywall-loading, paywall-unavailable, paywall-pending, paywall-restore-none, paywall-restore-success.
     /// Always pushed, never a sheet, never the first screen. apple-purchase-sheet is Apple's own sheet over this screen.
     case pass(from: PassEntry)

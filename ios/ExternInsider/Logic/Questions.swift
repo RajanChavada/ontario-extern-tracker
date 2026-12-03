@@ -8,13 +8,14 @@ nonisolated enum QuestionCategory: String, Decodable, CaseIterable, Sendable {
     case behavioural
     case clinicalScenario = "clinical_scenario"
     case prioritization
+    case motivation
 
     /// The order locked rows are listed in, everywhere. Same as CATEGORY_ORDER in assets/rules.js.
     static let order: [QuestionCategory] = allCases
 }
 
 nonisolated enum QuestionFormat: String, Decodable, Sendable {
-    case star, scenario, prioritization
+    case star, scenario, prioritization, open
 }
 
 nonisolated struct QuestionSource: Decodable, Equatable, Identifiable, Sendable {
@@ -37,14 +38,18 @@ nonisolated struct Question: Decodable, Equatable, Identifiable, Sendable {
     let category: QuestionCategory
     let format: QuestionFormat
     let prompt: String
+    /// What a strong answer covers. Optional: older sets have none.
+    let tips: [String]?
     let from: SourceRef
     let free: Bool
 }
 
 /// A posting set always names its posting, so a posting set without a posting cannot be built.
+/// A general set belongs to no hospital: it is practice for every posting.
 nonisolated enum QuestionScope: Equatable, Sendable {
     case posting(id: String)
     case hospital
+    case general
 }
 
 nonisolated struct LockedSummary: Decodable, Equatable, Sendable {
@@ -56,6 +61,7 @@ nonisolated struct LockedSummary: Decodable, Equatable, Sendable {
 nonisolated struct SetInfo: Decodable, Equatable, Identifiable, Sendable {
     let id: String
     let scope: QuestionScope
+    /// Empty for a general set.
     let hospitalId: String
     let title: String
     /// YYYY-MM-DD.
@@ -71,7 +77,7 @@ nonisolated struct SetInfo: Decodable, Equatable, Identifiable, Sendable {
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
-        hospitalId = try c.decode(String.self, forKey: .hospitalId)
+        hospitalId = try c.decodeIfPresent(String.self, forKey: .hospitalId) ?? ""
         title = try c.decode(String.self, forKey: .title)
         generatedOn = try c.decode(String.self, forKey: .generatedOn)
         isSample = try c.decodeIfPresent(Bool.self, forKey: .sample) ?? false
@@ -81,6 +87,8 @@ nonisolated struct SetInfo: Decodable, Equatable, Identifiable, Sendable {
             scope = .posting(id: try c.decode(String.self, forKey: .postingId))
         case "hospital":
             scope = .hospital
+        case "general":
+            scope = .general
         case let other:
             throw DecodingError.dataCorruptedError(forKey: .scope, in: c, debugDescription: "Unknown scope: \(other)")
         }
@@ -173,4 +181,37 @@ nonisolated enum QuestionsReply: Decodable, Equatable, Sendable {
 /// shared/generated/questions-index.json: the public view of every published set, bundled for offline use.
 nonisolated struct QuestionsIndex: Decodable, Equatable, Sendable {
     let sets: [PublicSet]
+}
+
+/// The interview guide: sections of paragraphs and bullet lists. Part of the pass.
+nonisolated struct InterviewGuide: Decodable, Equatable, Sendable {
+    let title: String
+    let updatedOn: String
+    let sections: [Section]
+
+    struct Section: Decodable, Equatable, Identifiable, Sendable {
+        let id: String
+        let heading: String
+        let blocks: [Block]
+    }
+
+    /// `{ "text": "..." }` or `{ "list": ["...", ...] }`.
+    enum Block: Decodable, Equatable, Sendable {
+        case text(String)
+        case list([String])
+
+        enum CodingKeys: String, CodingKey { case text, list }
+
+        init(from decoder: any Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            if let text = try c.decodeIfPresent(String.self, forKey: .text) { self = .text(text) } else { self = .list(try c.decode([String].self, forKey: .list)) }
+        }
+    }
+}
+
+/// pass-content.json (written by scripts/gen-shared.mjs): every published set in full, and the guide. Bundled in every build and
+/// opened only with an active pass, so an App Store purchase works with no server.
+nonisolated struct PassContent: Decodable, Equatable, Sendable {
+    let sets: [QuestionSet]
+    let guide: InterviewGuide
 }

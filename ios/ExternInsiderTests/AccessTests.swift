@@ -5,7 +5,7 @@ import Testing
 /// Full sets are for a pass holder. Sets loaded earlier in a session must not stay on screen once the pass is off.
 @MainActor
 @Test func fullSetsAreHiddenOnceThePassIsOff() async throws {
-    let account = FakeAccount(.signedIn)
+    let account = FakeAccount(.signedIn, available: true)
     let defaults = try #require(UserDefaults(suiteName: "access-tests-\(UUID().uuidString)"))
     let app = AppModel(Services(
         pass: FakePassStore(.notPurchased), account: account,

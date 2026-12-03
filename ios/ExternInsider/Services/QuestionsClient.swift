@@ -3,12 +3,15 @@ import Foundation
 @MainActor protocol QuestionsServing: AnyObject {
     /// The public view of every set the app can show without asking the server: free questions and locked counts.
     func publicSets() -> [PublicSet]
-    /// The full sets, for a pass holder. nil when the server is not set up, cannot be reached, or says there is no pass.
+    /// The full sets, for a pass holder: the server's when it answers with them, else the ones bundled in the app.
     func fullSets(appleTransaction: String?) async -> [QuestionSet]?
+    /// The sets and the guide bundled in the app. The caller opens them only with an active pass.
+    func bundled() -> PassContent?
 }
 
-/// The real questions service. Public views come from the bundled index. Full sets only ever come from the API.
-/// A Debug build also carries the sample sets, so the screens can be seen without a server.
+/// The real questions service. Public views come from the bundled index. Full sets come from the API when it
+/// answers with them, and otherwise from pass-content.json in the app, so a purchase works with no server.
+/// A Debug build also carries the sample sets, so the demo screens can be seen without a server.
 final class QuestionsClient: QuestionsServing {
     private let base: URL?
     private let session: URLSession
@@ -28,13 +31,18 @@ final class QuestionsClient: QuestionsServing {
     }
 
     func fullSets(appleTransaction: String?) async -> [QuestionSet]? {
-        guard let base else {
-            #if DEBUG
-            return QuestionsClient.bundledSamples()
-            #else
-            return nil
-            #endif
-        }
+        if let base, let sets = await serverSets(base, appleTransaction: appleTransaction) { return sets }
+        var sets = QuestionsClient.bundledContent?.sets ?? []
+        #if DEBUG
+        sets += QuestionsClient.bundledSamples()
+        #endif
+        return sets
+    }
+
+    func bundled() -> PassContent? { QuestionsClient.bundledContent }
+
+    /// nil when the server cannot be reached or does not answer with the full sets.
+    private func serverSets(_ base: URL, appleTransaction: String?) async -> [QuestionSet]? {
         var request = URLRequest(url: base.appendingPathComponent("api/questions"))
         request.cachePolicy = .reloadIgnoringLocalCacheData
         if let token = Keychain.load() { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
@@ -44,6 +52,13 @@ final class QuestionsClient: QuestionsServing {
               case .full(let sets)? = try? JSONDecoder().decode(QuestionsReply.self, from: data) else { return nil }
         return sets
     }
+
+    /// pass-content.json, read once. nil only if the file is missing or broken, which the tests catch.
+    nonisolated static let bundledContent: PassContent? = {
+        guard let url = Bundle.main.url(forResource: "pass-content", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(PassContent.self, from: data)
+    }()
 
     /// questions-index.json is optional: without it every hospital shows "not generated yet".
     nonisolated static func bundledIndex() -> [PublicSet] {
@@ -69,7 +84,7 @@ final class QuestionsClient: QuestionsServing {
 final class FakeQuestionsClient: QuestionsServing {
     private let sets: [QuestionSet]
 
-    init(sets: [QuestionSet] = QuestionsClient.bundledSamples()) {
+    init(sets: [QuestionSet] = (QuestionsClient.bundledContent?.sets ?? []) + QuestionsClient.bundledSamples()) {
         self.sets = sets
     }
 
@@ -80,5 +95,7 @@ final class FakeQuestionsClient: QuestionsServing {
     func fullSets(appleTransaction: String?) async -> [QuestionSet]? {
         sets
     }
+
+    func bundled() -> PassContent? { QuestionsClient.bundledContent }
 }
 #endif

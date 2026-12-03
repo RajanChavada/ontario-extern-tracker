@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Frame: purchase-success. The pass is on. Adding an email is offered once and is optional.
+/// Frame: purchase-success. The pass is on. Adding an email is offered once, is optional, and only shows once web accounts are open.
 struct PurchaseSuccessView: View {
     @Environment(AppModel.self) private var app
     private let c = Copy.block("pass")
@@ -32,6 +32,15 @@ struct PurchaseSuccessView: View {
             FieldLabel(text: c["nowOpen"])
             PassBenefits()
 
+            if app.account.isAvailable { webCard }
+        } footer: {
+            PassActiveActions(receipt: true)
+        }
+        .screen("purchase-success")
+    }
+
+    /// Adding an email, offered once web accounts are open.
+    private var webCard: some View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(c["webTitle"]).passText(size: 14.5, weight: .bold, lineHeight: 21 / 14.5)
@@ -46,9 +55,5 @@ struct PurchaseSuccessView: View {
             .padding(.horizontal, 12 + Theme.border)
             .box()
             .padding(.top, 12)
-        } footer: {
-            PassActiveActions(receipt: true)
-        }
-        .screen("purchase-success")
     }
 }

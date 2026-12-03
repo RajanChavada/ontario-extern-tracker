@@ -4,7 +4,6 @@ import SwiftUI
 /// Free questions show their text. Locked ones show a category and a count only.
 struct QuestionsView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.openURL) private var openURL
     let target: QuestionsTarget
     let startAtLocked: Bool
 
@@ -16,6 +15,7 @@ struct QuestionsView: View {
         switch target {
         case .hospital(let id): id
         case .posting(let id): app.feed.posting(id)?.hospitalId ?? ""
+        case .set: set?.info.hospitalId ?? ""
         }
     }
     private var hospitalName: String { app.feed.hospital(hospitalID)?.shortName ?? "" }
@@ -38,10 +38,13 @@ struct QuestionsView: View {
     private func content(_ set: PublicSet) -> some View {
         let date = DateText.monthDayYear(set.info.generatedOn)
         let locked = app.hasPass ? 0 : set.lockedCount
+        let general = set.info.scope == .general
         return VStack(spacing: 0) {
             // The label stays pinned while the list scrolls.
             QuestionsView.setHeader(Self.setLine(set.info, hospital: hospitalName), isSample: set.info.isSample,
-                                    detail: startAtLocked
+                                    detail: general
+                                        ? c["generalGeneratedLine"]
+                                        : startAtLocked
                                         ? c("countsLine", ["date": date, "total": set.total, "free": set.shownFree.count, "locked": set.lockedCount])
                                         : c("generatedLine", ["date": date]))
             ScrollViewReader { proxy in
@@ -101,7 +104,7 @@ struct QuestionsView: View {
 
     @ViewBuilder
     private func hospitalWide(_ set: PublicSet) -> some View {
-        if set.info.scope != .hospital, let wide = app.publicSet(for: .hospital(id: set.info.hospitalId)), wide.isShowable {
+        if set.info.postingId != nil, let wide = app.publicSet(for: .hospital(id: set.info.hospitalId)), wide.isShowable {
             FrameKit.Lab(text: c("alsoFor", ["hospital": hospitalName]))
             FrameKit.SetGroup {
                 Button { app.router.push(.questions(.hospital(id: wide.info.hospitalId), startAtLocked: false)) } label: {
@@ -130,7 +133,7 @@ struct QuestionsView: View {
             .padding(.vertical, 9 + Theme.border)
             .box()
             .padding(.top, 10)
-            Text(Self.howMade(qc.howMadeLead, Contract.fill(qc.howMade, ["hospital": hospitalName])))
+            Text(Self.howMade(qc.howMadeLead, set.info.scope == .general ? qc.howMadeGeneral : Contract.fill(qc.howMade, ["hospital": hospitalName])))
                 .textStyle(.tiny).foregroundStyle(Theme.muted)
                 .padding(.top, 8)
         }
@@ -197,7 +200,7 @@ struct QuestionsView: View {
             }
             FrameKit.Sticky {
                 VStack(spacing: 0) {
-                    PrimaryButton(title: qc.guideButton) { openURL(guideURL) }
+                    PrimaryButton(title: c["openGeneral"]) { app.router.push(.practiceSets) }
                     TextLink(title: c["backToPosting"]) { app.router.pop() }
                         .padding(.top, 2)
                 }
@@ -208,24 +211,17 @@ struct QuestionsView: View {
     private var postingTitle: String {
         switch target {
         case .posting(let id): app.feed.posting(id).map { "\(hospitalName) · \($0.title)" } ?? hospitalName
-        case .hospital: hospitalName
+        case .hospital, .set: hospitalName
         }
-    }
-
-    /// The site's guides page. There is no interview guide yet (open item O-016), so the button names the guides
-    /// that exist instead of linking to a page that does not.
-    private var guideURL: URL {
-        let site = Contract.shared.brand.site
-        return URL(string: site.hasPrefix("http") ? site + "/guides" : "https://" + site + "/guides") ?? URL(string: "https://example.com")!
     }
 }
 
 // MARK: Pieces the practice set shares
 
 extension QuestionsView {
-    /// "Sunnybrook · Clinical Extern, Medicine". A hospital-wide set's title already names the hospital.
+    /// "Sunnybrook · Clinical Extern, Medicine". A hospital-wide set's title already names the hospital; a general set has none.
     static func setLine(_ info: SetInfo, hospital: String) -> String {
-        info.scope == .hospital ? info.title : "\(hospital) · \(info.title)"
+        info.postingId == nil ? info.title : "\(hospital) · \(info.title)"
     }
 
     /// The muted posting line with its SAMPLE tag: `p.small.muted.row`.
