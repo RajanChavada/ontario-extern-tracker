@@ -9,7 +9,7 @@ const anyFlag = (flags) => Object.values(flags).some(Boolean);
 const price = (c) => c.pass.priceDisplay;
 const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
 // How a category reads in a count: "3 behavioural · 1 scenario · 1 prioritization".
-const COUNT_WORDS = { behavioural: ['behavioural', 'behavioural'], clinical_scenario: ['scenario', 'scenarios'], prioritization: ['prioritization', 'prioritization'] };
+const COUNT_WORDS = { behavioural: ['behavioural', 'behavioural'], clinical_scenario: ['scenario', 'scenarios'], prioritization: ['prioritization', 'prioritization'], motivation: ['motivation', 'motivation'] };
 const lockedLine = (locked) => locked.map((r) => `${r.count} ${COUNT_WORDS[r.category][r.count === 1 ? 0 : 1]}`).join(' · ');
 const lockedTotal = (set) => sum(set.locked, (r) => r.count);
 const mergeLocked = (sets) => Object.keys(COUNT_WORDS).map((category) => ({ category, count: sum(sets, (s) => sum(s.locked.filter((r) => r.category === category), (r) => r.count)) })).filter((r) => r.count);
@@ -28,7 +28,8 @@ export function passCard(c, lead, from, cls = '') {
 }
 
 // ---------------------------------------------------------------- practice-question parts
-const freeRow = (q, set, c) => `<div class="fq"><span class="ty"><span>${esc(c.questions.categories[q.category].type)}</span>${smp(c, set.sample === true)}</span><p class="q">${esc(q.prompt)}</p><p class="from">${esc(c.questions.sourcedFromLead)} ${esc(q.from.note)}</p></div>`;
+const tipsList = (q, c) => (q.tips?.length ? `<p class="from"><b>${esc(c.questions.tipsLead)}</b></p><ul class="w-list tips">${q.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
+const freeRow = (q, set, c) => `<div class="fq"><span class="ty"><span>${esc(c.questions.categories[q.category].type)}</span>${smp(c, set.sample === true)}</span><p class="q">${esc(q.prompt)}</p>${tipsList(q, c)}<p class="from">${esc(c.questions.sourcedFromLead)} ${esc(q.from.note)}</p></div>`;
 const lockedRows = (set, c) => set.locked.map((r) => { const cat = c.questions.categories[r.category]; return `<div><span class="lk">${icon('lock')}</span><span class="t">${esc(cat.locked)}<small>${esc(fill(c.questions.lockedMore, { count: r.count, unit: cat.unit[r.count === 1 ? 0 : 1] }))}</small></span><span class="badge pass">${esc(c.web.passBadges.pass)}</span></div>`; }).join('');
 const sourcesLine = (sources, c, sample, cls = '', extra = '', short = '') => `<p class="disc${cls}"><b>${esc(c.questions.sourcedFromLead)}</b> ${short ? `<span class="d-only">` : ''}${sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}.${short ? `</span><span class="m-only">${esc(short)}</span>` : ''} ${smp(c, sample, c.web.sampleLinks)}${extra}</p>`;
 const howMade = (c, hospital, cls = '', id = '') => `<p class="disc${cls}"${id ? ` id="${id}"` : ''}><b>${esc(c.questions.howMadeLead)}</b> ${esc(fill(c.questions.howMade, { hospital }))}</p>`;
@@ -40,7 +41,9 @@ export function postingQuestionsCard(p, h, { contract: c, questions, flags }) {
   const W = c.web;
   const set = questions.sets.find((s) => s.scope === 'posting' && s.postingId === p.id);
   if (!set) {
-    return `<div class="w-card passcard"><span class="badge">${esc(Q.notGeneratedBadge)}</span><h3 class="mt10">${esc(fill(Q.notGeneratedTitle, { hospital: h.short_name }))}</h3><p class="disc">${esc(Q.label)} ${esc(W.notGeneratedBody)}</p><a class="btn mt14" href="${questions.sets.some((s) => s.hospitalId === h.id) ? `/questions/${esc(h.id)}` : GUIDES_PATH}">${esc(questions.sets.some((s) => s.hospitalId === h.id) ? fill(W.allQuestionsFor, { hospital: h.short_name }) : Q.guideButton)}</a></div>`;
+    const [href, label] = questions.sets.some((s) => s.hospitalId === h.id) ? [`/questions/${esc(h.id)}`, fill(W.allQuestionsFor, { hospital: h.short_name })]
+      : questions.sets.some((s) => s.scope === 'general') ? ['/questions', W.generalSetsButton] : [GUIDES_PATH, Q.guideButton];
+    return `<div class="w-card passcard"><span class="badge">${esc(Q.notGeneratedBadge)}</span><h3 class="mt10">${esc(fill(Q.notGeneratedTitle, { hospital: h.short_name }))}</h3><p class="disc">${esc(Q.label)} ${esc(W.notGeneratedBody)}</p><a class="btn mt14" href="${href}">${esc(label)}</a></div>`;
   }
   const free = set.free.length;
   const locked = lockedTotal(set);
@@ -130,9 +133,47 @@ function hospitalQuestions(h, sets, { contract: c, flags }) {
   return layout({ title, description, nav: 'questions', body, scripts: ['questions.js'], flags });
 }
 
+/** A general set: practice for every posting, at /questions/<set id>. Free questions with tips, locked ones as counts. */
+function generalSetPage(set, { contract: c, flags }) {
+  const Q = c.questions;
+  const W = c.web;
+  const free = set.free.length;
+  const locked = lockedTotal(set);
+  const body = `<div class="w-page" data-question-set="${esc(set.id)}">
+    <p class="crumb"><a class="link" href="/questions">${esc(W.nav.questions)}</a> › ${esc(set.title)}</p>
+    <h1 class="w-h1">${esc(set.title)}</h1>
+    <div class="plabel mt16">${esc(Q.label)}<small>${esc(fill(W.setSummaryGeneral, { total: set.total, free, locked }))}</small></div>
+    ${sourcesLine(set.sources, c, set.sample === true, ' mt10')}
+    <div class="lab"><span>${esc(fill(W.freeSampleOf, { free, total: set.total }))}</span></div>
+    <div class="fqs">${set.free.map((q) => freeRow(q, set, c)).join('')}</div>
+    ${locked ? `<div class="lab"><span>${esc(fill(W.lockedLab, { count: locked }))}</span></div><div class="set">${lockedRows(set, c)}</div>` : ''}
+    ${flags.pass ? `<a class="btn primary mt14" href="/pass?from=locked_row" data-pass-cta data-set="${esc(set.id)}">${esc(fill(c.pass.buttons.getWeb, { price: price(c) }))}</a>` : ''}
+    <p class="disc mt14"><b>${esc(Q.howMadeLead)}</b> ${esc(Q.howMadeGeneral)} ${esc(Q.noAnswerKey)}</p>
+  </div>`;
+  return layout({ title: `${set.title}: ${W.nav.questions}`, description: `${Q.label} ${fill(W.setSummaryGeneral, { total: set.total, free, locked })}`, nav: 'questions', body, flags });
+}
+
+/** /guide: the interview guide for a pass holder, loaded from /api/guide. The page itself holds none of it. */
+function guidePage({ contract: c, flags }) {
+  const W = c.web;
+  const body = `<div class="w-page" id="guide" data-state="loading">
+    <h1 class="w-h1">${esc(W.guidePageTitle)}</h1>
+    <p class="notice mt12" id="guide-msg" role="status">${esc(W.guideLoading)}</p>
+    <p class="row gap12 mt12" id="guide-locked" hidden><a class="btn fit" href="/sign-in?next=/guide">${esc(W.nav.signIn)}</a><a class="btn fit" href="/pass?from=guide">${esc(c.pass.buttons.see)}</a></p>
+    <div id="guide-body"></div>
+  </div>`;
+  return layout({ title: W.guidePageTitle, description: c.web.passFeatures[1].body, nav: 'pass', body, scripts: ['guide.js'], flags, noindex: true });
+}
+
 function questionsIndexPage({ contract: c, feed, questions, flags }) {
   const Q = c.questions;
   const W = c.web;
+  const general = questions.sets.filter((s) => s.scope === 'general');
+  const generalTotal = sum(general, (s) => s.total);
+  const generalFree = sum(general, (s) => s.free.length);
+  const generalBlock = general.length ? `<h2 class="grp-h">${esc(W.generalSetsTitle)}</h2>
+    <p class="disc">${esc(fill(W.generalSetsBody, { sets: general.length, total: generalTotal, free: generalFree }))}</p>
+    <div class="mlist plain">${general.map((s) => `<a class="mrow" href="/questions/${esc(s.id)}"><span class="t">${esc(s.title)}</span><span class="small muted">${esc(fill(W.setSummaryGeneral, { total: s.total, free: s.free.length, locked: lockedTotal(s) }))}</span></a>`).join('')}</div>` : '';
   const withSets = feed.hospitals.map((h) => ({ h, sets: questions.sets.filter((s) => s.hospitalId === h.id) }));
   const cards = withSets.filter((x) => x.sets.length).map(({ h, sets }) => {
     const total = sum(sets, (s) => s.total); const free = sum(sets, (s) => s.free.length);
@@ -142,8 +183,9 @@ function questionsIndexPage({ contract: c, feed, questions, flags }) {
   const body = `<div class="w-page">
     <h1 class="w-h1">${esc(W.questionsIndexTitle)}</h1>
     <div class="plabel mt16">${esc(Q.label)}<small>${questions.generated_on ? esc(fill(W.generatedOn, { date: dateLong(questions.generated_on) })) : esc(W.notGeneratedBody)}</small></div>
+    ${generalBlock}
     <div class="stack mt16">${cards}</div>
-    ${cards ? '' : `<p class="disc mt12">${esc(W.notGeneratedBody)}</p>`}
+    ${cards || general.length ? '' : `<p class="disc mt12">${esc(W.notGeneratedBody)}</p>`}
     ${none.length ? `<h2 class="grp-h">${esc(Q.notGeneratedBadge.charAt(0) + Q.notGeneratedBadge.slice(1).toLowerCase())} (${none.length})</h2><div class="mlist plain">${none.map(({ h }) => `<a class="mrow" href="/questions/${esc(h.id)}"><span class="t">${esc(h.name)}</span></a>`).join('')}</div>` : ''}
     <p class="disc mt14"><b>${esc(Q.howMadeLead)}</b> ${esc(Q.howMadeShort)}</p>
   </div>`;
@@ -231,6 +273,7 @@ function passActivePage({ contract: c, flags }) {
       </div>
       <div class="w-card passcard">
         <a class="btn primary" href="${flags.questions ? '/questions' : '/'}">${esc(c.pass.buttons.openQuestions)}</a>
+        <p class="center mt6"><a class="tlink" href="/guide">${esc(W.guidePageTitle)}</a></p>
         <h3 class="app-h">${esc(W.appTitle)}</h3>
         <ul class="w-list">${W.appSteps.map((t) => `<li>${icon('check', 's')}<span>${esc(t).replace('{email}', `<span data-email>${esc(W.yourEmail)}</span>`)}</span></li>`).join('')}</ul>
         ${bothPlaces(c, 'mt14')}
@@ -402,12 +445,14 @@ export function flaggedPages(ctx) {
   if (flags.questions) {
     add('/questions', questionsIndexPage(c));
     for (const h of ctx.feed.hospitals) add(`/questions/${h.id}`, hospitalQuestions(h, ctx.questions.sets.filter((s) => s.hospitalId === h.id), c));
+    for (const set of ctx.questions.sets.filter((s) => s.scope === 'general')) add(`/questions/${set.id}`, generalSetPage(set, c));
     add('/practice', practicePage(c), true);
   }
   if (flags.pass) {
     add('/pass', passPage(c));
     add('/pass/active', passActivePage(c), true);
     add('/sign-in', signInPage(c), true);
+    add('/guide', guidePage(c), true);
   }
   if (anyFlag(flags)) {
     add('/privacy', legalPage('privacy', c));

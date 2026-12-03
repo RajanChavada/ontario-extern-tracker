@@ -7,6 +7,7 @@ import { appStoreNotification, linkApplePurchase } from './handlers/apple.js';
 import { requestCode, signOut, verifyCode } from './handlers/auth.js';
 import { createCheckout } from './handlers/checkout.js';
 import { getQuestions } from './handlers/questions.js';
+import { getGuide } from './handlers/guide.js';
 import { confirmSignup, signup, unsubscribe } from './handlers/signup.js';
 import { stripeWebhook } from './handlers/stripeWebhook.js';
 
@@ -24,6 +25,7 @@ export const ROUTES = {
   '/api/apple/link': { POST: linkApplePurchase },
   '/api/apple/notifications': { POST: appStoreNotification },
   '/api/questions': { GET: getQuestions },
+  '/api/guide': { GET: getGuide },
   '/api/account/delete': { POST: deleteAccount },
 };
 

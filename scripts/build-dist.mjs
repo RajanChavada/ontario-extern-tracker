@@ -90,7 +90,7 @@ const PUBLIC = [
   ...(build.flags.pass || build.flags.signup ? ['assets/site.js'] : []),
   ...(build.flags.signup ? ['assets/email.js'] : []),
   ...(build.flags.questions ? ['assets/questions.js', 'assets/practice.js'] : []),
-  ...(build.flags.pass ? ['assets/pass.js', 'assets/signin.js'] : []),
+  ...(build.flags.pass ? ['assets/pass.js', 'assets/signin.js', 'assets/guide.js'] : []),
   'data/hospitals.json',
   // Only calendar files for entries that still have a closing date (a removed posting must not leave a stale .ics behind).
   ...readdirSync(root + 'cal').filter(f => f.endsWith('.ics') && data.entries.some(e => e.deadline && `${e.id}.ics` === f)).map(f => 'cal/' + f),

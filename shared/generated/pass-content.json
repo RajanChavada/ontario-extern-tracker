@@ -1,0 +1,1669 @@
+{
+ "schema": 1,
+ "sets": [
+  {
+   "id": "general-behavioural-star",
+   "scope": "general",
+   "title": "Behavioural questions (STAR)",
+   "generatedOn": "2026-12-03",
+   "status": "published",
+   "sources": [
+    {
+     "id": "star",
+     "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result",
+     "title": "Situation, task, action, result - Wikipedia",
+     "fetched_on": "2026-12-03",
+     "label": "the STAR interview method"
+    },
+    {
+     "id": "cno-code",
+     "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+     "title": "Code of Conduct for Nurses",
+     "fetched_on": "2026-12-03",
+     "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+     "id": "extern-guide",
+     "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+     "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+     "fetched_on": "2026-12-03",
+     "label": "our public guide to the clinical extern role"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you worked as part of a team to get something important done. What was your part?",
+     "tips": [
+      "Pick one clear example from a placement, a job, school or volunteering.",
+      "Spend most of your answer on what you did, not on what the team did.",
+      "Say how you shared information or asked for help along the way.",
+      "End with the result and one thing you learned about working on a team."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": true
+    },
+    {
+     "id": "q2",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Describe a time you got feedback that was hard to hear. What did you do with it?",
+     "tips": [
+      "Choose real feedback about a skill or habit, not a tiny or made-up issue.",
+      "Show that you listened and thanked the person, even if it stung.",
+      "Explain the specific change you made after the feedback.",
+      "Say how you checked that the change worked, such as asking for feedback again."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (giving and accepting feedback)"
+     },
+     "free": true
+    },
+    {
+     "id": "q3",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you made a mistake. How did you handle it?",
+     "tips": [
+      "Choose a real mistake you can talk about calmly, ideally one where no one was harmed.",
+      "Say that you told the right person right away, such as your preceptor or instructor.",
+      "Do not blame others. Own your part clearly.",
+      "Explain what you changed so it would not happen again."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (owning and reporting errors)"
+     },
+     "free": true
+    },
+    {
+     "id": "q4",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you had several things due at once. How did you decide what to do first?",
+     "tips": [
+      "Name the competing tasks and what was at stake with each one.",
+      "Explain how you ranked them, such as by safety, urgency or who was waiting on you.",
+      "Mention if you asked for help or told someone a task would be late.",
+      "End with the outcome and what you would do the same way or differently."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": true
+    },
+    {
+     "id": "q5",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Describe a time plans changed suddenly and you had to adapt. What did you do?",
+     "tips": [
+      "Set the scene briefly: what changed and why it mattered.",
+      "Focus on the steps you took to adjust, in order.",
+      "Show that you stayed calm and kept others informed.",
+      "Finish with the result and what the experience taught you."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": false
+    },
+    {
+     "id": "q6",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you helped someone who was upset or worried. What did you say and do?",
+     "tips": [
+      "This can be a patient, a family member, a customer or a classmate.",
+      "Describe how you listened before you responded.",
+      "Say how you showed respect and protected the person's privacy and dignity.",
+      "If the concern was beyond what you could fix, say who you brought in.",
+      "End with how the person was doing afterwards."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (respect, empathy and compassion)"
+     },
+     "free": false
+    },
+    {
+     "id": "q7",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you were asked to do something you did not feel ready to do. What happened?",
+     "tips": [
+      "Show that you recognized the limit of your knowledge or training.",
+      "Explain how you said so politely and asked for guidance or supervision.",
+      "Mention how you learned the skill properly afterwards, if it was part of your role.",
+      "Make clear that safety came before wanting to look capable."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (working within your knowledge and skill)"
+     },
+     "free": false
+    },
+    {
+     "id": "q8",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Describe a time you went out of your way to make someone's experience better.",
+     "tips": [
+      "Pick a small, concrete act. You do not need a dramatic story.",
+      "Explain what you noticed that made you act.",
+      "Keep the story within your role. Good care never means doing tasks outside your role, even ones you learned on placement.",
+      "Share how the person responded and what it meant to you."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": false
+    },
+    {
+     "id": "q9",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a stressful day. How did you keep your work on track and look after yourself?",
+     "tips": [
+      "Describe the pressure honestly but briefly.",
+      "Focus on what you did in the moment to stay organized and safe.",
+      "Mention a healthy habit you use to recover, such as rest, exercise or talking to someone.",
+      "Show that you know when to ask for support."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": false
+    },
+    {
+     "id": "q10",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you had to learn a new skill quickly. How did you go about it?",
+     "tips": [
+      "Name the skill and why you needed to learn it fast.",
+      "Explain your steps, such as watching, asking questions, practising with supervision and getting feedback.",
+      "Show that you checked your understanding before doing it on your own.",
+      "Connect it to how you would learn the routines of a new unit as an extern."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "our guide to the extern role (learning on the job under supervision)"
+     },
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "general-communication-teamwork",
+   "scope": "general",
+   "title": "Communication, teamwork and conflict",
+   "generatedOn": "2026-12-03",
+   "status": "published",
+   "sources": [
+    {
+     "id": "cno-code",
+     "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+     "title": "Code of Conduct for Nurses",
+     "fetched_on": "2026-12-03",
+     "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+     "id": "sbar",
+     "url": "https://www.ihi.org/library/tools/sbar-tool-situation-background-assessment-recommendation",
+     "title": "SBAR Tool: Situation-Background-Assessment-Recommendation | Institute for Healthcare Improvement",
+     "fetched_on": "2026-12-03",
+     "label": "the IHI's SBAR tool"
+    },
+    {
+     "id": "star",
+     "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result",
+     "title": "Situation, task, action, result - Wikipedia",
+     "fetched_on": "2026-12-03",
+     "label": "the STAR interview method"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you disagreed with someone you worked with. How did you handle it?",
+     "tips": [
+      "Choose a real disagreement that was handled well, not a story about a bad coworker.",
+      "Show that you listened to the other person's view before sharing yours.",
+      "Explain how you kept the conversation private, calm and focused on the shared goal.",
+      "End with how it was resolved and what you learned."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (working respectfully with the health care team)"
+     },
+     "free": true
+    },
+    {
+     "id": "q2",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A family member is upset and raising their voice at you about how long their parent has been waiting for help. What do you do?",
+     "tips": [
+      "Stay calm and listen. Let them know you hear their concern.",
+      "Do not argue, and do not make promises about care you cannot control.",
+      "Tell the RN or charge nurse about the concern right away, so the right person can follow up.",
+      "If you ever feel unsafe, step away and get help using the hospital's process."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (listening and responding to concerns)"
+     },
+     "free": true
+    },
+    {
+     "id": "q3",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Describe a time you had to communicate with someone who had trouble understanding you, for example because of language, hearing or confusion.",
+     "tips": [
+      "Describe what made communication hard and how you noticed.",
+      "Explain what you changed, such as simpler words, slower speech, gestures, writing or an interpreter.",
+      "Show how you checked that they understood.",
+      "End with the result and how you would use the same approach on a hospital unit."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (meeting communication needs)"
+     },
+     "free": true
+    },
+    {
+     "id": "q4",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A nurse speaks to you sharply in front of a patient. What do you do?",
+     "tips": [
+      "Stay professional in the moment and keep the focus on the patient.",
+      "Later, ask to talk privately. Calmly say how it came across and ask what they need from you.",
+      "Busy shifts can make people short, so give the person a fair chance to explain.",
+      "If it keeps happening or feels like harassment, tell your manager or follow the hospital's process."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (treating the health care team with respect)"
+     },
+     "free": true
+    },
+    {
+     "id": "q5",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you were new to a team. How did you settle in and learn how things worked?",
+     "tips": [
+      "Describe the team and what was new to you.",
+      "Explain what you did to learn quickly, such as asking questions and watching how others worked.",
+      "Show how you helped the team, even while you were still learning.",
+      "End with how your place on the team changed over time."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": false
+    },
+    {
+     "id": "q6",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Describe a time you handed over a task or important information to someone else. How did you make sure nothing was missed?",
+     "tips": [
+      "Explain what needed handing over and why it mattered.",
+      "Describe how you organized it, such as a written list or a structure like SBAR.",
+      "Say how you checked that the other person had what they needed.",
+      "End with the result and what you would do the same way at a shift change."
+     ],
+     "from": {
+      "source": "sbar",
+      "note": "the IHI's SBAR tool"
+     },
+     "free": false
+    },
+    {
+     "id": "q7",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A friend texts you to ask how a neighbour, who is a patient on your unit, is doing. What do you do?",
+     "tips": [
+      "Do not share anything, not even that the person is a patient. That is private health information.",
+      "Reply politely that you cannot talk about anyone at the hospital.",
+      "Never look at a patient's record unless you need it for the care you are giving.",
+      "If you are unsure what you may share, follow the hospital's privacy policy or ask your manager."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (privacy of personal health information)"
+     },
+     "free": false
+    },
+    {
+     "id": "q8",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you asked for help. What made you ask, and how did you ask?",
+     "tips": [
+      "Show that asking for help was good judgement, not weakness.",
+      "Explain how you knew you needed help, and who you asked.",
+      "Describe how you asked clearly, with the key facts.",
+      "End with the result and what you learned from the person who helped."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (working within your knowledge and skill)"
+     },
+     "free": false
+    },
+    {
+     "id": "q9",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient tells you something that could affect their care, then asks you not to tell the nurse. What do you do?",
+     "tips": [
+      "Do not promise to keep a secret that could affect the patient's care or safety.",
+      "Explain kindly that you are part of a care team and may need to share it so they get the right help.",
+      "Tell the RN what the patient said, and no one who does not need to know.",
+      "Show respect for the patient's trust while putting their safety first."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (acting in the patient's best interest)"
+     },
+     "free": false
+    },
+    {
+     "id": "q10",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Describe a time you supported a teammate who was struggling.",
+     "tips": [
+      "Choose an example where you were kind and specific.",
+      "Explain how you noticed they were struggling, and how you chose the right time and place to help.",
+      "Describe what you said or did, staying within what you were able to do.",
+      "End with how the person responded and what changed."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (supporting the health care team)"
+     },
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "general-extern-role",
+   "scope": "general",
+   "title": "The extern and student role",
+   "generatedOn": "2026-12-03",
+   "status": "published",
+   "sources": [
+    {
+     "id": "extern-guide",
+     "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+     "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+     "fetched_on": "2026-12-03",
+     "label": "our public guide to the clinical extern role"
+    },
+    {
+     "id": "ontario-health",
+     "url": "https://www.ontariohealth.ca/news/enhanced-extern-program",
+     "title": "Building Tomorrow's Health Care Teams Through the Enhanced Extern Program | Ontario Health",
+     "fetched_on": "2026-12-03",
+     "label": "the Enhanced Extern Program page from Ontario Health"
+    },
+    {
+     "id": "cno-code",
+     "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+     "title": "Code of Conduct for Nurses",
+     "fetched_on": "2026-12-03",
+     "label": "the CNO's Code of Conduct for nurses"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "In your own words, what is a clinical extern, and how is it different from a clinical placement?",
+     "tips": [
+      "An extern is a student hired by the hospital as a paid employee, in an unregulated care provider role.",
+      "Externs work under the supervision of regulated staff, such as RNs. They are not working as nurses.",
+      "A placement is part of your program and arranged by your school. Extern work is a job outside your program.",
+      "The hospital's job description and policies set what an extern may do."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "our guide to what a clinical extern is"
+     },
+     "free": true
+    },
+    {
+     "id": "q2",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A busy nurse asks you to do a task that you know is not part of the extern role, and says it will only take a minute. What do you do?",
+     "tips": [
+      "Say no politely and clearly. Explain that it is outside your role as an extern.",
+      "Offer what you can do to help, such as getting supplies or staying with the patient.",
+      "Do not do it just because you did it on placement. Your extern role may allow less.",
+      "If you feel pressured, tell the charge nurse or your manager."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "the extern role (working under supervision, not as a nurse)"
+     },
+     "free": true
+    },
+    {
+     "id": "q3",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient asks you what their test results mean. What do you say?",
+     "tips": [
+      "Do not interpret the results or guess. That is not part of your role.",
+      "Tell the patient kindly that the nurse or doctor is the right person to explain.",
+      "Let the RN know the patient has questions, so they are not left waiting.",
+      "Show that you care about the question, even though you cannot answer it."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (referring needs that are outside your scope)"
+     },
+     "free": true
+    },
+    {
+     "id": "q4",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you had to say that something was outside what you could do. How did you handle it?",
+     "tips": [
+      "Describe the request and why it was outside your role, training or authority.",
+      "Explain how you said so respectfully and offered another way to help.",
+      "Say who you brought in to meet the need.",
+      "End with the result and what it taught you about knowing your limits."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (working within your limits)"
+     },
+     "free": true
+    },
+    {
+     "id": "q5",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "Imagine your role includes taking vital signs. A patient's readings look very different from earlier in the shift. What do you do?",
+     "tips": [
+      "Report the numbers to the RN right away. Do not wait until later in the shift.",
+      "Give the facts: the values, the time, and how the patient looked and said they felt.",
+      "If the patient looks unwell, use the call bell or the emergency process rather than leaving them.",
+      "Do not try to explain the change to the patient yourself.",
+      "If your role includes recording vital signs, record them the way the hospital's policy says."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "the extern role (working under the supervision of regulated staff)"
+     },
+     "free": false
+    },
+    {
+     "id": "q6",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You have been assigned a task you are not sure how to do, and the RN you are working with is busy. What do you do?",
+     "tips": [
+      "Do not guess. Wait, or ask another RN or the charge nurse.",
+      "Make sure the patient is safe and comfortable while you wait.",
+      "Ask clear, specific questions so you learn the task properly.",
+      "Afterwards, look at the hospital's policy or learning resources so you are ready next time."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (working within your knowledge and skill)"
+     },
+     "free": false
+    },
+    {
+     "id": "q7",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You realize you forgot to put a patient's call bell back in reach after helping them. What do you do?",
+     "tips": [
+      "Go back and fix it right away.",
+      "Check that the patient is safe, and tell the RN what happened.",
+      "Report it if the hospital's policy says to, even though no harm was done.",
+      "Reflect on what led to it and what you will do differently, such as a last check before you leave a room."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (owning and reporting errors)"
+     },
+     "free": false
+    },
+    {
+     "id": "q8",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "What does working within your role mean to you?",
+     "tips": [
+      "Explain that the hospital's job description and policies set what an extern may do.",
+      "Say that you only do tasks you are trained for and allowed to do in this role.",
+      "Show that you would ask before doing anything you are unsure about.",
+      "Link it to patient safety and to the team's trust in you."
+     ],
+     "from": {
+      "source": "ontario-health",
+      "note": "Ontario Health's description of externs in unregulated care provider roles"
+     },
+     "free": false
+    },
+    {
+     "id": "q9",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient you have helped all week offers you a gift card to say thank you. What do you do?",
+     "tips": [
+      "Thank the patient warmly for the thought.",
+      "Explain kindly that you need to follow the hospital's policy on gifts before you accept anything.",
+      "If you do not know what the policy says, ask your manager.",
+      "Show that you keep a professional relationship with patients while still being kind."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (professional boundaries)"
+     },
+     "free": false
+    },
+    {
+     "id": "q10",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you turned a hard day on placement into a learning moment.",
+     "tips": [
+      "Describe what made the day hard, briefly and professionally.",
+      "Explain how you reflected on it, alone or with your preceptor or instructor.",
+      "Name one specific change you made afterwards.",
+      "Show that you see learning on the job as part of being an extern."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (self-reflection and continuous learning)"
+     },
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "general-infection-prevention",
+   "scope": "general",
+   "title": "Infection prevention and control",
+   "generatedOn": "2026-12-03",
+   "status": "published",
+   "sources": [
+    {
+     "id": "pho-four-moments",
+     "url": "https://www.publichealthontario.ca/en/health-topics/infection-prevention-control/hand-hygiene/hand-hygiene-program/education",
+     "title": "Education | Public Health Ontario",
+     "fetched_on": "2026-12-03",
+     "label": "the hand hygiene education page from Public Health Ontario (the 4 Moments of Hand Hygiene)"
+    },
+    {
+     "id": "pho-hand-hygiene",
+     "url": "https://www.publichealthontario.ca/en/health-topics/infection-prevention-control/hand-hygiene",
+     "title": "Hand Hygiene | Public Health Ontario",
+     "fetched_on": "2026-12-03",
+     "label": "the hand hygiene page from Public Health Ontario"
+    },
+    {
+     "id": "pho-rpap",
+     "url": "https://www.publichealthontario.ca/en/health-topics/infection-prevention-control/routine-practices-additional-precautions",
+     "title": "Routine Practices and Additional Precautions | Public Health Ontario",
+     "fetched_on": "2026-12-03",
+     "label": "the routine practices and additional precautions page from Public Health Ontario"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You are about to help a patient sit up in bed, then carry their used meal tray out of the room. When do you clean your hands?",
+     "tips": [
+      "Clean your hands before you first touch the patient or anything in their environment.",
+      "Clean them again after you set the used tray down, before you touch anything else.",
+      "The 4 Moments start with two befores: before touching the patient or their environment, and before an aseptic procedure.",
+      "Then two afters: after a body fluid exposure risk, and after touching the patient or their environment.",
+      "Alcohol-based hand rub is the preferred choice. Use soap and running water when your hands are visibly soiled."
+     ],
+     "from": {
+      "source": "pho-four-moments",
+      "note": "Public Health Ontario's 4 Moments of Hand Hygiene"
+     },
+     "free": true
+    },
+    {
+     "id": "q2",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "Before you go into a patient's room, how do you decide what protection you need?",
+     "tips": [
+      "Describe a point-of-care risk assessment: before each task, think about the patient, the task and the setting.",
+      "Ask yourself what you might be exposed to, such as splashes, coughing or body fluids.",
+      "Choose PPE based on that risk and on any precautions sign on the door.",
+      "If you are unsure, ask the RN and follow the steps the hospital teaches before you go in."
+     ],
+     "from": {
+      "source": "pho-rpap",
+      "note": "Public Health Ontario's routine practices (point-of-care risk assessment)"
+     },
+     "free": true
+    },
+    {
+     "id": "q3",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you noticed a safety step, like hand hygiene, being skipped, by you or by someone else. What did you do?",
+     "tips": [
+      "Pick an example where you acted respectfully and the focus stayed on safety.",
+      "If it was your own slip, say how you corrected it right away.",
+      "If it was someone else, describe how you raised it politely or told the right person.",
+      "End with what you learned about keeping safety habits when you are busy."
+     ],
+     "from": {
+      "source": "pho-hand-hygiene",
+      "note": "Public Health Ontario's hand hygiene guidance"
+     },
+     "free": true
+    },
+    {
+     "id": "q4",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "There is a precautions sign on a patient's door and you are not sure what it means. What do you do?",
+     "tips": [
+      "Do not go in until you understand what the sign asks of you.",
+      "Read the sign closely for the PPE it asks you to wear.",
+      "Ask the RN or charge nurse to explain, and follow the hospital's steps for putting on PPE.",
+      "Mention that additional precautions, such as contact, droplet or airborne, are used on top of routine practices."
+     ],
+     "from": {
+      "source": "pho-rpap",
+      "note": "Public Health Ontario's guidance on additional precautions"
+     },
+     "free": true
+    },
+    {
+     "id": "q5",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You are asked to help a patient on airborne precautions, but you have not been fit-tested for an N95 respirator. What do you do?",
+     "tips": [
+      "Do not go into the room. An N95 respirator must be fit-tested for you to protect you as intended.",
+      "Tell the RN or charge nurse right away so someone else can help the patient.",
+      "Ask how to get fit-tested through the hospital's process.",
+      "Show that you put safety first, even when the team is busy."
+     ],
+     "from": {
+      "source": "pho-rpap",
+      "note": "Public Health Ontario's guidance on additional precautions"
+     },
+     "free": false
+    },
+    {
+     "id": "q6",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You have finished helping a patient on contact precautions. Walk us through how you leave the room.",
+     "tips": [
+      "Take off your PPE carefully, in the order the hospital teaches, so you do not contaminate yourself.",
+      "Clean your hands when the hospital's steps say to, including after you take off your gloves.",
+      "Use the equipment set aside for that patient, or clean shared equipment as the hospital requires.",
+      "Say that you would ask if you were unsure of any step, rather than guess."
+     ],
+     "from": {
+      "source": "pho-rpap",
+      "note": "Public Health Ontario's guidance on additional precautions"
+     },
+     "free": false
+    },
+    {
+     "id": "q7",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You wake up with a fever and a cough on the morning of a shift. What do you do?",
+     "tips": [
+      "Follow the hospital's policy for staff who are unwell. With a fever and cough, that usually means staying home.",
+      "Call in as early as you can, using the process your manager set.",
+      "Follow any steps the hospital's occupational health team asks of you.",
+      "Explain that staying home protects patients, who can be more at risk from infection."
+     ],
+     "from": {
+      "source": "pho-rpap",
+      "note": "Public Health Ontario's routine practices (preventing the spread of infection)"
+     },
+     "free": false
+    },
+    {
+     "id": "q8",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A visitor walks into a room with a precautions sign without putting on the PPE it asks for. What do you do?",
+     "tips": [
+      "Speak to the visitor kindly and explain that the sign is there to protect them and others.",
+      "Point out the hand rub and the PPE the sign asks for, as the hospital's visitor policy says.",
+      "If they refuse, or you are unsure what applies, tell the RN or charge nurse.",
+      "Stay calm and polite. The goal is safety, not blame."
+     ],
+     "from": {
+      "source": "pho-rpap",
+      "note": "Public Health Ontario's guidance on additional precautions"
+     },
+     "free": false
+    },
+    {
+     "id": "q9",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you followed a routine exactly, even though a shortcut seemed faster.",
+     "tips": [
+      "Pick a routine that protected someone's safety, such as hand hygiene or a checklist.",
+      "Explain why the shortcut was tempting and why you did not take it.",
+      "Describe what you did, step by step.",
+      "End with the result and why routines matter on a busy unit."
+     ],
+     "from": {
+      "source": "pho-hand-hygiene",
+      "note": "Public Health Ontario's hand hygiene guidance"
+     },
+     "free": false
+    },
+    {
+     "id": "q10",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "While you are helping a patient, some of their body fluid splashes onto your skin. What do you do?",
+     "tips": [
+      "Do the first aid steps the hospital teaches right away, such as washing or rinsing the area.",
+      "Report it right away to the charge nurse or your supervisor, even if you feel fine.",
+      "Follow the hospital's process for exposures, which often involves occupational health.",
+      "Explain that reporting quickly matters, because some follow-up care is time-sensitive."
+     ],
+     "from": {
+      "source": "pho-rpap",
+      "note": "Public Health Ontario's routine practices"
+     },
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "general-motivation-fit",
+   "scope": "general",
+   "title": "Why this hospital, this unit and you",
+   "generatedOn": "2026-12-03",
+   "status": "published",
+   "sources": [
+    {
+     "id": "extern-guide",
+     "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+     "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+     "fetched_on": "2026-12-03",
+     "label": "our public guide to the clinical extern role"
+    },
+    {
+     "id": "ontario-health",
+     "url": "https://www.ontariohealth.ca/news/enhanced-extern-program",
+     "title": "Building Tomorrow's Health Care Teams Through the Enhanced Extern Program | Ontario Health",
+     "fetched_on": "2026-12-03",
+     "label": "the Enhanced Extern Program page from Ontario Health"
+    },
+    {
+     "id": "star",
+     "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result",
+     "title": "Situation, task, action, result - Wikipedia",
+     "fetched_on": "2026-12-03",
+     "label": "the STAR interview method"
+    },
+    {
+     "id": "cno-code",
+     "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+     "title": "Code of Conduct for Nurses",
+     "fetched_on": "2026-12-03",
+     "label": "the CNO's Code of Conduct for nurses"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "Tell us about yourself.",
+     "tips": [
+      "Keep it to about a minute: where you are in your program, what drew you to nursing, and why this role.",
+      "Mention one or two placements or experiences that shaped you.",
+      "Link your story to the unit or the kind of care named in the posting.",
+      "Leave out personal details that are not about the job."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "our guide to the clinical extern role"
+     },
+     "free": true
+    },
+    {
+     "id": "q2",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "Why do you want to be a clinical extern?",
+     "tips": [
+      "Show that you know what the role is: paid work as an unregulated care provider, under the supervision of regulated staff.",
+      "Explain what you hope to learn and how it fits your goals as a future nurse.",
+      "Give a real reason, such as a placement that made you want more time on a unit.",
+      "Mention what you can offer the team, not only what you will gain."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "our guide to what a clinical extern is"
+     },
+     "free": true
+    },
+    {
+     "id": "q3",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you balanced school with work or other commitments. How did you manage?",
+     "tips": [
+      "Name your commitments and what made the balance hard.",
+      "Explain the tools you used, such as a calendar, planning ahead or saying no.",
+      "Show that you told people early when a conflict came up.",
+      "Connect it to how you would handle extern shifts alongside your program."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": true
+    },
+    {
+     "id": "q4",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "Why this hospital?",
+     "tips": [
+      "Before the interview, read the hospital's own website: its mission, values and programs.",
+      "Name one or two specific things that connect to you, rather than general praise.",
+      "Link those things to what you want to learn as an extern.",
+      "Be honest. If you want to learn in a busy, varied setting, it is fine to say so."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "our guide to the extern role (each hospital posts its own job)"
+     },
+     "free": true
+    },
+    {
+     "id": "q5",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "Why this unit, or this type of care?",
+     "tips": [
+      "Re-read the posting so you know the unit or area it names.",
+      "Share a placement or experience that sparked your interest in this kind of care.",
+      "If you are open to other units, say so, and explain what you would bring to any team.",
+      "Show that you understand, in general terms, the pace and the patients of this kind of unit."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "our guide to the extern role (each hospital posts its own job)"
+     },
+     "free": false
+    },
+    {
+     "id": "q6",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "What do you hope to learn as an extern?",
+     "tips": [
+      "Name two or three concrete things, such as time management, teamwork or talking with patients.",
+      "Connect them to how you want to practise as a future nurse.",
+      "Show that you know you will learn within the extern role, under supervision.",
+      "Say how you will ask for feedback and reflect on what you learn."
+     ],
+     "from": {
+      "source": "ontario-health",
+      "note": "Ontario Health's description of the extern program (experience that builds on your training)"
+     },
+     "free": false
+    },
+    {
+     "id": "q7",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "What strengths would you bring to our team?",
+     "tips": [
+      "Pick two or three strengths and back each one with a short example.",
+      "Choose strengths that matter on a unit, such as reliability, staying calm under pressure or kindness.",
+      "Avoid a long list of adjectives. A real example is more convincing.",
+      "Link your strengths to what the posting asks for."
+     ],
+     "from": {
+      "source": "star",
+      "note": "a standard interview format (STAR)"
+     },
+     "free": false
+    },
+    {
+     "id": "q8",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "What is one area you are still working to improve?",
+     "tips": [
+      "Pick a real area, such as speaking up in groups or time management.",
+      "Explain what you are already doing about it.",
+      "Show progress with a short example.",
+      "Keep it honest and brief, then move on."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (self-reflection and continuous learning)"
+     },
+     "free": false
+    },
+    {
+     "id": "q9",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "How would you fit extern shifts around your school schedule?",
+     "tips": [
+      "Know the availability the posting asks for before the interview.",
+      "Be honest about when you can and cannot work.",
+      "Show that you have a plan for exams and placements, and would give early notice of any conflict.",
+      "Mention how you protect your rest, so you are safe and alert on shift."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "our guide to the extern role (availability differs by posting)"
+     },
+     "free": false
+    },
+    {
+     "id": "q10",
+     "category": "motivation",
+     "format": "open",
+     "prompt": "Where do you see yourself after you graduate?",
+     "tips": [
+      "Share a real goal, such as starting your nursing career in an area you enjoyed.",
+      "Explain how working as an extern helps you get there.",
+      "It is fine not to know your final specialty yet. Show curiosity and commitment instead.",
+      "Only say you hope to stay with the hospital if that is true for you."
+     ],
+     "from": {
+      "source": "ontario-health",
+      "note": "Ontario Health's description of the extern program (a first step toward a health care career)"
+     },
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "general-patient-safety-sbar",
+   "scope": "general",
+   "title": "Patient safety and escalation (SBAR)",
+   "generatedOn": "2026-12-03",
+   "status": "published",
+   "sources": [
+    {
+     "id": "sbar",
+     "url": "https://www.ihi.org/library/tools/sbar-tool-situation-background-assessment-recommendation",
+     "title": "SBAR Tool: Situation-Background-Assessment-Recommendation | Institute for Healthcare Improvement",
+     "fetched_on": "2026-12-03",
+     "label": "the IHI's SBAR tool"
+    },
+    {
+     "id": "cno-code",
+     "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+     "title": "Code of Conduct for Nurses",
+     "fetched_on": "2026-12-03",
+     "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+     "id": "extern-guide",
+     "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+     "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+     "fetched_on": "2026-12-03",
+     "label": "our public guide to the clinical extern role"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You walk into a room and find a patient on the floor. What do you do?",
+     "tips": [
+      "Stay with the patient and call for help right away, using the call bell or the hospital's emergency process.",
+      "Do not lift or move the patient yourself. The team checks them first and decides how to move them safely.",
+      "Speak calmly to the patient and keep them as safe and comfortable as you can where they are.",
+      "Tell the RN what you found, when, and anything the patient said.",
+      "Follow the hospital's process for reporting a fall."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (safe and competent care)"
+     },
+     "free": true
+    },
+    {
+     "id": "q2",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you spoke up about a safety concern. What happened?",
+     "tips": [
+      "Describe what you noticed and why it worried you.",
+      "Say who you told and how you made your concern clear, even if it felt awkward.",
+      "Show that you spoke up respectfully and in time to make a difference.",
+      "End with the result and what you learned about speaking up."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (reporting unsafe situations)"
+     },
+     "free": true
+    },
+    {
+     "id": "q3",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient you are helping tells you they suddenly feel short of breath. Using SBAR, tell us what you would say to the RN.",
+     "tips": [
+      "This is a sudden change. Use the call bell to bring the RN now, and stay with the patient. If they look very unwell, use the hospital's emergency process.",
+      "Situation: who the patient is, where they are and what they told you.",
+      "Background: the short facts you know, such as how they were earlier in the shift.",
+      "Assessment: what you saw and why you are worried. You are not making a diagnosis.",
+      "Recommendation: say clearly what you need, such as asking the RN to come and see the patient now."
+     ],
+     "from": {
+      "source": "sbar",
+      "note": "the IHI's SBAR tool"
+     },
+     "free": true
+    },
+    {
+     "id": "q4",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient you are helping suddenly becomes very drowsy and hard to wake. What do you do?",
+     "tips": [
+      "This is a sudden change. Call for help right away using the call bell or the hospital's emergency process.",
+      "Stay with the patient. Do not leave to go and find someone.",
+      "While you wait, do only what your training and the hospital's policy allow you to do.",
+      "When help arrives, tell them clearly what you saw and when it started."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "the extern role (working under the supervision of regulated staff)"
+     },
+     "free": true
+    },
+    {
+     "id": "q5",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient asks you for a drink of water, but there is a sign above the bed saying nothing by mouth. What do you do?",
+     "tips": [
+      "Do not give the drink. The sign is there for the patient's safety.",
+      "Explain kindly that you need to check with the nurse first.",
+      "Tell the RN about the request right away, since the patient may be thirsty or uncomfortable.",
+      "Ask the RN if there is anything you are allowed to offer for comfort, and do only that."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (safe and competent care)"
+     },
+     "free": false
+    },
+    {
+     "id": "q6",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient in pain asks you to hand them a bottle of pills from their bag. What do you do?",
+     "tips": [
+      "Do not hand the patient any medication, including their own. Decisions about medications belong to the RN under hospital policy.",
+      "Tell the patient kindly that you will get the nurse to help with their pain.",
+      "Tell the RN right away about the pain and about the pills in the bag.",
+      "Let the RN decide what happens with the patient's own medications."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "the extern role (an unregulated care provider, not a nurse)"
+     },
+     "free": false
+    },
+    {
+     "id": "q7",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You are about to hand a patient their meal tray when you notice the name on the tray does not match the patient's wristband. What do you do?",
+     "tips": [
+      "Stop. Do not hand over the tray until you know it is the right one.",
+      "Check the patient's identity the way the hospital teaches.",
+      "Tell the RN or the person who handles meals about the mix-up.",
+      "Report it if the hospital's policy says to, even though no harm was done."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (reporting errors whether or not harm occurred)"
+     },
+     "free": false
+    },
+    {
+     "id": "q8",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A confused patient keeps trying to climb out of bed on their own. What do you do?",
+     "tips": [
+      "Stay with the patient. Leaving them alone could lead to a fall.",
+      "Use the call bell or call out to get the RN or another team member.",
+      "Speak calmly, use their name and ask what they need. They may need the washroom or be in pain.",
+      "Do not hold the patient down or use any kind of restraint. Those decisions belong to the care team under hospital policy.",
+      "Tell the RN what you saw so the care plan can be updated."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (respecting dignity and safety)"
+     },
+     "free": false
+    },
+    {
+     "id": "q9",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you noticed a small problem early and raised it before it became a bigger one.",
+     "tips": [
+      "Describe the small sign you noticed and why it caught your attention.",
+      "Say who you told and how you described it clearly.",
+      "Show that you did not wait to be sure before speaking up.",
+      "End with what happened and what it taught you about noticing early."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (reporting safety issues)"
+     },
+     "free": false
+    },
+    {
+     "id": "q10",
+     "category": "prioritization",
+     "format": "prioritization",
+     "prompt": "You are with a patient who says they feel dizzy. At the same moment, another call bell rings and a nurse asks you to help with a lift. What do you do first, and why?",
+     "tips": [
+      "Stay with the dizzy patient and help them sit or lie down safely. Use the call bell to get the RN.",
+      "Tell the nurse who asked about the lift that you are with a patient who feels unwell.",
+      "Ask a teammate to answer the other call bell, rather than leaving it.",
+      "When the RN arrives, give a short SBAR report: what the patient said, when it started and what you saw."
+     ],
+     "from": {
+      "source": "sbar",
+      "note": "the IHI's SBAR tool"
+     },
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "general-prioritization-judgement",
+   "scope": "general",
+   "title": "Prioritization and clinical judgement",
+   "generatedOn": "2026-12-03",
+   "status": "published",
+   "sources": [
+    {
+     "id": "cno-code",
+     "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+     "title": "Code of Conduct for Nurses",
+     "fetched_on": "2026-12-03",
+     "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+     "id": "extern-guide",
+     "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+     "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+     "fetched_on": "2026-12-03",
+     "label": "our public guide to the clinical extern role"
+    },
+    {
+     "id": "ontario-health",
+     "url": "https://www.ontariohealth.ca/news/enhanced-extern-program",
+     "title": "Building Tomorrow's Health Care Teams Through the Enhanced Extern Program | Ontario Health",
+     "fetched_on": "2026-12-03",
+     "label": "the Enhanced Extern Program page from Ontario Health"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "category": "prioritization",
+     "format": "prioritization",
+     "prompt": "A bed alarm is going off, a patient asks for a warm blanket, the RN asks you to bring supplies to a room, and the supply cart needs restocking. Put these in order and explain why.",
+     "tips": [
+      "Start with the bed alarm. A patient may be getting up alone and could fall.",
+      "Next, the RN's request, since it is likely tied to care that is happening now.",
+      "Then the blanket. If you cannot go right away, tell the patient when you will be back.",
+      "Restocking can wait until the more pressing needs are met.",
+      "Say you would tell the RN if anything will take longer than expected."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (safe and timely care)"
+     },
+     "free": true
+    },
+    {
+     "id": "q2",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "Two RNs each ask for your help at the same time, and you cannot do both. What do you do?",
+     "tips": [
+      "Quickly ask each RN what the task is and how urgent it is.",
+      "If one is a safety need, such as helping with a patient who is at risk of falling, that comes first.",
+      "Tell the other RN honestly when you can help, or that you cannot right now.",
+      "If you are still unsure, ask the charge nurse to help you decide."
+     ],
+     "from": {
+      "source": "ontario-health",
+      "note": "Ontario Health's description of externs working under the supervision of regulated professionals"
+     },
+     "free": true
+    },
+    {
+     "id": "q3",
+     "category": "prioritization",
+     "format": "prioritization",
+     "prompt": "A call bell rings, a patient tells you they need the washroom right now, a visitor asks you where the cafeteria is, and the water jugs need refilling. What order, and why?",
+     "tips": [
+      "A patient who needs the washroom now may try to go alone, so helping them safely comes first.",
+      "Check the patient's mobility needs or ask the RN if you are not sure how much help they need.",
+      "If you cannot get to the call bell, ask a teammate to answer it rather than letting it ring.",
+      "A quick, kind answer to the visitor takes seconds, so you can fit it in.",
+      "Routine tasks like water jugs come last, but tell the team if they will be late."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (responding to patients in your care)"
+     },
+     "free": true
+    },
+    {
+     "id": "q4",
+     "category": "behavioural",
+     "format": "star",
+     "prompt": "Tell us about a time you had to make a judgement call with very little time. How did you decide?",
+     "tips": [
+      "Describe the situation and why you had to decide quickly.",
+      "Explain what you weighed, such as safety, timing and who could help.",
+      "Show that you stayed within your role and asked for guidance when you could.",
+      "End with the result and what you would do the same way again."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (knowledge, skill and judgement)"
+     },
+     "free": true
+    },
+    {
+     "id": "q5",
+     "category": "prioritization",
+     "format": "prioritization",
+     "prompt": "The RN asks you to take a specimen to the lab, a patient asks for help setting up their meal tray, and you see a spill on the floor outside a patient's room. What comes first?",
+     "tips": [
+      "The spill can cause a fall, so make the area safe first, such as with a wet floor sign.",
+      "Follow the hospital's process for getting it cleaned, especially if it could be a body fluid.",
+      "A specimen may need to reach the lab quickly, so ask the RN how urgent it is.",
+      "Setting up the tray takes a minute, and the patient may not be able to eat without help.",
+      "Explain your reasons. There can be more than one sensible order."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (safe and timely care)"
+     },
+     "free": false
+    },
+    {
+     "id": "q6",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "You are helping one patient when another patient down the hall calls out for help. What do you do?",
+     "tips": [
+      "Make the patient you are with safe before you step away, with the bed low and the call bell in reach.",
+      "Then go to the person calling out, or call for help if you cannot leave.",
+      "If the call sounds urgent, use the hospital's process to get help right away.",
+      "Tell the RN what happened with both patients."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (responding to patients in your care)"
+     },
+     "free": false
+    },
+    {
+     "id": "q7",
+     "category": "prioritization",
+     "format": "prioritization",
+     "prompt": "Near the end of your shift you are behind. You still need to help a patient walk as their care plan says, restock a supply room, and record care you gave. What order, and who do you tell?",
+     "tips": [
+      "Patient care comes before supply tasks. Help with the walk if it is still safe to do.",
+      "If your role includes recording care, do it before you leave, as the hospital's policy says.",
+      "Tell the RN early that you are behind, so the team can plan.",
+      "Hand over anything you could not finish, so nothing is missed."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (timely care and clear communication)"
+     },
+     "free": false
+    },
+    {
+     "id": "q8",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "A patient has not touched their breakfast and seems much more tired than earlier in the shift. What do you do?",
+     "tips": [
+      "Treat a change from earlier in the shift as something the RN needs to know.",
+      "Ask the patient simply how they are feeling, and remember what they say.",
+      "Tell the RN right away, with what you saw and when.",
+      "Do not guess at the cause. Your job is to notice and report."
+     ],
+     "from": {
+      "source": "extern-guide",
+      "note": "the extern role (working under the supervision of regulated staff)"
+     },
+     "free": false
+    },
+    {
+     "id": "q9",
+     "category": "prioritization",
+     "format": "prioritization",
+     "prompt": "Put these in order: a patient says they have new chest pain, another patient asks for help to the washroom, a visitor asks where to get a coffee, and a nurse asks you to bring a wheelchair.",
+     "tips": [
+      "New chest pain comes first. Stay with the patient and get the RN right away, using the call bell or the hospital's process.",
+      "Do not try to judge whether the pain is serious. That is for the RN and the team.",
+      "The washroom request is next, since the patient may try to go alone.",
+      "The wheelchair and the visitor can follow. Point the visitor to where they can get help."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (safe and timely care)"
+     },
+     "free": false
+    },
+    {
+     "id": "q10",
+     "category": "clinical_scenario",
+     "format": "scenario",
+     "prompt": "Ten minutes before your shift ends, a patient asks you for help with something that will take a while. What do you do?",
+     "tips": [
+      "Do not leave the request without an answer. The patient should know what will happen.",
+      "If it is quick or a safety need, help if you can, then hand over the rest.",
+      "Tell the RN or the next shift so the task is handed over clearly.",
+      "Follow the hospital's rules on staying past your shift, and ask before you stay."
+     ],
+     "from": {
+      "source": "cno-code",
+      "note": "the CNO Code of Conduct (timely care and clear communication)"
+     },
+     "free": false
+    }
+   ]
+  }
+ ],
+ "guide": {
+  "id": "interview-guide",
+  "title": "The extern interview guide",
+  "updatedOn": "2026-12-03",
+  "sections": [
+   {
+    "id": "prepare",
+    "heading": "Before the interview",
+    "blocks": [
+     {
+      "text": "Good preparation matters more than perfect answers. Aim to show three things: that you understand the extern role, that you know a little about their hospital, and that you can talk about your own experience clearly. Start a few days ahead if you can."
+     },
+     {
+      "list": [
+       "Read the hospital's own public website. Look at its mission and values, the unit or program named in the posting, and any pages for students or new staff.",
+       "Re-read the posting closely. Note the unit, the duties it lists, the availability it asks for, and any certificates or documents it requires.",
+       "List your placements. For each one, write down the unit, the kinds of patients, what you did and what you learned.",
+       "Prepare 6 to 8 STAR stories from placements, jobs, school or volunteering. Try to cover teamwork, a mistake, feedback, a safety concern, a busy day and a time you helped someone who was upset.",
+       "Practise out loud, with a friend or by recording yourself. Saying an answer aloud is very different from thinking it through in your head.",
+       "Get your documents ready: an up-to-date resume, and anything the invitation asks you to bring."
+      ]
+     },
+     {
+      "text": "You do not need to memorize answers. Know your stories well enough that you can tell them naturally, and fit them to the question you are asked."
+     }
+    ]
+   },
+   {
+    "id": "how-interviews-run",
+    "heading": "What an interview can look like",
+    "blocks": [
+     {
+      "text": "Every hospital runs its own process. What follows is a general picture, not a description of any one hospital. The posting or your invitation email is the final word on what to expect."
+     },
+     {
+      "list": [
+       "The interview may be with a small panel. It might include a nurse manager, a clinical educator or a charge nurse.",
+       "It may be in person, by phone or by video.",
+       "Questions may be a mix of behavioural questions (tell us about a time), scenario questions (what would you do) and sometimes a prioritization exercise (which task comes first).",
+       "The length varies from one hospital to another.",
+       "Panel members may take notes while you talk. That is normal, so do not let it throw you.",
+       "Panels may end by asking if you have any questions for them."
+      ]
+     },
+     {
+      "text": "If the invitation does not say how long the interview will be or who will be there, it is fine to ask politely when you confirm your time."
+     }
+    ]
+   },
+   {
+    "id": "star-method",
+    "heading": "The STAR method",
+    "blocks": [
+     {
+      "text": "Behavioural questions ask about something you did in the past. They often start with \"Tell us about a time\". The STAR method gives your answer a clear shape, so the panel can follow it easily."
+     },
+     {
+      "list": [
+       "Situation: set the scene in one or two sentences. Where were you, and what was happening?",
+       "Task: what was your part, or what needed to be done?",
+       "Action: what you did, step by step. This should be the longest part of your answer.",
+       "Result: what happened in the end, and what you learned."
+      ]
+     },
+     {
+      "text": "Here is a short example. It is an illustration written for this guide, not a model answer from any hospital. The question is: Tell us about a time you noticed a safety concern."
+     },
+     {
+      "text": "Situation: On a medicine placement, I was helping an older patient who was unsteady on his feet. He kept trying to get out of bed on his own while my preceptor was with another patient. Task: I needed to help keep him safe until my preceptor could come. Action: I stayed with him and pressed the call bell. I asked what he needed, and he said he wanted to use the washroom. I told him help was on the way and kept talking with him so he stayed in bed. When my preceptor arrived, we helped him to the washroom together, and I told her exactly what I had seen. Result: He did not fall, and my preceptor arranged more frequent checks on him. I learned to raise a safety risk early instead of hoping it will settle down."
+     },
+     {
+      "text": "A few tips for STAR answers:"
+     },
+     {
+      "list": [
+       "Focus on your own actions. Say \"I\", not \"we\", when you describe what you did.",
+       "Keep each answer to about 2 minutes.",
+       "End with what you learned or what you would do differently next time.",
+       "Use real examples. Never share a patient's name or anything that could identify them.",
+       "If your mind goes blank, it is fine to ask for a moment to think."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "scenario-and-safety",
+    "heading": "Scenario and safety questions",
+    "blocks": [
+     {
+      "text": "Scenario questions ask what you would do in a situation on the unit. Aim to show that you would keep the patient safe, that you know the limits of your role, and that you would tell the right person quickly."
+     },
+     {
+      "text": "Start by knowing your role. An extern is not working as a nurse. You are a student hired as an unregulated care provider, working under the supervision of regulated staff. The hospital's job description and policies decide what an extern may and may not do. This can be different from what you were allowed to do on placement."
+     },
+     {
+      "text": "A strong answer to a scenario question usually follows this order:"
+     },
+     {
+      "list": [
+       "First, make the patient safe within your role. For example, stay with them, lower the bed or put the call bell within reach.",
+       "Then tell the assigned RN, the charge nurse or your preceptor right away. In an emergency, call for help using the hospital's process and stay with the patient.",
+       "Give a clear report using SBAR: Situation, Background, Assessment (what you saw and why you are worried, not a diagnosis) and Recommendation (what you need, such as asking the RN to come now).",
+       "Follow hospital policy. If you are not sure what the policy says, say you would ask.",
+       "Document or report what happened, as the hospital's policy says."
+      ]
+     },
+     {
+      "text": "Never say you would do something outside your role to help, even with good intentions. That includes explaining test results, handing a patient any medication without the RN, or doing a skill the extern job description does not include. Saying no politely and getting the right person is the safe answer, and it shows good judgement."
+     },
+     {
+      "text": "For infection prevention questions, show you know the basics: clean your hands at the 4 Moments of Hand Hygiene, do a point-of-care risk assessment before each task, choose PPE based on the risk and on any precautions sign, and follow the steps the hospital teaches for putting on and taking off PPE."
+     }
+    ]
+   },
+   {
+    "id": "common-questions",
+    "heading": "Common questions",
+    "blocks": [
+     {
+      "text": "The practice sets in Extern Insider are grouped into the types below. They are general practice questions, not the hospital's actual questions."
+     },
+     {
+      "list": [
+       "Behavioural questions about teamwork, feedback, mistakes and stressful days. See Behavioural questions (STAR).",
+       "Prioritization questions about several tasks at once, and what you would do first and why. See Prioritization and clinical judgement.",
+       "Patient safety questions about falls, sudden changes and confused patients, and how you would report them. See Patient safety and escalation (SBAR).",
+       "Infection prevention questions about hand hygiene, precautions signs and PPE. See Infection prevention and control.",
+       "Communication questions about conflict, upset families and privacy. See Communication, teamwork and conflict.",
+       "Motivation and fit questions such as tell us about yourself, why this hospital and why this unit. See Why this hospital, this unit and you.",
+       "Questions about the extern role, what you can and cannot do, and how you learn on the job. See The extern and student role."
+      ]
+     },
+     {
+      "text": "Practise each type out loud. Aim for about 2 minutes for a STAR answer, and about 1 minute for a scenario or prioritization answer."
+     }
+    ]
+   },
+   {
+    "id": "questions-to-ask",
+    "heading": "Questions to ask the panel",
+    "blocks": [
+     {
+      "text": "Have three or four questions ready. Good questions show real interest, and the answers help you decide if the role is right for you. Here are some ideas:"
+     },
+     {
+      "list": [
+       "What does orientation look like for externs?",
+       "Will I work with a preceptor or a set group of nurses, or does that change from shift to shift?",
+       "How are externs supported when they are unsure about a task?",
+       "What does a typical shift look like for an extern on this unit?",
+       "How does scheduling work alongside school, exams and placements?",
+       "What learning opportunities are there for externs, such as education sessions?",
+       "How would you describe the team culture on the unit?",
+       "What helps an extern settle in well on this unit?",
+       "What are the next steps after today?"
+      ]
+     },
+     {
+      "text": "Skip questions the posting already answers. If something you need to know, such as hours, is not in the posting, it is fine to ask briefly and politely near the end."
+     }
+    ]
+   },
+   {
+    "id": "interview-day",
+    "heading": "Day of the interview",
+    "blocks": [
+     {
+      "text": "A little planning takes much of the stress out of the day."
+     },
+     {
+      "text": "For an in-person interview:"
+     },
+     {
+      "list": [
+       "Know the exact location, including the building, entrance and room. Hospitals can be large and hard to find your way around.",
+       "Plan your parking or transit ahead of time, and leave extra time for delays.",
+       "Arrive early, so you can find the room and settle your nerves.",
+       "Bring copies of your resume and any documents the invitation asks for, and ID if asked.",
+       "Dress neatly and simply, unless the invitation tells you something different."
+      ]
+     },
+     {
+      "text": "For a phone or video interview:"
+     },
+     {
+      "list": [
+       "Test your camera, microphone and internet the day before, using the app or link in the invitation.",
+       "Find a quiet, well-lit room, and ask the people you live with not to interrupt.",
+       "Keep your resume, the posting, a pen and paper nearby.",
+       "Join a few minutes early, and keep a phone number handy in case the connection drops.",
+       "Dress as you would for an in-person interview."
+      ]
+     },
+     {
+      "text": "Staying calm: nerves are normal, and panels expect them. Take a slow breath before you answer. It is fine to pause, to ask the panel to repeat a question, or to say you would like a moment to think. If you remember something later, you can go back to it: \"I would like to add one thing to my earlier answer.\""
+     }
+    ]
+   },
+   {
+    "id": "after",
+    "heading": "After the interview",
+    "blocks": [
+     {
+      "list": [
+       "Send a short thank-you email within a day or two. Thank the panel for their time, and mention one thing you enjoyed learning about the unit.",
+       "If they gave you a timeline, wait until it has passed. Then send one polite follow-up email to ask about the status of your application.",
+       "If they did not give a timeline, wait a reasonable time before you send that one follow-up.",
+       "Keep applying to other postings while you wait.",
+       "Reflect while it is fresh. Write down the questions you remember, what went well and what you would change next time."
+      ]
+     },
+     {
+      "text": "If you are not offered a role, you can politely ask if they have any feedback. Not every hospital gives feedback, but asking is fine. Then take what you learned into your next interview."
+     }
+    ]
+   },
+   {
+    "id": "about-these-materials",
+    "heading": "A note on these materials",
+    "blocks": [
+     {
+      "list": [
+       "The practice questions are general practice. They are not the hospital's actual questions, and there is no answer key.",
+       "Extern Insider wrote this guide and the practice sets from public sources. No hospital has seen or approved this guide.",
+       "Some questions point to the College of Nurses of Ontario Code of Conduct. The Code is written for nurses. We use it as a general guide to professional behaviour. Your hospital sets an extern's duties.",
+       "Extern Insider is independent and is not affiliated with any hospital.",
+       "The pass cannot get you an interview, and it does not change your odds with any hospital.",
+       "Always follow the hospital's own instructions in the posting and your invitation. Where they differ from this guide, follow the hospital."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

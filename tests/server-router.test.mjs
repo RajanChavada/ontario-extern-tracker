@@ -12,9 +12,9 @@ function assertCommonHeaders(reply, label) {
   assert.equal(reply.headers.get('access-control-allow-origin'), null, `${label}: no CORS header`);
 }
 
-serverTest('the route table is the thirteen routes of the design', () => {
+serverTest('the route table is the fourteen routes of the design', () => {
   assert.deepEqual(EVERY_ROUTE.map((r) => `${r.method} ${r.path}`).sort(), [
-    'GET /api/entitlement', 'GET /api/questions', 'POST /api/account/delete', 'POST /api/apple/link',
+    'GET /api/entitlement', 'GET /api/guide', 'GET /api/questions', 'POST /api/account/delete', 'POST /api/apple/link',
     'POST /api/apple/notifications', 'POST /api/auth/request-code', 'POST /api/auth/sign-out', 'POST /api/auth/verify-code',
     'POST /api/checkout', 'POST /api/signup', 'POST /api/signup/confirm', 'POST /api/stripe/webhook', 'POST /api/unsubscribe',
   ]);

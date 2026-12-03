@@ -41,7 +41,10 @@ serverTest('the adapter and everything it loads use no Node built-in, no package
       assert.ok(!s.includes('sqliteStore'), `${file} imports the in-memory store`);
       assert.ok(existsSync(resolve(dirname(file), s)), `${file} imports "${s}", which does not exist`);
     }
-    assert.ok(!/\b(process\.|Buffer\b|require\()/.test(readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '')), `${file} uses a Node global`);
+    const source = readFileSync(file, 'utf8');
+    // a generated data module is `export default <JSON>;`: its text is data (the guide says "the hospital's process."), never code
+    if (file.includes('/shared/generated/')) assert.doesNotThrow(() => JSON.parse(source.replace(/^\/\/.*\n/gm, '').replace(/^export default /, '').replace(/;\s*$/, '')), `${file} is not pure data`);
+    else assert.ok(!/\b(process\.|Buffer\b|require\()/.test(source.replace(/\/\/.*$/gm, '')), `${file} uses a Node global`);
   }
 });
 

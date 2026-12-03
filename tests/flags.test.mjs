@@ -108,6 +108,7 @@ test('releaseProblems: a sample set in a main build is named, with or without fl
 // ---------- The built site, by mode ----------
 const allSets = loadQuestionSets({ includeSamples: true }); // full sets, sample ones included
 const sampleSets = allSets.filter((s) => s.sample === true);
+const publishedSets = allSets.filter((s) => s.sample !== true);
 const read = (out, file) => readFileSync(join(out, file), 'utf8');
 // Undo the escapes an HTML or JSON file adds, so a plain search finds a prompt however it was written.
 const plain = (text) => text.replace(/&#39;|&#x27;|&apos;|\\u0027/g, "'").replace(/&quot;|\\"/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
@@ -142,16 +143,16 @@ test('a main build without launch: the feed is there, nothing from the flagged f
 test('a preview build has the feed and the questions index, with the sample sets as public views', () => {
   const { out, code, stdout, stderr } = previewSite();
   assert.equal(code, 0, stderr);
-  assert.match(stdout, /mode preview; flags pass ON, questions ON, signup ON; question sets shown: 2 \(sample sets, preview only\)/);
+  assert.match(stdout, new RegExp(`mode preview; flags pass ON, questions ON, signup ON; question sets shown: ${publishedSets.length + 2} \\(sample sets, preview only\\)`));
   assert.deepEqual(JSON.parse(read(out, 'feed/v1/postings.json')), JSON.parse(read(mainSite().out, 'feed/v1/postings.json')), 'the feed does not depend on the mode');
   const index = JSON.parse(read(out, QUESTIONS_INDEX_PATH));
   assert.deepEqual(index, questionsIndex(setsForBuild(allSets, 'preview')));
-  assert.deepEqual(index.sets.map((s) => [s.id, s.sample, s.total, s.free.length]), [['sunnybrook-hospital', true, 9, 4], ['sunnybrook-medicine', true, 12, 5]]);
-  for (const view of index.sets) assert.deepEqual(Object.keys(view), ['id', 'scope', 'hospitalId', ...(view.scope === 'posting' ? ['postingId'] : []), 'title', 'generatedOn', 'sample', 'sources', 'total', 'free', 'locked'], view.id);
+  assert.deepEqual(index.sets.filter((s) => s.sample).map((s) => [s.id, s.sample, s.total, s.free.length]), [['sunnybrook-hospital', true, 9, 4], ['sunnybrook-medicine', true, 12, 5]]);
+  for (const view of index.sets) assert.deepEqual(Object.keys(view), ['id', 'scope', ...(view.scope === 'general' ? [] : ['hospitalId']), ...(view.scope === 'posting' ? ['postingId'] : []), 'title', 'generatedOn', ...(view.sample ? ['sample'] : []), 'sources', 'total', 'free', 'locked'], view.id);
   // besides draft guides, a preview adds only the files of the flagged features
   const extra = builtFiles(out).filter((f) => !builtFiles(mainSite().out).includes(f) && !f.startsWith('guides/'));
   assert.ok(extra.includes(QUESTIONS_INDEX_PATH));
-  assert.deepEqual(extra.filter((f) => !/^(questions|email|pass|practice|privacy|terms|sign-in)([./]|$)|^assets\/(site|email|pass|signin|practice|questions)\.js$/.test(f)), []);
+  assert.deepEqual(extra.filter((f) => !/^(questions|email|pass|practice|privacy|terms|sign-in|guide)([./]|$)|^assets\/(site|email|pass|signin|practice|questions|guide)\.js$/.test(f)), []);
 });
 
 test('a main launch build fails while the postal address is pending, and names the street line', () => {
@@ -179,9 +180,9 @@ test('a main build never contains a sample set, launched or not', () => {
   assert.equal(sampleSets.length, 2);
   const launched = launchedSite();
   assert.equal(launched.code, 0, launched.stderr);
-  assert.match(launched.stdout, /mode main; flags pass ON, questions ON, signup ON; question sets shown: 0/);
-  // launched with no published set: the index is there and it is empty
-  assert.deepEqual(JSON.parse(read(launched.out, QUESTIONS_INDEX_PATH)), { schema: 1, generated_on: null, sets: [] });
+  assert.match(launched.stdout, new RegExp(`mode main; flags pass ON, questions ON, signup ON; question sets shown: ${publishedSets.length}\\n`));
+  // launched: the index holds the published sets only
+  assert.deepEqual(JSON.parse(read(launched.out, QUESTIONS_INDEX_PATH)).sets.map((s) => s.id), publishedSets.map((s) => s.id));
   for (const { out } of [mainSite(), launched]) {
     for (const file of builtFiles(out)) {
       const text = plain(read(out, file));
@@ -198,7 +199,8 @@ test('a main build never contains a sample set, launched or not', () => {
 
 test('no locked prompt is in any built file, in any mode', () => {
   const locked = allSets.flatMap((set) => set.questions.filter((q) => q.free !== true).map((q) => ({ set: set.id, id: q.id, prompt: q.prompt })));
-  assert.equal(locked.length, 12, '7 locked in the posting set and 5 in the hospital set');
+  assert.equal(locked.length, allSets.reduce((n, set) => n + set.questions.length - set.questions.filter((q) => q.free).length, 0));
+  assert.ok(locked.length > 12, 'the published sets are checked too, not only the samples');
   for (const [name, { out, code, stderr }] of Object.entries({ main: mainSite(), preview: previewSite(), launched: launchedSite() })) {
     assert.equal(code, 0, stderr);
     const files = builtFiles(out);
@@ -207,7 +209,13 @@ test('no locked prompt is in any built file, in any mode', () => {
       const text = read(out, file);
       assert.deepEqual(lockedPromptsIn(text, allSets), [], `${name}: ${file}`);
       for (const q of locked) assert.ok(!plain(text).includes(q.prompt), `${name}: ${file} has the locked prompt ${q.set} ${q.id}`);
-      if (file === QUESTIONS_INDEX_PATH) for (const q of locked) assert.ok(!text.includes(`"${q.id}"`), `${name}: the index has the locked id ${q.id}`);
+      // question ids repeat across sets (q1, q2...), so the id check is per set
+      if (file === QUESTIONS_INDEX_PATH) {
+        for (const view of JSON.parse(text).sets) {
+          const lockedIds = locked.filter((q) => q.set === view.id).map((q) => q.id);
+          assert.deepEqual(view.free.filter((q) => lockedIds.includes(q.id)), [], `${name}: the index has a locked id of ${view.id}`);
+        }
+      }
     }
   }
 });

@@ -16,7 +16,7 @@ const PINNED_CSP = "default-src 'self'; script-src 'self' https://cloud.umami.is
 // What the site shipped before the pass work, plus the files this work adds.
 const ALLOWED = (file) => ['index.html', '404.html', 'what-is-a-clinical-extern-ontario.html', 'guides.html', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'llms.txt', '_headers', '_redirects',
   'data/hospitals.json', '_routes.json', 'feed/v1/postings.json', QUESTIONS_INDEX_PATH, 'assets/brand/logo.png', 'hospitals.html',
-  'email.html', 'email/sent.html', 'email/confirmed.html', 'email/unsubscribe.html', 'questions.html', 'practice.html', 'pass.html', 'pass/active.html', 'sign-in.html', 'privacy.html', 'terms.html'].includes(file)
+  'email.html', 'email/sent.html', 'email/confirmed.html', 'email/unsubscribe.html', 'questions.html', 'practice.html', 'pass.html', 'pass/active.html', 'sign-in.html', 'guide.html', 'privacy.html', 'terms.html'].includes(file)
   || /^(assets\/[a-z]+\.(js|css)|cal\/[a-z0-9-]+\.ics|(guides|p|questions)\/[a-z0-9-]+\.html)$/.test(file);
 
 const built = [];

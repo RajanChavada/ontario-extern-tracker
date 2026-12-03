@@ -23,6 +23,7 @@ const card = (q, set, corner) => `<div class="card qcard" data-cat="${esc(q.cate
   <div class="between"><span class="badge">${esc(Q.categories[q.category].type.toUpperCase())}</span><span class="row"><span class="tiny muted">${esc(corner)}</span>${set.sample === true ? `<span class="smp">${esc(Q.sampleTag)}</span>` : ''}</span></div>
   <p class="q">${esc(q.prompt)}</p>
   <p class="ex"><b>${esc(W.practiceExercise)}</b> ${esc(Q.formats[q.format].exercise)}</p>
+  ${q.tips?.length ? `<p class="ex"><b>${esc(Q.tipsLead)}</b></p><ul class="w-list tips">${q.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
   <p class="from">${esc(Q.sourcedFromLead)} ${esc(q.from.note)}</p>
 </div>`;
 
@@ -36,11 +37,17 @@ load().then(async ({ set, full }) => {
   const checked = posting ? checkedLong(posting.last_checked, ontarioToday()) : '';
   const list = full ? set.questions : set.free;
   const total = full ? list.length : set.total;
+  const general = set.scope === 'general';
+  // a general set belongs to no hospital: its crumb and links go to the practice questions page
+  const home = general ? ['/questions', W.generalSetsTitle] : [`/questions/${set.hospitalId}`, fill(W.allQuestionsFor, { hospital: set.title.split(',')[0] })];
   $('set-title').textContent = fill(W.practiceSetTitle, { title: set.title });
   document.title = `${fill(W.practiceSetTitle, { title: set.title })} · ${C.brand.name}`;
-  $('set-crumb').innerHTML = ` › ${esc(hospital ? hospital.name : set.hospitalId)} › <a class="link" href="/questions/${esc(set.hospitalId)}">${esc(W.nav.questions)}</a> › ${esc(set.title)}`;
+  $('set-crumb').innerHTML = general
+    ? ` › <a class="link" href="/questions">${esc(W.nav.questions)}</a> › ${esc(set.title)}`
+    : ` › ${esc(hospital ? hospital.name : set.hospitalId)} › <a class="link" href="/questions/${esc(set.hospitalId)}">${esc(W.nav.questions)}</a> › ${esc(set.title)}`;
   $('set-sample').hidden = $('set-sample-links').hidden = set.sample !== true;
-  $('set-meta').textContent = `${fill(W.generatedOn, { date: dateLong(set.generatedOn) })}${checked ? ` ${fill(W.postingLastChecked, { when: checked })}` : ''} ${full ? fill(W.setSummaryOpen, { total }) : fill(W.setSummaryPosting, { total, free: list.length, locked: total - list.length })}`;
+  const summary = full ? fill(W.setSummaryOpen, { total }) : fill(general ? W.setSummaryGeneral : W.setSummaryPosting, { total, free: list.length, locked: total - list.length });
+  $('set-meta').textContent = general ? summary : `${fill(W.generatedOn, { date: dateLong(set.generatedOn) })}${checked ? ` ${fill(W.postingLastChecked, { when: checked })}` : ''} ${summary}`;
   $('set-sources').innerHTML = `${set.sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}.`;
   $('set-questions').innerHTML = list.map((q, i) => card(q, set, full ? fill(W.practiceOf, { n: i + 1, total }) : Q.freeSample)).join('');
   const cards = [...$('set-questions').children];
@@ -77,7 +84,7 @@ load().then(async ({ set, full }) => {
     start.textContent = at === -1 ? W.practiceStart : at + 1 < cards.length ? W.practiceNext : W.practiceBack;
   });
   $('practice-note').textContent = fill(W.practiceStartNote, { total });
-  $('set-how').textContent = fill(Q.howMade, { hospital: set.title.split(',')[0] });
-  $('also-list').innerHTML = [`<a class="link" href="/questions/${esc(set.hospitalId)}">${esc(fill(W.allQuestionsFor, { hospital: set.title.split(',')[0] }))}</a>`, ...W.alsoInPassItems.map(esc)].map((t) => `<li>${icon('check', 's')}<span>${t}</span></li>`).join('');
+  $('set-how').textContent = general ? Q.howMadeGeneral : fill(Q.howMade, { hospital: set.title.split(',')[0] });
+  $('also-list').innerHTML = [`<a class="link" href="${esc(home[0])}">${esc(home[1])}</a>`, `<a class="link" href="/guide">${esc(W.guidePageTitle)}</a>`, ...W.alsoInPassItems.slice(1).map(esc)].map((t) => `<li>${icon('check', 's')}<span>${t}</span></li>`).join('');
   $('also').hidden = false;
 });
