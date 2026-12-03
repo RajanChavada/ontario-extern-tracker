@@ -204,7 +204,7 @@ function passPage({ contract: c, flags }) {
         <p class="mb16"><b>${esc(c.pass.keepLine)}</b> ${esc(W.passPriceLine)}</p>
         <label class="field" for="pass-email">${esc(W.passEmailLabel)}</label>
         <input class="input lg" id="pass-email" name="email" type="email" autocomplete="email" required placeholder="${esc(c.email.placeholder)}">
-        <label class="consent"><input class="chk" type="checkbox" id="roundup" name="roundup"><span>${esc(c.email.roundupCheckbox)} ${esc(c.email.roundupCheckboxSenderLead)} ${senderLine(c)}</span></label>
+        <label class="consent" for="roundup"><input class="chk" type="checkbox" id="roundup" name="roundup"><span>${esc(c.email.roundupCheckbox)} ${esc(c.email.roundupCheckboxSenderLead)} ${senderLine(c)}</span></label>
         <button class="btn primary mt16" type="submit" id="buy">${esc(fill(c.pass.buttons.buyWeb, { price: price(c) }))}</button>
         <p class="tiny muted mt12">${esc(W.passStripeNote)}</p>
         <p class="tiny muted mt10 sepline"><span data-refund>${esc(c.pass.refundText)}</span> <a class="link" href="/terms">${esc(W.termsLink)}</a> · <a class="link" href="/privacy">${esc(W.privacyLink)}</a></p>

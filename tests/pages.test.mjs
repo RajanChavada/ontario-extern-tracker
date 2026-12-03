@@ -1,0 +1,145 @@
+// The built pages: what a preview ships, how each page is put together, and what a main build leaves out.
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildSite, builtFiles } from './helpers/builds.mjs';
+import { tokenProblems } from '../scripts/site-pages.mjs';
+
+const root = new URL('../', import.meta.url).pathname;
+const contract = JSON.parse(readFileSync(root + 'shared/contract.json', 'utf8'));
+const css = readFileSync(root + 'assets/styles.css', 'utf8');
+const preview = buildSite({ mode: 'preview' });
+const main = buildSite({ mode: 'main' });
+after(() => { for (const b of [preview, main]) rmSync(b.out, { recursive: true, force: true }); });
+
+const read = (b, f) => readFileSync(join(b.out, f), 'utf8');
+export const plain = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+const htmlFiles = (b) => builtFiles(b.out).filter((f) => f.endsWith('.html'));
+const price = contract.pass.priceDisplay;
+
+// architecture 10.1: page, and the words that must be on it
+const PAGES = {
+  'index.html': ['before they close.', contract.web.openingsTitle, contract.email.buttons.web, contract.pass.title, contract.pass.buttons.see],
+  'p/sunnybrook.html': ['Last checked', contract.feed.labels.finalWord, contract.questions.label, contract.questions.sourcedFromLead],
+  'hospitals.html': ['hospitals we check'],
+  'email.html': [contract.email.consentPageTitle, contract.email.unsubscribeButton, contract.address.postal],
+  'email/sent.html': [contract.email.sentTitleWeb, contract.web.backToPostings],
+  'email/confirmed.html': [contract.email.confirmedTitle, contract.web.whatYoullGetTitle, contract.pass.title],
+  'email/unsubscribe.html': [contract.web.unsubscribeTitle, contract.web.unsubscribeAction],
+  'questions.html': [contract.web.questionsIndexTitle, contract.questions.label],
+  'questions/sunnybrook-health-sciences-centre.html': ['Practice questions for Sunnybrook', contract.questions.label, contract.questions.sampleTag, `Get the pass · ${price}`],
+  'questions/mackenzie-health.html': [contract.questions.notGeneratedBadge, contract.questions.label],
+  'practice.html': [contract.questions.label, contract.questions.sourcedFromLead, contract.questions.howMadeLead],
+  'pass.html': [contract.pass.name, price, contract.pass.keepLine, contract.pass.refundText, contract.email.roundupCheckbox, `Buy the pass · ${price}`],
+  'pass/active.html': [contract.pass.activeTitleWeb, contract.pass.refundText, contract.pass.buttons.openQuestions],
+  'sign-in.html': [contract.auth.signInTitleWeb, contract.web.signInCodeSent, contract.auth.signInOnlyEmail],
+  'privacy.html': [contract.legal.draftBanner, contract.web.privacyTitle],
+  'terms.html': [contract.legal.draftBanner, contract.pass.refundText],
+};
+const FLAGGED = Object.keys(PAGES).filter((f) => !['index.html', 'p/sunnybrook.html', 'hospitals.html'].includes(f));
+
+test('a preview build has every page in the table, with its key words', () => {
+  assert.equal(preview.code, 0, preview.stderr);
+  const files = builtFiles(preview.out);
+  for (const [file, words] of Object.entries(PAGES)) {
+    assert.ok(files.includes(file), `${file} is not built`);
+    const text = plain(read(preview, file));
+    for (const word of words) assert.ok(text.includes(word), `${file}: "${word}" is missing`);
+  }
+  // a posting page and a questions page for every listing and hospital in the feed
+  const feed = JSON.parse(read(preview, 'feed/v1/postings.json'));
+  for (const p of feed.postings) assert.ok(files.includes(`p/${p.id}.html`), p.id);
+  for (const h of feed.hospitals) assert.ok(files.includes(`questions/${h.id}.html`), h.id);
+});
+
+test('every page: header, nav, main, footer, one h1, no inline style or script, a label for every control', () => {
+  for (const file of htmlFiles(preview)) {
+    const html = read(preview, file);
+    const count = (re) => (html.match(re) || []).length;
+    assert.equal(count(/<header[\s>]/g), 1, `${file}: one header`);
+    assert.ok(count(/<nav[\s>]/g) >= 1, `${file}: a nav`);
+    assert.equal(count(/<main[\s>]/g), 1, `${file}: one main`);
+    assert.equal(count(/<footer[\s>]/g), 1, `${file}: one footer`);
+    assert.equal(count(/<h1[\s>]/g), 1, `${file}: one h1`);
+    assert.doesNotMatch(html, /\sstyle\s*=/, `${file}: no style attribute`);
+    assert.doesNotMatch(html, /<style[\s>]/, `${file}: no style element`);
+    for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) assert.ok(/\ssrc="\/assets\/[a-z]+\.js"/.test(tag) || tag.includes('type="application/ld+json"'), `${file}: inline script ${tag}`);
+    assert.doesNotMatch(html, /\son[a-z]+="/, `${file}: no inline event handler`);
+    for (const [tag] of html.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
+      const id = (tag.match(/\sid="([^"]+)"/) || [])[1];
+      assert.ok(/\saria-label="[^"]+"/.test(tag) || (id && html.includes(`for="${id}"`)), `${file}: no label for ${tag}`);
+    }
+    assert.match(plain(html), /not affiliated with any hospital/, `${file}: the independence line`);
+  }
+});
+
+test('signup forms: no checkbox, and the sender, purpose, unsubscribe, contact and postal address follow each one', () => {
+  let forms = 0;
+  for (const file of htmlFiles(preview)) {
+    const html = read(preview, file);
+    for (const m of html.matchAll(/<form\b[^>]*data-signup="([a-z-]+)"[\s\S]*?<\/form>/g)) {
+      forms += 1;
+      assert.doesNotMatch(m[0], /type="checkbox"/, `${file}: a signup form has a checkbox`);
+      assert.ok(['web-home', 'web-mobile'].includes(m[1]), m[1]);
+      const after = plain(html.slice(m.index + m[0].length, m.index + m[0].length + 1500));
+      for (const need of [contract.email.consentText, 'Unsubscribe any time', contract.brand.sender, contract.address.postal, contract.brand.contactEmail, contract.web.privacyLink]) {
+        assert.ok(after.includes(need), `${file} (${m[1]}): "${need}" does not follow the form`);
+      }
+    }
+  }
+  assert.equal(forms, 2, 'the home page has the desktop form and the phone form');
+});
+
+test('the roundup checkbox on the pass page starts empty, and no page ticks a box for the reader', () => {
+  const box = read(preview, 'pass.html').match(/<input\b[^>]*id="roundup"[^>]*>/);
+  assert.ok(box, 'the roundup checkbox is on the pass page');
+  assert.match(box[0], /type="checkbox"/);
+  for (const file of htmlFiles(preview)) assert.doesNotMatch(read(preview, file), /<input\b[^>]*\schecked/, file);
+  const after = plain(read(preview, 'pass.html').split(box[0])[1].slice(0, 700));
+  for (const need of [contract.email.roundupCheckbox, contract.brand.sender, contract.address.postal, contract.brand.contactEmail]) assert.ok(after.includes(need), need);
+});
+
+test('a main build without launch has no flagged page, no link to one, no signup form and no pass card', () => {
+  assert.equal(main.code, 0, main.stderr);
+  const files = builtFiles(main.out);
+  for (const file of FLAGGED) assert.equal(files.includes(file), false, `${file} must not be built`);
+  assert.deepEqual(files.filter((f) => /^(questions|email|pass)\//.test(f) || /^assets\/(site|email|pass|signin|practice|questions)\.js$/.test(f)), []);
+  for (const file of ['index.html', 'p/sunnybrook.html', 'hospitals.html']) assert.ok(files.includes(file), file);
+  for (const file of htmlFiles(main)) {
+    const html = read(main, file);
+    assert.doesNotMatch(html, /href="\/(pass|sign-in|questions|practice|email|privacy|terms)(["/?#])/, `${file}: links to a flagged page`);
+    assert.doesNotMatch(html, /data-signup|passcard|type="email"|assets\/site\.js/, `${file}: a flagged part is on the page`);
+    assert.equal(html.includes(contract.brand.contactEmail), false, `${file}: the contact address`);
+    assert.equal(html.includes(contract.address.postal), false, `${file}: the pending postal address`);
+    assert.match(plain(html), /not affiliated with any hospital/, file);
+  }
+  const nav = read(main, 'index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
+  assert.deepEqual([...nav.matchAll(/data-nav="(\w+)"/g)].map((m) => m[1]), ['openings', 'hospitals']);
+  const full = read(preview, 'index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
+  assert.deepEqual([...full.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ['Openings', 'Hospitals', 'Practice questions', 'Pass', 'Email alerts', 'Sign in']);
+});
+
+test('design tokens: styles.css equals the contract, and a changed value fails with the property named', () => {
+  assert.deepEqual(tokenProblems(css, contract.tokens), []);
+  const drift = tokenProblems(css.replace('--yellow: #FFD60A', '--yellow: #FFD700'), contract.tokens);
+  assert.equal(drift.length, 1);
+  assert.match(drift[0], /--yellow is #FFD700 .* the contract says #FFD60A/);
+  assert.match(tokenProblems(css.replace('--radius-card: 18px;', ''), contract.tokens)[0], /--radius-card is missing/);
+  assert.match(tokenProblems(css.replace(':root {', ':root { --accent: #123456;'), contract.tokens)[0], /--accent .* is not a design token/);
+});
+
+test('red is a border and dot colour only, never a text colour (D-024)', () => {
+  assert.doesNotMatch(css, /(^|[;{\s])color\s*:\s*(var\(--red\)|#e63946)/im);
+  assert.match(css, /\.badge\.soon \{ border-color: var\(--red\); \}/);
+});
+
+test('analytics: the six pass events are allowed and carry nothing but "from"', () => {
+  const js = readFileSync(root + 'assets/analytics.js', 'utf8');
+  for (const name of contract.analytics.events) assert.match(js, new RegExp(`\\b${name}: \\[(?:'from')?\\]`), name);
+  for (const file of ['site.js', 'pass.js', 'signin.js', 'practice.js', 'email.js', 'questions.js', 'home.js', 'posting.js']) {
+    const src = readFileSync(root + 'assets/' + file, 'utf8');
+    assert.doesNotMatch(src, /track\([^)]*\b(email|address|code|token)\b/, `${file}: nothing personal goes to analytics`);
+    assert.doesNotMatch(src, /https?:\/\//, `${file}: same-origin requests only`);
+  }
+});
