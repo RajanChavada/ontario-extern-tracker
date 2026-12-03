@@ -66,7 +66,8 @@ serverTest('the mailer is the unconfigured one: nothing is sent and the route sa
   const env = freshEnv();
   const error = console.error;
   const lines = [];
-  console.error = (...args) => lines.push(args.join(' '));
+  // Node 22 prints an ExperimentalWarning the first time node:sqlite loads; that is Node talking, not the server.
+  console.error = (...args) => { const line = args.join(' '); if (!/ExperimentalWarning/.test(line)) lines.push(line); };
   try {
     const reply = await onRequest({ request: request('POST', '/api/auth/request-code', { body: { email: 'a@example.test' } }), env });
     assert.equal(reply.status, 500);
