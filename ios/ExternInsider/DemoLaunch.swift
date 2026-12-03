@@ -71,10 +71,14 @@ enum DemoLaunch {
 
     private static let names = ["EIScreen", "EIStore", "EIFeed", "EINow", "EIPush", "EIAccount"]
 
+    /// The half-typed code the sign-in-code frame shows, marked SAMPLE.
+    static var sampleCode: String? { argument("EIScreen") == "sign-in-code" ? "482" : nil }
+
     /// The value after "-EIScreen" and friends. The arguments may come in any order.
+    /// When one is given twice the last wins, so a frame's own "-EIFeed stale" overrides a common "-EIFeed v31".
     private static func argument(_ name: String) -> String? {
         let all = ProcessInfo.processInfo.arguments
-        guard let at = all.firstIndex(of: "-" + name), at + 1 < all.count, !all[at + 1].hasPrefix("-EI") else { return nil }
+        guard let at = all.lastIndex(of: "-" + name), at + 1 < all.count, !all[at + 1].hasPrefix("-EI") else { return nil }
         return all[at + 1]
     }
 

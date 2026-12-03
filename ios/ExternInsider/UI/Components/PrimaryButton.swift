@@ -4,6 +4,8 @@ import SwiftUI
 struct PrimaryButtonStyle: ButtonStyle {
     /// The 44 pt size used inside cards. It has no shadow.
     var small = false
+    /// Where the markup sets its own height, such as the 46 pt "Sign me up" beside the email box.
+    var minHeight: CGFloat?
 
     func makeBody(configuration: Configuration) -> some View {
         let radius = small ? Theme.radius.buttonSmall : Theme.radius.button
@@ -13,7 +15,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .textStyle(small ? .buttonSmall : .button)
             .foregroundStyle(Theme.navy)
             .padding(.horizontal, 14)
-            .frame(maxWidth: small ? nil : .infinity, minHeight: small ? Theme.minTap : 54)
+            .frame(maxWidth: small ? nil : .infinity, minHeight: minHeight ?? (small ? Theme.minTap : 54))
             .background {
                 ZStack {
                     if let shadow {

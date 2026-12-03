@@ -18,6 +18,8 @@ struct PostingRow: View {
     var isSample = false
     let isSaved: Bool
     let saveLabel: String
+    /// The title's line height. nil keeps the card title style's 1.25.
+    var titleLineHeight: CGFloat?
     let onOpen: () -> Void
     let onToggleSave: () -> Void
 
@@ -28,7 +30,7 @@ struct PostingRow: View {
                     Monogram(initials: initials, isSample: isSample)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title)
-                            .textStyle(.cardTitle)
+                            .textStyle(.cardTitle, lineHeight: titleLineHeight)
                             .foregroundStyle(Theme.navy)
                             .multilineTextAlignment(.leading)
                         Text(hospitalLine)

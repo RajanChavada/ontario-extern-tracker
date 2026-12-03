@@ -92,12 +92,12 @@ nonisolated struct HomeSections: Equatable, Sendable {
     var vacancies: [HomeItem] { open.filter { !$0.isPool } }
     var pools: [HomeItem] { open.filter(\.isPool) }
 
-    /// New since the last visit: newest first, postings before talent pools, then by hospital name.
+    /// New since the last visit: postings before talent pools, then newest first, then by hospital name.
     var newItems: [HomeItem] {
         open.filter(\.isNew).sorted { a, b in
+            if a.isPool != b.isPool { return !a.isPool }
             let (seenA, seenB) = (a.posting.firstSeen ?? "", b.posting.firstSeen ?? "")
             if seenA != seenB { return seenA > seenB }
-            if a.isPool != b.isPool { return !a.isPool }
             return a.hospital.name < b.hospital.name
         }
     }

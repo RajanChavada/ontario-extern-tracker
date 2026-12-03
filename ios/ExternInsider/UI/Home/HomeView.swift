@@ -26,7 +26,8 @@ struct HomeView: View {
                 if isEmpty {
                     emptyState(sections)
                 } else {
-                    checkLine(sections).padding(.bottom, 4)
+                    // The check line has a 4 pt margin under it; the stale banner that replaces it has none.
+                    checkLine(sections).padding(.bottom, sections.staleHospitals.isEmpty ? 4 : 0)
                     if !sections.isReturning, !app.saved.emailCardDismissed {
                         emailCard.padding(.top, 2).padding(.bottom, 6)
                     }
@@ -65,13 +66,14 @@ struct HomeView: View {
     }
 
     /// "All 16 hospitals checked today, oldest 7:42 a.m." A time is printed only when the feed gave one.
-    private func checkedText(_ template: String, count: Int, oldest: FeedDate?) -> AttributedString {
+    /// `emphasized` sets the day and time in bold, as the check line does; the stale banner's line is plain.
+    private func checkedText(_ template: String, count: Int, oldest: FeedDate?, emphasized: Bool = true) -> AttributedString {
         guard let oldest else { return AttributedString() }
         let isToday = oldest.day == app.today
         let when = isToday ? copy.whenToday : Contract.fill(copy.whenSince, ["date": DateText.monthDay(oldest.day)])
-        var text = Contract.styled(template, ["count": String(count), "when": when], bold: ["when"])
+        var text = Contract.styled(template, ["count": String(count), "when": when], bold: emphasized ? ["when"] : [])
         if isToday, let clock = oldest.time.flatMap(DateText.clock) {
-            text += Contract.styled(copy.checkedOldest, ["time": clock], bold: ["time"])
+            text += Contract.styled(copy.checkedOldest, ["time": clock], bold: emphasized ? ["time"] : [])
         }
         return text
     }
@@ -86,7 +88,9 @@ struct HomeView: View {
             }
             .accessibilityElement(children: .combine)
         } else {
-            Notice { Text(staleText(sections)) }
+            // CSS padding 8 12, plus the 1.5 pt border. The banner has no margin: the chips follow it directly.
+            let inset = EdgeInsets(top: 8 + Theme.border, leading: 12 + Theme.border, bottom: 8 + Theme.border, trailing: 12 + Theme.border)
+            Notice(padding: inset) { Text(staleText(sections)) }
         }
     }
 
@@ -101,7 +105,7 @@ struct HomeView: View {
         var text = Contract.bold(title) + AttributedString(" " + labels.staleBody)
         let others = sections.hospitalCount - stale.count
         if others > 0 {
-            var rest = AttributedString("\n") + checkedText(copy.checkedOthers, count: others, oldest: sections.oldestFreshCheck)
+            var rest = AttributedString("\n") + checkedText(copy.checkedOthers, count: others, oldest: sections.oldestFreshCheck, emphasized: false)
             rest.foregroundColor = Theme.muted
             text += rest
         }
@@ -122,20 +126,27 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, -10)
-                .padding(.vertical, -6)
+                .padding(.top, -4)
+                .padding(.bottom, -8)
                 .accessibilityLabel("Dismiss")
             }
             HStack(spacing: 8) {
                 EmailField(email: $email)
-                Button(Contract.shared.email.buttons.app) { signUp() }
-                    .buttonStyle(PrimaryButtonStyle(small: true))
-                    .disabled(signingUp || !EmailField.looksValid(email))
+                Button {
+                    signUp()
+                } label: {
+                    // The markup's 14 pt side padding sits inside a 2 pt border the style draws inside the button.
+                    Text(Contract.shared.email.buttons.app).padding(.horizontal, Theme.buttonBorder)
+                }
+                .buttonStyle(PrimaryButtonStyle(small: true, minHeight: 46))
+                .disabled(signingUp || !EmailField.looksValid(email))
             }
             SenderLine(privacyTitle: copy.privacyPolicy)
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 6)
-        .padding(.bottom, 10)
+        // CSS padding 6 12 10, plus the 1.5 pt border the card draws inside.
+        .padding(.horizontal, 12 + Theme.border)
+        .padding(.top, 6 + Theme.border)
+        .padding(.bottom, 10 + Theme.border)
         .card(tinted: true)
     }
 
@@ -228,6 +239,9 @@ struct HomeView: View {
                 isSample: app.feed.isSample,
                 isSaved: app.saved.isSaved(item.id),
                 saveLabel: app.saved.isSaved(item.id) ? "Saved. Tap to remove" : (item.isPool ? "Save talent pool" : "Save posting"),
+                // The rounded title is already about 19.5 pt tall, the size of the CSS 1.25 line box (19.4 pt).
+                // textStyle pads it from the plain font's height, which made each card ~0.9 pt taller than drawn.
+                titleLineHeight: 1,
                 onOpen: { app.router.push(.posting(id: item.id)) },
                 onToggleSave: { app.toggleSaved(item.id) }
             )
