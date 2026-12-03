@@ -22,6 +22,7 @@ struct PostingRow: View {
     var titleLineHeight: CGFloat?
     let onOpen: () -> Void
     let onToggleSave: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -38,10 +39,15 @@ struct PostingRow: View {
                             .foregroundStyle(Theme.muted)
                             .multilineTextAlignment(.leading)
                             .padding(.bottom, 3)
-                        HStack(spacing: 6) {
+                        // At accessibility text sizes the badges and the date stack and wrap, so the card
+                        // never grows wider than the screen.
+                        let big = dynamicTypeSize.isAccessibilitySize
+                        let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))
+                        row {
                             ForEach(badges, id: \.text) { Badge(text: $0.text, kind: $0.kind) }
                             if let when {
-                                Text(when).textStyle(.when).foregroundStyle(Theme.navy).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(when).textStyle(.when).foregroundStyle(Theme.navy)
+                                    .lineLimit(big ? nil : 1).minimumScaleFactor(big ? 1 : 0.8)
                             }
                         }
                     }

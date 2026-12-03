@@ -45,7 +45,7 @@ struct TabBar: View {
                                     RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.navy, lineWidth: Theme.border)
                                 }
                             }
-                        Text(title(tab)).textStyle(.tab)
+                        Text(title(tab)).textStyle(.tab).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(isOn ? Theme.navy : Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: Theme.minTap)
@@ -54,8 +54,12 @@ struct TabBar: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
                 .accessibilityIdentifier("tab-" + tab.rawValue)
+                // Like the system tab bar: the labels stop growing at the largest standard size, and a long
+                // press shows the large content viewer.
+                .accessibilityShowsLargeContentViewer()
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, 12)
         .padding(.top, 8)
         // The frames draw an 83 pt bar that includes the 34 pt home-indicator area, so the labels run

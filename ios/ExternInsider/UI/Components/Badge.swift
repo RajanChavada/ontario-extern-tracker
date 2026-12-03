@@ -63,6 +63,9 @@ struct Badge: View {
         .overlay(
             Capsule().strokeBorder(borderColor, style: StrokeStyle(lineWidth: Theme.border, dash: kind == .pool ? [3, 3] : []))
         )
-        .fixedSize()
+        // Full size whenever it fits. In a row too narrow (large text sizes) the label shrinks instead of
+        // pushing the screen wider than the phone.
+        .fixedSize(horizontal: false, vertical: true)
+        .minimumScaleFactor(0.5)
     }
 }
