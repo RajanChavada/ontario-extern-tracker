@@ -22,4 +22,12 @@ Evidence folder (outside the repo): `/Users/rajanchavada/Documents/startup/ei-bu
 | 14 | App foundation: logic, services and fakes, components, home screen | `c54fcc3`, `f39c1fa` | builds with 0 errors |
 | 15 | App: unit test hang fixed, the other 24 screens, UI tests | `ccccf56`, `19094fa`, `202337a`, `b7dd257`, `9170ba5`, `d598dce`, `1732632` | 16 unit and 5 UI tests pass on iOS 18.3 |
 | 16 | Fix round 1: website (4 issues from the independent check), app (priming screen) | `859266c`, `dd10597`, `6d5576b`, `3fbd191` | `web-fix1/`, `ios-final/` in the evidence folder |
-| 17 | Verification results, verification skill (saved under `docs/product/`), final report | this commit | `04-verification.md`, `05-skill-selftest.md`, `FINAL-REPORT.md` |
+| 17 | Verification results, verification skill (saved under `docs/product/`), final report | `d74d34c` | `04-verification.md`, `05-skill-selftest.md`, `FINAL-REPORT.md` |
+| 18 | Fix round 3, shared: CSS line height in `textStyle`, tab bar height, posting card padding, 16 hospitals in the sample feed, `bands.mjs` | `a948553` | `ios-fix3-r0/` (baseline), `scratch-fix3/` |
+| 19 | Skeptical second-model review of the whole diff: 1 bug fixed (full sets after the pass ends), 9 deferred, 4 rejected | `1f980c9`, `a38cad1` | `review-fix3.md` |
+| 20 | Fix round 1, five screen groups: 13 OK, 15 REVIEW, 0 FAIL (from 0, 16, 12) | `df19591`, `4371e85`, `30c4c0b`, `225a6d6`, `2e143fc` | `ios-fix3-r1/` |
+| 21 | Fix round 2, shared fixes and sample data | `fcbc948` | `ios-fix3-r2/` |
+| 22 | O-021 wiring: saved alert choices, day-before reminders, links; 4 unit tests | `768ef3b` | `AlertsWiringTests.swift` |
+| 23 | Accessibility: 44 pt targets (92 controls), VoiceOver order, largest text size; 2 fixes | `10cbb63`, `c5b1cc7` | `a11y-fix3/` |
+| 24 | Data: 5 of 12 due entries re-read and confirmed; gate still fails on the other 7 | `24941ab`, `a02ac23` | O-011 |
+| 25 | Fix round 3 report | this commit | `FIX-ROUND-3-REPORT.md` |

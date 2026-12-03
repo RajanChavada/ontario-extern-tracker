@@ -119,7 +119,7 @@ No one drove the app through first open, buy, add email, sign in on a second dev
 
 - **Contrast:** all 16 token pairs pass. Lowest text pair is 5.11:1 (needs 4.5:1). Red on paper is 3.99:1 and is used only for a border and a dot (needs 3:1).
 - **Website (10 of 13 frame pages checked):** `header`, `main` and `footer` once each, one `h1`, every control has a name, every image has `alt`. Tab order on `/`, `/pass` and `/sign-in` is sensible and every focused control shows a 2 px outline. `prefers-reduced-motion` causes no errors. The footer links were not reached in the keyboard walk.
-- **App: NOT VERIFIED.** Largest text size, 44 pt targets and VoiceOver order were not checked. Screens use text styles that follow the text-size setting, and shared buttons set a 44 pt minimum, but nobody measured.
+- **App: NOT VERIFIED at `3fbd191`.** Largest text size, 44 pt targets and VoiceOver order were not checked. Screens use text styles that follow the text-size setting, and shared buttons set a 44 pt minimum, but nobody measured. **Checked in fix round 3, see the last section.**
 
 ### X3. Build, tests, CSP, secrets (PASS)
 
@@ -154,3 +154,22 @@ No one drove the app through first open, buy, add email, sign in on a second dev
 
 - Website: 1 round (`859266c`).
 - App: 1 round, which changed one screen (`dd10597`). The cap is 3 per frame. The budget ended the loop, not the cap.
+- App, fix round 3: 2 more rounds (round 1 by five screen workers, round 2 shared fixes). Per-frame results: `FIX-ROUND-3-REPORT.md`.
+
+## Fix round 3 (2026-12-02, checked at `c5b1cc7` and `a02ac23`)
+
+Evidence: `ios-fix3-r0/` (start, offset 10), `ios-fix3-r1/`, `ios-fix3-r2/` (final), `a11y-fix3/`. Scores use `--offset-y 10 --wait 5000` (decision D-032).
+
+**App frames:** 13 OK, 15 REVIEW, 0 FAIL (at `3fbd191`: 0 OK, 16 REVIEW, 12 FAIL). Every final capture was checked for real content (dark-pixel share within 2 points of its drawing on all 28), since a blank launch screen can score about 0.18.
+
+**App accessibility (iPhone 16, iOS 18.3)**
+
+| Check | Result | How |
+|---|---|---|
+| 44 pt tap targets | PASS after 2 fixes. 92 buttons, switches and links on 8 screens measured, none under 44 pt. The email box now focuses from anywhere inside it (the text line itself is 22 pt). The alerts footer links were 18 pt tall, now 44. | UI test `testTapTargetsAreAtLeast44pt` |
+| VoiceOver order | ISSUES (O-031). Top to bottom within the page on home, posting detail, paywall, questions and settings, but the tab bar and the pinned bottom bars come before the scrolling page in the tree. | UI test `testVoiceOverOrderFollowsTheScreen`, prints each order, expected failure |
+| Largest text size (Accessibility XXXL), all 28 frames | ISSUES (O-030). Fixed: home screens ran off both edges, tab labels wrapped letter by letter. Still broken on saved tracker, posting detail headers, questions, practice set, not-generated and the paywall price card. | `capture-ios.mjs --extra "-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL"`, contact sheets read by eye: `a11y-fix3/sheets/` |
+
+**Tests:** `npm test` 267 pass. iOS: 21 unit tests and 7 UI tests pass (`xcodebuild test`, iPhone 16, iOS 18.3).
+
+**Plain `main` build:** fails only on the stale-data gate ("data last checked 2026-11-23"). 7 entries could not be re-read honestly (O-011). The gate was not changed.
