@@ -40,7 +40,7 @@ struct LockedRow: View {
     }
 }
 
-/// The word on the navy pass badge. It is the first word of the pass name in the contract, in capitals.
+/// The word on the navy pass badge. It is the last word of the pass name in the contract, in capitals.
 enum PassBadge {
     static var text: String {
         (Contract.shared.pass.name.split(separator: " ").last.map(String.init) ?? "").uppercased()
