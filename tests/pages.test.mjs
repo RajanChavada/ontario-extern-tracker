@@ -136,6 +136,31 @@ test('a main build without launch has no flagged page, no link to one, no signup
   assert.deepEqual([...full.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ['Openings', 'Hospitals', 'Practice questions', 'Pass', 'Email alerts', 'Sign in']);
 });
 
+test('a main build of real data has no SAMPLE tag; a preview of the v3.1 sample fixture still shows it', () => {
+  assert.equal(main.code, 0, main.stderr);
+  for (const file of htmlFiles(main)) {
+    assert.doesNotMatch(read(main, file), /<span class="smp">/, `${file}: a main build of real data must not draw a SAMPLE tag`);
+  }
+  // Preview of real data may tag sample question sets (preview only). The hospital listings themselves must not.
+  assert.doesNotMatch(read(preview, 'index.html'), /<span class="smp">/, 'index.html: real openings are not sample data');
+  assert.doesNotMatch(read(preview, 'hospitals.html'), /<span class="smp">/, 'hospitals.html: real hospitals are not sample data');
+  for (const file of htmlFiles(preview).filter((f) => f.startsWith('p/'))) {
+    const mainCol = read(preview, file).match(/id="posting-main"[^>]*>([\s\S]*?)<\/div>\s*(?:<div class="qside">|<\/div>\s*<\/div>\s*<\/main>)/);
+    assert.ok(mainCol, `${file}: posting column`);
+    assert.doesNotMatch(mainCol[0], /<span class="smp">/, `${file}: the posting itself is not sample data`);
+  }
+  const fixture = buildSite({ mode: 'preview', data: root + 'tests/fixtures/v31-hospitals.json', today: '2026-12-02' });
+  try {
+    assert.equal(fixture.code, 0, fixture.stderr);
+    const tag = `<span class="smp">${contract.questions.sampleTag}</span>`;
+    assert.ok(read(fixture, 'index.html').includes(tag), 'the v3.1 fixture preview shows SAMPLE on the home page');
+    const posting = builtFiles(fixture.out).find((f) => f.startsWith('p/') && f.endsWith('.html'));
+    assert.ok(posting && read(fixture, posting).includes(tag), `${posting}: the v3.1 fixture preview shows SAMPLE on a posting page`);
+  } finally {
+    rmSync(fixture.out, { recursive: true, force: true });
+  }
+});
+
 test('design tokens: styles.css equals the contract, and a changed value fails with the property named', () => {
   assert.deepEqual(tokenProblems(css, contract.tokens), []);
   const drift = tokenProblems(css.replace('--yellow: #FFD60A', '--yellow: #FFD700'), contract.tokens);

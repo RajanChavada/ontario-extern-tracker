@@ -28,7 +28,7 @@ export function passCard(c, lead, from, cls = '') {
 }
 
 // ---------------------------------------------------------------- practice-question parts
-const freeRow = (q, set, c) => `<div class="fq"><span class="ty"><span>${esc(c.questions.categories[q.category].type)}</span>${smp(c, set.sample)}</span><p class="q">${esc(q.prompt)}</p><p class="from">${esc(c.questions.sourcedFromLead)} ${esc(q.from.note)}</p></div>`;
+const freeRow = (q, set, c) => `<div class="fq"><span class="ty"><span>${esc(c.questions.categories[q.category].type)}</span>${smp(c, set.sample === true)}</span><p class="q">${esc(q.prompt)}</p><p class="from">${esc(c.questions.sourcedFromLead)} ${esc(q.from.note)}</p></div>`;
 const lockedRows = (set, c) => set.locked.map((r) => { const cat = c.questions.categories[r.category]; return `<div><span class="lk">${icon('lock')}</span><span class="t">${esc(cat.locked)}<small>${esc(fill(c.questions.lockedMore, { count: r.count, unit: cat.unit[r.count === 1 ? 0 : 1] }))}</small></span><span class="badge pass">${esc(c.web.passBadges.pass)}</span></div>`; }).join('');
 const sourcesLine = (sources, c, sample, cls = '', extra = '', short = '') => `<p class="disc${cls}"><b>${esc(c.questions.sourcedFromLead)}</b> ${short ? `<span class="d-only">` : ''}${sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}.${short ? `</span><span class="m-only">${esc(short)}</span>` : ''} ${smp(c, sample, c.web.sampleLinks)}${extra}</p>`;
 const howMade = (c, hospital, cls = '', id = '') => `<p class="disc${cls}"${id ? ` id="${id}"` : ''}><b>${esc(c.questions.howMadeLead)}</b> ${esc(fill(c.questions.howMade, { hospital }))}</p>`;
@@ -49,7 +49,7 @@ export function postingQuestionsCard(p, h, { contract: c, questions, flags }) {
   return `<div class="w-card passcard qfull" data-question-set="${esc(set.id)}">
           <div class="between mb10"><h3>${esc(W.nav.questions)}</h3><span class="badge">${esc(fill(W.freeOf, { free, total: set.total }))}</span></div>
           <div class="plabel">${esc(Q.label)}<small>${esc(fill(W.generatedOn, { date: made }))} ${esc(fill(W.setSummaryPosting, { total: set.total, free, locked }))}</small></div>
-          ${sourcesLine(set.sources, c, set.sample, ' mt10')}
+          ${sourcesLine(set.sources, c, set.sample === true, ' mt10')}
           <div class="lab"><span>${esc(fill(W.freeSampleOf, { free, total: set.total }))}</span></div>
           <div class="fqs">${set.free.map((q) => freeRow(q, set, c)).join('')}</div>
           <div class="lab"><span>${esc(fill(W.lockedLab, { count: locked }))}</span></div>
@@ -90,7 +90,7 @@ function hospitalQuestions(h, sets, { contract: c, flags }) {
   const made = dateLong(sets.map((s) => s.generatedOn).sort().pop());
   const read = dateLong(sets.flatMap((s) => s.sources.map((x) => x.fetched_on)).sort().pop());
   const setsText = `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`;
-  const sample = sets.some((s) => s.sample);
+  const sample = sets.some((s) => s.sample === true);
   const lockBadge = `<span class="row"><span class="lk">${icon('lock')}</span><span class="badge pass">${esc(W.passBadges.pass)}</span></span>`;
   const setRow = (s) => `<tr><td class="role">${s.scope === 'posting' ? `<a class="link" href="/p/${esc(s.postingId)}">${esc(s.title)}</a>` : esc(s.title)}<br><span class="small muted fw4">${esc(s === wide ? W.setShownAbove : W.setOnPosting)}</span></td><td><b>${s.total}</b></td><td><b>${s.free.length}</b></td><td><b>${lockedTotal(s)}</b></td><td class="small">${esc(lockedLine(s.locked))}</td><td>${lockBadge}</td></tr>`;
   const listRow = (s) => `<a href="${s.scope === 'posting' ? `/p/${esc(s.postingId)}` : flags.pass ? '/pass?from=locked_row' : '#how-made'}"><span class="lk">${icon('lock')}</span><span class="t">${esc(s === wide ? W.setHospitalWide.charAt(0).toUpperCase() + W.setHospitalWide.slice(1) : fill(W.setPostingLabel, { unit: s.title.split(', ').pop() }))}: ${lockedTotal(s)} locked<small>${esc(lockedLine(s.locked))}</small></span><span class="badge pass">${esc(W.passBadges.pass)}</span></a>`;
@@ -136,7 +136,7 @@ function questionsIndexPage({ contract: c, feed, questions, flags }) {
   const withSets = feed.hospitals.map((h) => ({ h, sets: questions.sets.filter((s) => s.hospitalId === h.id) }));
   const cards = withSets.filter((x) => x.sets.length).map(({ h, sets }) => {
     const total = sum(sets, (s) => s.total); const free = sum(sets, (s) => s.free.length);
-    return `<div class="w-card"><h3><a class="link" href="/questions/${esc(h.id)}">${esc(fill(W.questionsFor, { hospital: h.short_name }))}</a> ${smp(c, sets.some((s) => s.sample))}</h3><p>${esc(fill(W.generatedOn, { date: dateLong(sets.map((s) => s.generatedOn).sort().pop()) }))} ${esc(fill(W.setsSummary, { total, sets: `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`, free, locked: total - free }))}</p>${sourcesLine(uniqueSources(sets), c, sets.some((s) => s.sample), ' mt8')}</div>`;
+    return `<div class="w-card"><h3><a class="link" href="/questions/${esc(h.id)}">${esc(fill(W.questionsFor, { hospital: h.short_name }))}</a> ${smp(c, sets.some((s) => s.sample === true))}</h3><p>${esc(fill(W.generatedOn, { date: dateLong(sets.map((s) => s.generatedOn).sort().pop()) }))} ${esc(fill(W.setsSummary, { total, sets: `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`, free, locked: total - free }))}</p>${sourcesLine(uniqueSources(sets), c, sets.some((s) => s.sample === true), ' mt8')}</div>`;
   }).join('');
   const none = withSets.filter((x) => !x.sets.length);
   const body = `<div class="w-page">

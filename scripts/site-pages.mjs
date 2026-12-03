@@ -393,7 +393,7 @@ export function renderHospitals({ feed, today, contract: c, flags }) {
     const text = `${mine.length} listed, ${open} open`;
     const link = flags.questions ? `<a class="link" href="/questions/${esc(h.id)}">${esc(W.nav.questions)}</a>` : '';
     return {
-      tr: `<tr><td class="role">${esc(h.name)} ${smp(c, feed.sample)}</td><td>${esc(h.city || '')}</td><td>${esc(text)}</td><td class="muted">${esc(checkedShort(h.last_checked, today))}</td><td>${link}</td></tr>`,
+      tr: `<tr><td class="role">${esc(h.name)} ${smp(c, feed.sample === true)}</td><td>${esc(h.city || '')}</td><td>${esc(text)}</td><td class="muted">${esc(checkedShort(h.last_checked, today))}</td><td>${link}</td></tr>`,
       m: `<a class="mrow" href="/p/${esc(mine[0].p.id)}"><span class="t">${esc(h.name)}<small>${esc(h.city || '')} · ${esc(text)} · checked ${esc(checkedShort(h.last_checked, today).toLowerCase())}</small></span></a>`,
     };
   });

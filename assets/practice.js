@@ -20,7 +20,7 @@ async function load() {
 }
 
 const card = (q, set, corner) => `<div class="card qcard" data-cat="${esc(q.category)}">
-  <div class="between"><span class="badge">${esc(Q.categories[q.category].type.toUpperCase())}</span><span class="row"><span class="tiny muted">${esc(corner)}</span>${set.sample ? `<span class="smp">${esc(Q.sampleTag)}</span>` : ''}</span></div>
+  <div class="between"><span class="badge">${esc(Q.categories[q.category].type.toUpperCase())}</span><span class="row"><span class="tiny muted">${esc(corner)}</span>${set.sample === true ? `<span class="smp">${esc(Q.sampleTag)}</span>` : ''}</span></div>
   <p class="q">${esc(q.prompt)}</p>
   <p class="ex"><b>${esc(W.practiceExercise)}</b> ${esc(Q.formats[q.format].exercise)}</p>
   <p class="from">${esc(Q.sourcedFromLead)} ${esc(q.from.note)}</p>
@@ -39,7 +39,7 @@ load().then(async ({ set, full }) => {
   $('set-title').textContent = fill(W.practiceSetTitle, { title: set.title });
   document.title = `${fill(W.practiceSetTitle, { title: set.title })} · ${C.brand.name}`;
   $('set-crumb').innerHTML = ` › ${esc(hospital ? hospital.name : set.hospitalId)} › <a class="link" href="/questions/${esc(set.hospitalId)}">${esc(W.nav.questions)}</a> › ${esc(set.title)}`;
-  $('set-sample').hidden = $('set-sample-links').hidden = !set.sample;
+  $('set-sample').hidden = $('set-sample-links').hidden = set.sample !== true;
   $('set-meta').textContent = `${fill(W.generatedOn, { date: dateLong(set.generatedOn) })}${checked ? ` ${fill(W.postingLastChecked, { when: checked })}` : ''} ${full ? fill(W.setSummaryOpen, { total }) : fill(W.setSummaryPosting, { total, free: list.length, locked: total - list.length })}`;
   $('set-sources').innerHTML = `${set.sources.map((s) => `<a class="link" href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}.`;
   $('set-questions').innerHTML = list.map((q, i) => card(q, set, full ? fill(W.practiceOf, { n: i + 1, total }) : Q.freeSample)).join('');

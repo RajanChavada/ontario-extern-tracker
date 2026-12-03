@@ -14,7 +14,8 @@ const ICONS = {
   doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', chat: 'M4 5h16v11H10l-5 4v-4H4z',
 };
 export const icon = (name, cls = '') => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
-export const smp = (c, on = true, text = c.questions.sampleTag) => (on ? `<span class="smp">${esc(text)}</span>` : '');
+// The live feed omits `sample`; only a literal true may draw the tag (a default of true marked every real row).
+export const smp = (c, on, text = c.questions.sampleTag) => (on === true ? `<span class="smp">${esc(text)}</span>` : '');
 
 // ---------------------------------------------------------------- dates. A time is printed only when the feed has one.
 const utc = (iso, options) => { const [y, m, d] = iso.split('-').map(Number); return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...options }).format(new Date(Date.UTC(y, m - 1, d))); };
@@ -71,7 +72,7 @@ const tags = (r) => [r.group, r.isNew && r.group === 'open' ? 'new' : '', r.soon
 function tableRow(r, feed, today, c) {
   const { p, h, st } = r;
   const L = c.feed.labels;
-  const hospital = `<td>${esc(h.name)} ${smp(c, feed.sample)}</td>`;
+  const hospital = `<td>${esc(h.name)} ${smp(c, feed.sample === true)}</td>`;
   const title = `<a href="/p/${esc(p.id)}">${esc(p.title)}</a>`;
   const checked = `<td class="muted">${esc(checkedShort(p.last_checked, today))}</td>`;
   if (r.group === 'closed') return `<tr class="closed" data-posting="${esc(p.id)}" data-tags="closed">${hospital}<td class="role">${title}</td><td>${esc(L.statuses.closed.charAt(0) + L.statuses.closed.slice(1).toLowerCase())}${p.closes_on ? ' ' + esc(dayShort(p.closes_on)) : ''}</td>${checked}<td>${esc(L.closedAction)}</td></tr>`;
@@ -91,7 +92,7 @@ function tableRow(r, feed, today, c) {
 function mobileRow(r, feed, c) {
   const { p, h, st } = r;
   const L = c.feed.labels;
-  const sample = smp(c, feed.sample);
+  const sample = smp(c, feed.sample === true);
   const row = (cls, title, small, badge) => `<a class="mrow${cls}" href="/p/${esc(p.id)}" data-tags="${tags(r)}"><span class="t">${title}<small>${esc(h.short_name)} · ${esc(small)}</small></span><span class="rstack">${badge}${sample}</span></a>`;
   if (r.group === 'closed') return row(' is-closed', `<s>${esc(p.title)}</s>`, p.closes_on ? `closed ${dayShort(p.closes_on)}` : L.statuses.closed.toLowerCase(), `<span class="badge closed">${esc(L.statuses.closed)}</span>`);
   if (r.group === 'unconfirmed') return row('', esc(p.title), L.statuses.unconfirmed.toLowerCase(), '');
@@ -155,7 +156,7 @@ export function homePeek(feed, today, c) {
   const summary = [posts ? count(posts, 'posting', 'postings') : '', pools ? count(pools, 'talent pool', 'talent pools') : ''].filter(Boolean).join(' · ');
   const row = (r) => `<a class="peek-row" href="/p/${esc(r.p.id)}"><span class="mono">${esc(r.h.initials)}</span><span class="t"><b>${esc(r.p.title)}</b><br><span class="small muted">${esc(r.h.short_name)} · ${esc(r.p.closes_on ? `closes ${monthDay(r.p.closes_on)}` : L.poolNoClosing)}</span></span>${
     r.group === 'pools' ? `<span class="rstack"><span class="badge pool">${esc(L.types.talent_pool)}</span>${r.isNew ? `<span class="badge">${esc(added(r.p, c))}</span>` : ''}</span>` : r.isNew ? `<span class="badge new">${esc(L.new)}</span>` : ''}</a>`;
-  return `<div class="card peek"><div class="between peek-head"><span class="row"><b class="rd peek-title"><mark>${esc(fresh.length ? c.web.peekNew : c.web.peekNext)}</mark></b>${smp(c, feed.sample)}</span><span class="small muted">${esc(summary)}</span></div>${shown.map(row).join('')}<p class="small muted peek-foot">${esc(checkLine(feed, today, c))}</p></div>`;
+  return `<div class="card peek"><div class="between peek-head"><span class="row"><b class="rd peek-title"><mark>${esc(fresh.length ? c.web.peekNew : c.web.peekNext)}</mark></b>${smp(c, feed.sample === true)}</span><span class="small muted">${esc(summary)}</span></div>${shown.map(row).join('')}<p class="small muted peek-foot">${esc(checkLine(feed, today, c))}</p></div>`;
 }
 
 /**
@@ -198,7 +199,7 @@ export function postingMain(p, h, feed, today, c, { cal = '', contact = '' } = {
   const source = `<p class="muted psource">${https ? `${esc(W.source)} <a class="link strong" href="${esc(p.source_url)}" rel="noopener">${esc(shown)}</a>. ` : ''}${esc(fill(L.lastChecked, { when: '' }))}<b class="navy">${esc(checkedLong(p.last_checked, today))}</b>. ${esc(L.finalWord)}${contact ? ` <a class="link" href="${esc(contact)}">${esc(W.tellUs)}</a>` : ''}</p>`;
   return `${stale}<div class="row phosp"><span class="mono">${esc(h.initials)}</span><span><b>${esc(h.name)}</b><br><span class="small muted">${esc(h.city || '')}${p.unit ? `<span class="d-only"> · ${esc(p.unit)}</span>` : ''}</span></span></div>
           <h1 class="w-h1 ptitle">${esc(p.title)}</h1>
-          <div class="row">${isNew ? `<span class="badge new">${esc(L.new)}</span>` : ''}${typeBadge}${smp(c, feed.sample)}</div>
+          <div class="row">${isNew ? `<span class="badge new">${esc(L.new)}</span>` : ''}${typeBadge}${smp(c, feed.sample === true)}</div>
           ${box}
           ${action}${links}
           ${facts ? `<div class="facts pfacts">${facts}</div>` : ''}
