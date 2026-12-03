@@ -1,0 +1,203 @@
+{
+  "id": "general-behavioural-star",
+  "scope": "general",
+  "title": "Behavioural questions (STAR)",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "star",
+      "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result",
+      "title": "Situation, task, action, result - Wikipedia",
+      "fetched_on": "2026-12-03",
+      "label": "the STAR interview method"
+    },
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+      "id": "extern-guide",
+      "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+      "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+      "fetched_on": "2026-12-03",
+      "label": "our public guide to the clinical extern role"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you worked as part of a team to get something important done. What was your part?",
+      "tips": [
+        "Pick one clear example from a placement, a job, school or volunteering.",
+        "Spend most of your answer on what you did, not on what the team did.",
+        "Say how you shared information or asked for help along the way.",
+        "End with the result and one thing you learned about working on a team."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Describe a time you got feedback that was hard to hear. What did you do with it?",
+      "tips": [
+        "Choose real feedback about a skill or habit, not a tiny or made-up issue.",
+        "Show that you listened and thanked the person, even if it stung.",
+        "Explain the specific change you made after the feedback.",
+        "Say how you checked that the change worked, such as asking for feedback again."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (giving and accepting feedback)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you made a mistake. How did you handle it?",
+      "tips": [
+        "Choose a real mistake you can talk about calmly, ideally one where no one was harmed.",
+        "Say that you told the right person right away, such as your preceptor or instructor.",
+        "Do not blame others. Own your part clearly.",
+        "Explain what you changed so it would not happen again."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (owning and reporting errors)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you had several things due at once. How did you decide what to do first?",
+      "tips": [
+        "Name the competing tasks and what was at stake with each one.",
+        "Explain how you ranked them, such as by safety, urgency or who was waiting on you.",
+        "Mention if you asked for help or told someone a task would be late.",
+        "End with the outcome and what you would do the same way or differently."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Describe a time plans changed suddenly and you had to adapt. What did you do?",
+      "tips": [
+        "Set the scene briefly: what changed and why it mattered.",
+        "Focus on the steps you took to adjust, in order.",
+        "Show that you stayed calm and kept others informed.",
+        "Finish with the result and what the experience taught you."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you helped someone who was upset or worried. What did you say and do?",
+      "tips": [
+        "This can be a patient, a family member, a customer or a classmate.",
+        "Describe how you listened before you responded.",
+        "Say how you showed respect and protected the person's privacy and dignity.",
+        "If the concern was beyond what you could fix, say who you brought in.",
+        "End with how the person was doing afterwards."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (respect, empathy and compassion)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you were asked to do something you did not feel ready to do. What happened?",
+      "tips": [
+        "Show that you recognized the limit of your knowledge or training.",
+        "Explain how you said so politely and asked for guidance or supervision.",
+        "Mention how you learned the skill properly afterwards, if it was part of your role.",
+        "Make clear that safety came before wanting to look capable."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (working within your knowledge and skill)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Describe a time you went out of your way to make someone's experience better.",
+      "tips": [
+        "Pick a small, concrete act. You do not need a dramatic story.",
+        "Explain what you noticed that made you act.",
+        "Keep the story within your role. Good care never means doing tasks outside your role, even ones you learned on placement.",
+        "Share how the person responded and what it meant to you."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a stressful day. How did you keep your work on track and look after yourself?",
+      "tips": [
+        "Describe the pressure honestly but briefly.",
+        "Focus on what you did in the moment to stay organized and safe.",
+        "Mention a healthy habit you use to recover, such as rest, exercise or talking to someone.",
+        "Show that you know when to ask for support."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you had to learn a new skill quickly. How did you go about it?",
+      "tips": [
+        "Name the skill and why you needed to learn it fast.",
+        "Explain your steps, such as watching, asking questions, practising with supervision and getting feedback.",
+        "Show that you checked your understanding before doing it on your own.",
+        "Connect it to how you would learn the routines of a new unit as an extern."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "our guide to the extern role (learning on the job under supervision)"
+      },
+      "free": false
+    }
+  ]
+}

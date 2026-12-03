@@ -1,0 +1,209 @@
+{
+  "id": "general-motivation-fit",
+  "scope": "general",
+  "title": "Why this hospital, this unit and you",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "extern-guide",
+      "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+      "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+      "fetched_on": "2026-12-03",
+      "label": "our public guide to the clinical extern role"
+    },
+    {
+      "id": "ontario-health",
+      "url": "https://www.ontariohealth.ca/news/enhanced-extern-program",
+      "title": "Building Tomorrow's Health Care Teams Through the Enhanced Extern Program | Ontario Health",
+      "fetched_on": "2026-12-03",
+      "label": "the Enhanced Extern Program page from Ontario Health"
+    },
+    {
+      "id": "star",
+      "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result",
+      "title": "Situation, task, action, result - Wikipedia",
+      "fetched_on": "2026-12-03",
+      "label": "the STAR interview method"
+    },
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Tell us about yourself.",
+      "tips": [
+        "Keep it to about a minute: where you are in your program, what drew you to nursing, and why this role.",
+        "Mention one or two placements or experiences that shaped you.",
+        "Link your story to the unit or the kind of care named in the posting.",
+        "Leave out personal details that are not about the job."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "our guide to the clinical extern role"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Why do you want to be a clinical extern?",
+      "tips": [
+        "Show that you know what the role is: paid work as an unregulated care provider, under the supervision of regulated staff.",
+        "Explain what you hope to learn and how it fits your goals as a future nurse.",
+        "Give a real reason, such as a placement that made you want more time on a unit.",
+        "Mention what you can offer the team, not only what you will gain."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "our guide to what a clinical extern is"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you balanced school with work or other commitments. How did you manage?",
+      "tips": [
+        "Name your commitments and what made the balance hard.",
+        "Explain the tools you used, such as a calendar, planning ahead or saying no.",
+        "Show that you told people early when a conflict came up.",
+        "Connect it to how you would handle extern shifts alongside your program."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Why this hospital?",
+      "tips": [
+        "Before the interview, read the hospital's own website: its mission, values and programs.",
+        "Name one or two specific things that connect to you, rather than general praise.",
+        "Link those things to what you want to learn as an extern.",
+        "Be honest. If you want to learn in a busy, varied setting, it is fine to say so."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "our guide to the extern role (each hospital posts its own job)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Why this unit, or this type of care?",
+      "tips": [
+        "Re-read the posting so you know the unit or area it names.",
+        "Share a placement or experience that sparked your interest in this kind of care.",
+        "If you are open to other units, say so, and explain what you would bring to any team.",
+        "Show that you understand, in general terms, the pace and the patients of this kind of unit."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "our guide to the extern role (each hospital posts its own job)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "What do you hope to learn as an extern?",
+      "tips": [
+        "Name two or three concrete things, such as time management, teamwork or talking with patients.",
+        "Connect them to how you want to practise as a future nurse.",
+        "Show that you know you will learn within the extern role, under supervision.",
+        "Say how you will ask for feedback and reflect on what you learn."
+      ],
+      "from": {
+        "source": "ontario-health",
+        "note": "Ontario Health's description of the extern program (experience that builds on your training)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "What strengths would you bring to our team?",
+      "tips": [
+        "Pick two or three strengths and back each one with a short example.",
+        "Choose strengths that matter on a unit, such as reliability, staying calm under pressure or kindness.",
+        "Avoid a long list of adjectives. A real example is more convincing.",
+        "Link your strengths to what the posting asks for."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "What is one area you are still working to improve?",
+      "tips": [
+        "Pick a real area, such as speaking up in groups or time management.",
+        "Explain what you are already doing about it.",
+        "Show progress with a short example.",
+        "Keep it honest and brief, then move on."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (self-reflection and continuous learning)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "How would you fit extern shifts around your school schedule?",
+      "tips": [
+        "Know the availability the posting asks for before the interview.",
+        "Be honest about when you can and cannot work.",
+        "Show that you have a plan for exams and placements, and would give early notice of any conflict.",
+        "Mention how you protect your rest, so you are safe and alert on shift."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "our guide to the extern role (availability differs by posting)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Where do you see yourself after you graduate?",
+      "tips": [
+        "Share a real goal, such as starting your nursing career in an area you enjoyed.",
+        "Explain how working as an extern helps you get there.",
+        "It is fine not to know your final specialty yet. Show curiosity and commitment instead.",
+        "Only say you hope to stay with the hospital if that is true for you."
+      ],
+      "from": {
+        "source": "ontario-health",
+        "note": "Ontario Health's description of the extern program (a first step toward a health care career)"
+      },
+      "free": false
+    }
+  ]
+}
