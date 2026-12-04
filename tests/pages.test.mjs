@@ -127,7 +127,7 @@ test('a main build without launch has no flagged page, no link to one, no signup
     assert.doesNotMatch(html, /href="\/(pass|sign-in|questions|practice|email|privacy|terms)(["/?#])/, `${file}: links to a flagged page`);
     assert.doesNotMatch(html, /data-signup|passcard|type="email"|assets\/site\.js/, `${file}: a flagged part is on the page`);
     assert.equal(html.includes(contract.brand.contactEmail), false, `${file}: the contact address`);
-    assert.equal(html.includes(contract.address.postal), false, `${file}: the pending postal address`);
+    for (const gone of ['Agosto', 'L7A', '5B1']) assert.equal(html.includes(gone), false, `${file}: must not show "${gone}"`);
     assert.match(plain(html), /not affiliated with any hospital/, file);
   }
   const nav = read(main, 'index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];

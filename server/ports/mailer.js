@@ -1,5 +1,5 @@
 // Email templates and the fake mailer. There is no real mailer: nothing in this repo sends email.
-// Every message ends with who sent it, why, how to reach us and the postal address, all from the contract.
+// Every message ends with who sent it, why and how to reach us (no street address), all from the contract.
 import { contract } from '../contract.js';
 
 const { brand, address, email: list, auth } = contract;
@@ -67,7 +67,6 @@ export function renderMail(template, data) {
     `Sent by ${brand.sender} (${brand.site}).`,
     m.purpose,
     `Contact: ${brand.contactEmail}`,
-    `Mailing address: ${address.postal}`,
     `${brand.independentShort}.`,
   ];
 

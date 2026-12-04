@@ -105,9 +105,9 @@ final class AppModel {
         return fullSets.first { $0.id == id } ?? questionsClient.bundled()?.sets.first { $0.id == id }
     }
 
-    /// Email signup forms show only once web accounts are open and the full postal address is in the contract,
-    /// because every signup form must show the sender's mailing address.
-    var emailSignupOpen: Bool { account.isAvailable && !Contract.shared.address.pending }
+    /// Email signup forms show only once web accounts are open (the signup API is off until then).
+    /// The owner chose not to publish a mailing address, so the form no longer waits for one.
+    var emailSignupOpen: Bool { account.isAvailable }
 
     /// The interview guide. nil without an active pass.
     var guide: InterviewGuide? { hasPass ? questionsClient.bundled()?.guide : nil }

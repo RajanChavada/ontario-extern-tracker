@@ -31,7 +31,7 @@ struct EmailField: View {
     }
 }
 
-/// The line that sits under every email form: what will be sent, who sends it, the postal address and the contact.
+/// The line that sits under every email form: what will be sent, who sends it and the contact.
 /// All of it comes from the contract. The privacy link shows only when this build has a site address.
 struct SenderLine: View {
     /// False where the consent sentence is already shown beside a checkbox.

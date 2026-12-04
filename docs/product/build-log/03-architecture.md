@@ -177,7 +177,7 @@ docs/DESIGN.md (v0.4)   docs/product/BUILD.md   .dev.vars.example
   "brand": { "name": "Extern Insider", "site": "ontarioexterns.ca", "sender": "Rajan Chavada, Extern Insider",
              "contactEmail": "RajanChavada111@gmail.com",
              "independentLine": "…independent tracker… not affiliated with any hospital…" },
-  "address": { "postal": "[postal address pending: street line needed, postal code L7A 5B1]", "pending": true },
+  "address": { "postal": "", "pending": false },
   "legal":   { "draft": true },
   "pass": {
     "name": "Extern Insider Pass",
@@ -609,7 +609,7 @@ CREATE TABLE consent_records (
 - **Double opt-in.** `signup` stores a `pending` subscriber and a consent record, and hands the `Mailer` a confirmation message. Nobody is `confirmed` until `confirmSignup` receives the token. The emailed link opens `/email/confirmed?t=…`, a static page whose script posts the token. A link scanner that only fetches the URL confirms nothing.
 - **Consent record.** Time, the exact text and its version, the form used, and the address. No IP address is stored: the confirm click already proves control of the address, and the law does not ask for an IP. Rate limiting uses a hashed IP that expires with its window. See D-012.
 - **Unsubscribe.** Every list email carries a link to `/email/unsubscribe?t=…` and the `List-Unsubscribe` and `List-Unsubscribe-Post` headers. `unsubscribe` works without sign-in and can be called twice.
-- **Under every form:** the consent text, the sender, the postal address, the contact address and a Privacy Policy link, all from the contract.
+- **Under every form:** the consent text, the sender, the contact address and a Privacy Policy link, all from the contract.
 - **Independence.** Buying never calls `signup`. Subscribing never touches entitlements. `deleteAccount` also marks the email `unsubscribed`.
 - **Mailer port.** `Mailer.send({ to, template, data }) => Promise<void>`. Templates: `confirm-signup`, `sign-in-code`, `roundup`. Each has plain text and HTML with the footer. Only `FakeMailer` (an array in memory) exists. Nothing is sent.
 - **Postal address.** `address.pending` is true. A `main` build with signup on fails with a message naming the missing street line.
@@ -943,7 +943,7 @@ Behaviour, not internals. Each line is a test that fails if the rule breaks.
 - A new signup is `pending`. Only the token confirms it. The consent record holds time, text, version and surface, and no IP.
 - Unsubscribe works without a session and twice in a row.
 - Buying creates no subscriber. Subscribing creates no entitlement.
-- Every signup form is followed by sender, purpose, unsubscribe, contact and postal address.
+- Every signup form is followed by sender, purpose, unsubscribe and contact.
 - A `main` build with `EI_LAUNCH=1` fails while the postal address is pending, and the message names the street line.
 
 **Honesty lint** (`tests/honesty.test.mjs`, `HonestyTests.swift`), over every built page (preview build) and every Swift string literal

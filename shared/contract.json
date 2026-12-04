@@ -12,8 +12,8 @@
     "heroLead": "A free tracker. One list of public extern postings, with the closing dates each hospital published and a link to the hospital's own posting."
   },
   "address": {
-    "postal": "[postal address pending: street line needed, postal code L7A 5B1]",
-    "pending": true
+    "postal": "",
+    "pending": false
   },
   "legal": {
     "draft": true,
@@ -212,7 +212,7 @@
     "consentPageCards": [
       {
         "title": "Who is emailing you",
-        "body": "Rajan Chavada, who runs Extern Insider, {postal}. Contact: {contactEmail}. We are independent and not part of any hospital."
+        "body": "Rajan Chavada, who runs Extern Insider. Contact: {contactEmail}. We are independent and not part of any hospital."
       },
       {
         "title": "What we send",

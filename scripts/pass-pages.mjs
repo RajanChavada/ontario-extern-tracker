@@ -323,7 +323,7 @@ const sentBy = (c) => `${esc(c.web.sentBy)} ${senderLine(c)}. ${esc(c.web.notSen
 
 function emailPage({ contract: c, flags }) {
   const E = c.email;
-  const text = (t) => esc(fill(t, { postal: c.address.postal, contactEmail: c.brand.contactEmail }));
+  const text = (t) => esc(fill(t, { contactEmail: c.brand.contactEmail }));
   const [last, ...firstFour] = [...E.consentPageCards].reverse();
   const body = `<div class="w-page">
     <h1 class="w-h1">${esc(E.consentPageTitle)}</h1>
@@ -401,7 +401,7 @@ function unsubscribePage({ contract: c, flags }) {
 
 // ---------------------------------------------------------------- draft legal pages (owner and a lawyer must review)
 function legalPage(kind, { contract: c, flags }) {
-  const who = `${c.brand.sender}, ${c.address.postal}. Contact: ${c.brand.contactEmail}.`;
+  const who = `${c.brand.sender}. Contact: ${c.brand.contactEmail}.`;
   const sections = kind === 'privacy' ? [
     ['Who we are', `Extern Insider is run by ${who} We are independent and not part of any hospital.`],
     ['Reading the list', 'You can read every posting without an account. We count visits and clicks with Umami, which sets no cookies and stores nothing that identifies you.'],

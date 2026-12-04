@@ -33,7 +33,7 @@ serverTest('a new signup is pending, and one confirmation mail goes out with bot
   assert.equal(message.to, EMAIL);
   assert.ok(message.text.includes(message.data.confirmUrl) && message.text.includes(message.data.unsubscribeUrl));
   assert.ok(message.text.includes(contract.email.consentText));
-  assert.ok(message.text.includes(contract.brand.sender) && message.text.includes(contract.brand.contactEmail) && message.text.includes(contract.address.postal));
+  assert.ok(message.text.includes(contract.brand.sender) && message.text.includes(contract.brand.contactEmail));
   assert.ok(!JSON.stringify(row).includes(mailedToken(h, 'confirmed')), 'the confirm token is stored only as a hash');
 });
 

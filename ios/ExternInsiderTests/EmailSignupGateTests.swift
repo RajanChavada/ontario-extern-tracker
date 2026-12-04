@@ -4,7 +4,7 @@ import Testing
 
 /// App Review (2.1) must never meet an email form that cannot work. The three signup forms (home card, Alerts, the
 /// notification screen) all show only when `emailSignupOpen` is true. It needs the website's accounts to be open
-/// (the signup API is off until then) and a real postal address in the contract.
+/// (the signup API is off until then). The owner chose not to publish a mailing address, so none is required.
 @MainActor
 private func makeApp(account: FakeAccount) throws -> AppModel {
     let defaults = try #require(UserDefaults(suiteName: "email-gate-\(UUID().uuidString)"))
@@ -24,9 +24,19 @@ private func makeApp(account: FakeAccount) throws -> AppModel {
 }
 
 @MainActor
-@Test func emailSignupStaysHiddenWhileThePostalAddressIsPending() throws {
-    #expect(Contract.shared.address.pending, "the postal address is still a placeholder")
+@Test func emailSignupOpensWithTheApiAndNeedsNoMailingAddress() throws {
+    #expect(Contract.shared.address.postal.isEmpty, "no mailing address is published")
     let app = try makeApp(account: FakeAccount(.none, available: true))
     #expect(app.account.isAvailable)
-    #expect(!app.emailSignupOpen, "a signup form must show the sender's address, so it stays hidden")
+    #expect(app.emailSignupOpen, "the form waits for the API, not for an address")
+}
+
+@Test func theSenderLineOmitsAnEmptyPostalAddressWithoutADanglingComma() {
+    let line = Contract.shared.senderLine
+    #expect(line == "\(Contract.shared.brand.sender) · \(Contract.shared.brand.contactEmail)")
+    #expect(!line.contains(", ·"))
+    #expect(!line.contains(",,"))
+    for gone in ["Agosto", "L7A", "5B1", "postal address pending"] {
+        #expect(!line.contains(gone))
+    }
 }

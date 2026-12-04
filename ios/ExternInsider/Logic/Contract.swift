@@ -142,8 +142,11 @@ nonisolated extension Contract {
         }
     }
 
-    /// The sender line that sits under every email form: sender, postal address, contact email.
+    /// The sender line that sits under every email form: sender, contact email. The postal part is left out
+    /// while address.postal is empty (the owner chose not to publish a mailing address), with no dangling comma.
     var senderLine: String {
-        "\(brand.sender), \(address.postal) · \(brand.contactEmail)"
+        let postal = address.postal.trimmingCharacters(in: .whitespacesAndNewlines)
+        let sender = postal.isEmpty ? brand.sender : "\(brand.sender), \(postal)"
+        return "\(sender) · \(brand.contactEmail)"
     }
 }
