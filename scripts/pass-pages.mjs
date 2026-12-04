@@ -465,13 +465,13 @@ function unsubscribePage({ contract: c, flags }) {
 }
 
 // ---------------------------------------------------------------- draft legal pages (owner and a lawyer must review)
-function legalPage(kind, { contract: c, flags }) {
+function legalPage(kind, { contract: c, flags, heatmap }) {
   const who = `${c.brand.sender}, ${c.address.postal}. Contact: ${c.brand.contactEmail}.`;
   if (kind === 'privacy') {
     const body = `<div class="w-page prose">
     <h1 class="w-h1">${esc(c.web.privacyTitle)}</h1>
     <p class="muted">Last updated ${esc(PRIVACY_UPDATED)}</p>
-    ${privacySections({ contract: c, flags }).map(([h, ps]) => `<h2>${esc(h)}</h2>\n    ${ps.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}`).join('\n    ')}
+    ${privacySections({ contract: c, flags, heatmap }).map(([h, ps]) => `<h2>${esc(h)}</h2>\n    ${ps.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}`).join('\n    ')}
   </div>`;
     return layout({ title: `${c.web.privacyTitle}: Extern Insider`, description: `${c.web.privacyTitle} for Extern Insider, the independent tracker of Ontario nursing extern postings.`, body, flags });
   }

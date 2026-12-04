@@ -89,3 +89,23 @@ test('leak scan: any other address still fails the build', () => {
     assert.match(stderr, /BUILD FAILED: \S+ matches private pattern \/@\[a-z0-9-\]\+/, address);
   }
 });
+
+test('_headers: the heatmap flag adds only the PostHog hosts, never on a preview, and a bad key fails the build', () => {
+  const HEAT = { EI_HEATMAP: '1', POSTHOG_KEY: 'phc_csp_test' };
+  const heat = build({ mode: 'main', extraEnv: { ...HEAT, POSTHOG_HOST: 'https://eu.i.posthog.com' } });
+  assert.equal(heat.code, 0, heat.stderr);
+  const policyOf = (out) => readFileSync(join(out, '_headers'), 'utf8').match(/^ {2}Content-Security-Policy: (.*)$/m)[1];
+  assert.equal(policyOf(heat.out), PINNED_CSP
+    .replace("script-src 'self' https://cloud.umami.is", '$& https://eu-assets.i.posthog.com')
+    .replace("connect-src 'self' https://gateway.umami.is https://cloud.umami.is", '$& https://eu.i.posthog.com https://eu-assets.i.posthog.com')
+    .replace("frame-ancestors 'none'", 'frame-ancestors https://eu.posthog.com'));
+  const js = readFileSync(join(heat.out, 'assets/heatmap.js'), 'utf8');
+  for (const value of ['"phc_csp_test"', '"https://eu.i.posthog.com"', '"ontarioexterns.ca,www.ontarioexterns.ca"']) assert.ok(js.includes(value), `heatmap.js gets ${value}`);
+  const preview = build({ mode: 'preview', extraEnv: HEAT });
+  assert.equal(preview.code, 0, preview.stderr);
+  assert.equal(policyOf(preview.out), PINNED_CSP, 'a preview never loads the heatmap');
+  assert.equal(builtFiles(preview.out).includes('assets/heatmap.js'), false);
+  const bad = build({ mode: 'main', extraEnv: { ...HEAT, POSTHOG_KEY: "phc_x';alert(1)//" } });
+  assert.equal(bad.code, 1);
+  assert.match(bad.stderr, /POSTHOG_KEY must be/);
+});
