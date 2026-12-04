@@ -23,10 +23,28 @@ export function initAnalytics() {
   document.head.appendChild(s);
 }
 
+// Browser storage. Every key lives on this device only and is never sent. /privacy must list each one.
+//   et_last_visit_day  'YYYY-MM-DD'                                          markVisit, below
+//   et_saved_v1        { [postingId]: { saved?: true, applied?: 'YYYY-MM-DD' } } saved and applied postings
+//   et_practice_v1     { [setId]: string[] }                                  ids of the questions revealed in each set
+
+/** Named page areas for zone events. Every interactive element sits inside one [data-zone]. */
+export const ZONES = Object.freeze(['nav', 'hero', 'peek', 'openings', 'notopen', 'apply_panel', 'practice', 'pass', 'signup', 'app', 'footer', 'crumb',
+  'posting', 'related', 'hospitals', 'question', 'locked', 'about', 'sets', 'guide', 'buy', 'email', 'signin', 'article']);
+
 // The allow-list keeps sensitive properties out even if a caller passes them.
 const ALLOWED = {
   filter_used: ['field'],                // which control was touched, never its value
-  posting_click: ['hospital', 'status'],
+  posting_click: ['hospital', 'posting', 'type'], // hospital id, posting id, type = posting | pool | unconfirmed
+  // Zones: `zone` is one of ZONES, `el` a short fixed name for the element, never its text.
+  ui_click: ['page', 'zone', 'el', 'hospital'],
+  zone_view: ['page', 'zone'],
+  zone_dwell: ['page', 'zone', 'secs'],   // secs = '1-3' | '3-10' | '10-30' | '30+'
+  scroll_depth: ['page', 'pct'],          // pct = '25' | '50' | '75' | '100'
+  rage_click: ['page', 'zone'],
+  signup_step: ['surface', 'step'],       // step = focus | submit | error | confirmed. Never the address.
+  practice_step: ['set', 'step', 'n'],    // step = start | reveal | next | done
+  saved_toggle: ['posting', 'state'],     // state = saved | unsaved | applied | unapplied
   calendar_add: ['hospital', 'via'],      // via = ics | google
   feedback: ['helped'],
   guide_click: [],

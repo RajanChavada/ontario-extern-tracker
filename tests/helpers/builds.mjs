@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const root = new URL('../../', import.meta.url).pathname;
 // A build in a test must not inherit Cloudflare's build variables or a launch switch from the shell.
-const BUILD_VARS = ['CF_PAGES', 'CF_PAGES_BRANCH', 'CF_PAGES_URL', 'CF_PAGES_COMMIT_SHA', 'UMAMI_WEBSITE_ID', 'GSC_VERIFICATION', 'ET_TODAY', 'ET_DATA', 'ET_CONTRACT', 'EI_LAUNCH', 'APP_STORE_LIVE'];
+const BUILD_VARS = ['CF_PAGES', 'CF_PAGES_BRANCH', 'CF_PAGES_URL', 'CF_PAGES_COMMIT_SHA', 'UMAMI_WEBSITE_ID', 'GSC_VERIFICATION', 'ET_TODAY', 'ET_DATA', 'ET_CONTRACT', 'EI_LAUNCH', 'APP_STORE_LIVE', 'EI_HEATMAP', 'POSTHOG_KEY'];
 // main: a plain build, every flag off. launch: a main build with the flags on. preview: flags on, sample sets in.
 const MODE_ARGS = { preview: ['--preview'], main: [], launch: ['--launch'] };
 

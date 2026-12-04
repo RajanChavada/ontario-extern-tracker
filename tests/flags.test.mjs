@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { resolveBuild, releaseProblems } from '../scripts/flags.mjs';
+import { resolveBuild, releaseProblems, isHeatmapOn } from '../scripts/flags.mjs';
 import { buildFeed } from '../assets/logic.js';
 import { feedProblems } from '../scripts/gen-shared.mjs';
 import { QUESTIONS_INDEX_PATH, loadQuestionSets, setsForBuild, questionsIndex, lockedPromptsIn } from '../scripts/questions.mjs';
@@ -53,6 +53,18 @@ test('each call returns its own objects, with exactly the three flags', () => {
   a.flags.pass = true;
   assert.deepEqual(resolveBuild({}, NODE).flags, OFF);
   assert.deepEqual(Object.keys(resolveBuild({}, ['--preview']).flags), ['pass', 'questions', 'signup']);
+});
+
+test('the heatmap is on only with its switch and a PostHog key, in any mode, and never from a preview or a launch', () => {
+  const KEY = { POSTHOG_KEY: 'phc_test' };
+  assert.equal(isHeatmapOn({ ...KEY, EI_HEATMAP: '1' }, NODE), true);
+  assert.equal(isHeatmapOn(KEY, [...NODE, '--heatmap']), true);
+  for (const [env, argv] of [[{}, NODE], [KEY, NODE], [{ EI_HEATMAP: '1' }, NODE], [{}, [...NODE, '--heatmap']], [{ EI_HEATMAP: '1', POSTHOG_KEY: '  ' }, NODE],
+    [{ ...KEY, EI_HEATMAP: 'true' }, NODE], [KEY, [...NODE, '--preview', '--launch']], [{ ...KEY, CF_PAGES: '1', CF_PAGES_BRANCH: 'feat/x', EI_LAUNCH: '1' }, NODE]]) {
+    assert.equal(isHeatmapOn(env, argv), false, JSON.stringify([env, argv.slice(2)]));
+  }
+  assert.equal(isHeatmapOn(), false);
+  assert.deepEqual(resolveBuild({ ...KEY, EI_HEATMAP: '1' }, NODE), { mode: 'main', flags: OFF }, 'the heatmap turns no launch flag on');
 });
 
 // ---------- releaseProblems: what stops a main build ----------
