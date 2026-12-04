@@ -71,6 +71,7 @@ The Worker reads the subscriber list from the same D1 database the website uses,
 - [ ] Open `workers/roundup/wrangler.toml`. Set `database_name` to the database's name and `database_id` to its ID (shown on the database's page in the dashboard, or by `npx wrangler d1 list`). Replace `REPLACE_WITH_YOUR_D1_DATABASE_ID`.
 - [ ] Apply the table changes. From `workers/roundup/`, run `npx wrangler d1 migrations list <database name> --remote` to see what is missing, then `npx wrangler d1 migrations apply <database name> --remote`.
   - If the list shows `0001_init.sql` as missing but the site already works, the first tables were made by hand. Then apply only the new file: `npx wrangler d1 execute <database name> --remote --file ../../server/migrations/0003_roundup.sql`.
+  - `0004_follows.sql` adds the table for following a hospital (section i). It is safe to apply now with the feature off, and safe to apply twice.
 - [ ] Deploy the Worker: from `workers/roundup/`, run `npx wrangler deploy`.
 - [ ] Add the Worker's two secrets, from `workers/roundup/`:
   - `npx wrangler secret put RESEND_API_KEY` (step d);
@@ -100,6 +101,7 @@ Test on a preview deployment first: add the same `RESEND_API_KEY`, `MAILING_ADDR
 | Signup confirmation | Someone presses a signup button | List email (has an unsubscribe link) | The address typed in. Nothing else is sent until they confirm. |
 | Welcome | Right after the first confirm | List email | The address that confirmed |
 | Weekly roundup | Tuesday morning, only when there are new open postings | List email | Confirmed subscribers who have not unsubscribed |
+| Daily alert (off, see section i) | A morning when there are new open postings, at most once a day | List email | Confirmed subscribers who agreed to the daily text |
 | Purchase receipt | Not sent by this code | n/a | Stripe can send its own receipt if you turn it on in Stripe (Settings, Customer emails). Apple sends its own for app purchases. |
 
 The roundup lists only postings that are open in the public feed and were not in an earlier roundup. Closed and unconfirmed postings are left out. A talent pool is labelled "TALENT POOL, not a posted vacancy".
@@ -116,6 +118,48 @@ The roundup lists only postings that are open in the public feed and were not in
 - If someone replies asking to stop, unsubscribe them by hand the same day. Run this, with their address in both places:
   `npx wrangler d1 execute <database name> --remote --command "UPDATE consent_records SET withdrawn_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE withdrawn_at IS NULL AND email = 'person@example.com'; UPDATE subscribers SET status = 'unsubscribed', unsubscribed_at = COALESCE(unsubscribed_at, strftime('%Y-%m-%dT%H:%M:%fZ','now')), confirm_token_hash = NULL WHERE email = 'person@example.com';"`
 - Once a week, check Resend's **Emails** page for bounces and spam complaints. Unsubscribe any address that complained, with the same command. Nothing in the code does this automatically yet.
+
+## (i) Daily alerts and following a hospital (both off)
+
+Two optional features. Both are built and tested, and both are off. With them off, nothing about the email list changes.
+
+### Daily alerts (`ROUNDUP_DAILY`)
+
+What it does: a reader who agreed to daily alerts gets an email on any day the check finds new postings. At most one email a day. A day with nothing new sends nothing. This fixes the gap where a posting open from a Wednesday to the next Monday was never emailed.
+
+The consent rule:
+
+- The forms today promise "about once a week in hiring season". Daily alerts need different words, so they have their own consent text and version in `shared/contract.json`: `email.consentTextDaily` and `email.consentVersionDaily`.
+- **The consent version a reader agreed to decides their cadence.** The daily version gets daily alerts. Any other version gets the Tuesday roundup, as before.
+- Readers who agreed to weekly keep weekly. To switch, they unsubscribe and sign up again on a form that shows the daily text. Signing up again while still subscribed changes nothing, on purpose: otherwise anyone could change someone else's emails.
+- The signup accepts the daily version only while `ROUNDUP_DAILY` is `1` on the Pages project. The weekly version keeps working, so the iPhone app and old pages still sign people up for weekly.
+
+To turn it on:
+
+- [ ] **Worker.** In `workers/roundup/wrangler.toml`, change the cron line to `crons = ["*/15 14-17 * * *"]` (every day, same hours) and set `ROUNDUP_DAILY = "1"`. From `workers/roundup/`, run `npx wrangler deploy`. Weekly readers still get their email on Tuesday only.
+- [ ] **Pages project.** Production environment, **Variables and Secrets**: add `ROUNDUP_DAILY`, type **Text**, value `1`. Redeploy.
+- [ ] **Forms.** Change the web forms to show `email.consentTextDaily` and send `email.consentVersionDaily`. Until a form does, nobody can agree to daily, and the daily runs send nothing.
+- [ ] Check the Worker's **Logs** the next morning. Each firing writes one line per run, for example `roundup runKey=day-2027-01-19 status=done sent=3 failed=0`, and on Tuesdays a second line for the weekly run.
+
+To turn it off: set the cron line back to `"*/15 14-17 * * TUE"`, set `ROUNDUP_DAILY` back to `"0"` in both places and deploy. Daily readers then get the Tuesday roundup, which is less than they agreed to.
+
+Cost: a daily reader can get up to 7 emails a week instead of 1. Watch the Resend daily cap (see Costs and limits).
+
+### Follow a hospital (`FOLLOW_HOSPITAL`)
+
+What it does: a signup form on a posting page can send the hospital's id with the signup. The roundup then lists that hospital's postings first, and the subject names it, for example `New extern postings at SickKids (3)`.
+
+What is stored: the address, the hospital id and the time, in the `follows` table. Nothing is stored while the flag is off. A follow is saved only with a new signup, never added to an address that is already confirmed. Every way of unsubscribing (the link, one-click, deleting the account, or the hand command above) deletes that address's follows, through a database trigger.
+
+To turn it on:
+
+- [ ] Apply the new table first. From `workers/roundup/`, run `npx wrangler d1 migrations apply <database name> --remote` and check that `0004_follows.sql` is applied.
+- [ ] **Pages project.** Production environment: add `FOLLOW_HOSPITAL`, type **Text**, value `1`. Redeploy.
+- [ ] **Worker.** In `workers/roundup/wrangler.toml`, set `FOLLOW_HOSPITAL = "1"`. Run `npx wrangler deploy`.
+
+To turn it off: set `FOLLOW_HOSPITAL` back to `0` in both places. To also delete what was stored: `npx wrangler d1 execute <database name> --remote --command "DELETE FROM follows"`.
+
+When a hospital is added to `data/hospitals.json`, add its feed id to `HOSPITAL_IDS` in `server/domain/follow.js`. `npm test` fails until you do. Until then, a signup that follows the new hospital is refused.
 
 ## Copy to change later
 

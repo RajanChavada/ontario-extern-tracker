@@ -5,7 +5,7 @@ import { d1Store } from '../server/ports/d1Store.js';
 import { fakeD1 } from './helpers/fakeD1.mjs';
 import { createHarness, serverTest, sqliteStore } from './helpers/harness.mjs';
 
-const TABLES = ['accounts', 'checkout_sessions', 'consent_records', 'entitlements', 'login_codes', 'provider_events', 'question_sets', 'rate_limits', 'refund_flags', 'roundup_runs', 'roundup_sends', 'sessions', 'subscribers'];
+const TABLES = ['accounts', 'checkout_sessions', 'consent_records', 'entitlements', 'follows', 'login_codes', 'provider_events', 'question_sets', 'rate_limits', 'refund_flags', 'roundup_runs', 'roundup_sends', 'sessions', 'subscribers'];
 
 const ADAPTERS = {
   'node:sqlite store': () => sqliteStore(),

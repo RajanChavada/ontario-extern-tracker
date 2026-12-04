@@ -238,7 +238,9 @@ export default {
     "body": "Add you from a list we bought or scraped. Share your address with a hospital, a school or an advertiser. Send email that looks like it came from a hospital."
    }
   ],
-  "unsubscribeButton": "Unsubscribe or change email settings"
+  "unsubscribeButton": "Unsubscribe or change email settings",
+  "consentVersionDaily": "2026-12-daily-v1",
+  "consentTextDaily": "Extern Insider will email you new postings on the day we find them, at most one email a day. No new postings, no email. Unsubscribe any time."
  },
  "auth": {
   "codeLength": 6,
