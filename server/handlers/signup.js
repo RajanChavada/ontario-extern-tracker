@@ -2,6 +2,8 @@
 import { HttpError, json, readJson } from '../http.js';
 import { base64Url, keyedHash, normalizeEmail, tokenHash } from '../domain/auth.js';
 import { CONFIRM_LINK_DAYS, consentRecord, isoTime } from '../domain/consent.js';
+import { followedHospital } from '../domain/follow.js';
+import { contract } from '../contract.js';
 import { clientIp, limit, sendMail } from '../steps.js';
 
 /**
@@ -43,9 +45,11 @@ export function unsubscribeStatements(column, value, at) {
 }
 
 /**
- * POST /api/signup { email, surface, consentVersion }. Pressing the button is the consent.
+ * POST /api/signup { email, surface, consentVersion, follow? }. Pressing the button is the consent.
  * Stores a pending subscriber and the consent record, and sends the confirmation link.
  * The reply is the same for every address, including one that is already confirmed.
+ * `follow` is a feed hospital id, read only while FOLLOW_HOSPITAL is on. Like the consent record, it is stored
+ * only with a pending signup, so nobody can add a follow to an address that is already confirmed.
  */
 export async function signup(request, config, ports) {
   const body = await readJson(request);
@@ -53,8 +57,10 @@ export async function signup(request, config, ports) {
   const now = ports.clock.now();
   const confirmToken = base64Url(ports.random.bytes(32));
   const confirmHash = await tokenHash(confirmToken);
-  const record = email && consentRecord({ id: confirmHash, email, surface: body.surface, consentVersion: body.consentVersion, at: now });
-  if (!record) throw new HttpError(400, 'bad_request');
+  const record = email && consentRecord({ id: confirmHash, email, surface: body.surface, consentVersion: body.consentVersion, at: now, daily: config.roundupDaily });
+  const follow = config.followHospital ? followedHospital(body.follow) : null;
+  if (!record || follow === undefined) throw new HttpError(400, 'bad_request');
+  const daily = record.textVersion === contract.email.consentVersionDaily;
   await limit(config, ports, 'signup-ip', clientIp(request), 10, 3600);
   await limit(config, ports, 'signup-email', email, 3, 3600);
 
@@ -77,12 +83,18 @@ export async function signup(request, config, ports) {
             WHERE EXISTS (SELECT 1 FROM subscribers WHERE email = ?2 AND confirm_token_hash = ?1)`,
       params: [record.id, record.email, record.kind, record.textVersion, record.textShown, record.surface, record.grantedAt],
     },
+    ...(follow ? [{
+      sql: `INSERT INTO follows (email, hospital_id, created_at)
+            SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM subscribers WHERE email = ?1 AND confirm_token_hash = ?4)
+            ON CONFLICT DO NOTHING`,
+      params: [email, follow, record.grantedAt, confirmHash],
+    }] : []),
   ]);
   if (results[0].length > 0) {
     await sendMail(ports, {
       to: email,
       template: 'confirm-signup',
-      data: { confirmUrl: `${config.siteUrl}/email/confirmed?t=${confirmToken}`, ...await unsubscribeLinks(email, config) },
+      data: { confirmUrl: `${config.siteUrl}/email/confirmed?t=${confirmToken}`, ...await unsubscribeLinks(email, config), ...(daily && { daily }) },
     });
   }
   return json(200, { ok: true });
@@ -104,7 +116,7 @@ export async function confirmSignup(request, config, ports) {
       sql: `UPDATE consent_records SET confirmed_at = ?2
             WHERE id = ?1 AND confirmed_at IS NULL AND withdrawn_at IS NULL AND granted_at > ?3
               AND EXISTS (SELECT 1 FROM subscribers WHERE confirm_token_hash = ?1 AND status = 'pending')
-            RETURNING id`,
+            RETURNING text_version`,
       params: [hash, at, oldest],
     },
     {
@@ -119,7 +131,8 @@ export async function confirmSignup(request, config, ports) {
   const email = results[1][0].email;
   // Only the first confirm changed the consent record. A welcome that cannot be sent is logged, and the confirm stands.
   if (results[0].length > 0) {
-    await sendMail(ports, { to: email, template: 'welcome', data: { trackerUrl: config.siteUrl, ...await unsubscribeLinks(email, config) } })
+    const daily = config.roundupDaily && results[0][0].text_version === contract.email.consentVersionDaily;
+    await sendMail(ports, { to: email, template: 'welcome', data: { trackerUrl: config.siteUrl, ...await unsubscribeLinks(email, config), ...(daily && { daily }) } })
       .catch(() => {});
   }
   return json(200, { ok: true, email });

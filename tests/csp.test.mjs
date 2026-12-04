@@ -16,6 +16,7 @@ const PINNED_CSP = "default-src 'self'; script-src 'self' https://cloud.umami.is
 // What the site shipped before the pass work, plus the files this work adds.
 const ALLOWED = (file) => ['index.html', '404.html', 'what-is-a-clinical-extern-ontario.html', 'guides.html', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'llms.txt', '_headers', '_redirects',
   'data/hospitals.json', '_routes.json', 'feed/v1/postings.json', QUESTIONS_INDEX_PATH, 'assets/brand/logo.png', 'hospitals.html',
+  'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'og.png', 'assets/brand/logo-84.png',
   'email.html', 'email/sent.html', 'email/confirmed.html', 'email/unsubscribe.html', 'questions.html', 'practice.html', 'pass.html', 'pass/active.html', 'sign-in.html', 'guide.html', 'privacy.html', 'terms.html', 'app.html'].includes(file)
   || /^(assets\/[a-z]+\.(js|css)|assets\/app\/[a-z-]+\.webp|cal\/[a-z0-9-]+\.ics|(guides|p|questions)\/[a-z0-9-]+\.html)$/.test(file);
 
@@ -88,4 +89,40 @@ test('leak scan: any other address still fails the build', () => {
     assert.equal(code, 1, address);
     assert.match(stderr, /BUILD FAILED: \S+ matches private pattern \/@\[a-z0-9-\]\+/, address);
   }
+});
+
+test('_headers: the heatmap flag adds only the PostHog hosts, never on a preview, and a bad key fails the build', () => {
+  const HEAT = { EI_HEATMAP: '1', POSTHOG_KEY: 'phc_csp_test' };
+  const heat = build({ mode: 'main', extraEnv: { ...HEAT, POSTHOG_HOST: 'https://eu.i.posthog.com' } });
+  assert.equal(heat.code, 0, heat.stderr);
+  const policyOf = (out) => readFileSync(join(out, '_headers'), 'utf8').match(/^ {2}Content-Security-Policy: (.*)$/m)[1];
+  assert.equal(policyOf(heat.out), PINNED_CSP
+    .replace("script-src 'self' https://cloud.umami.is", '$& https://eu-assets.i.posthog.com')
+    .replace("connect-src 'self' https://gateway.umami.is https://cloud.umami.is", '$& https://eu.i.posthog.com https://eu-assets.i.posthog.com')
+    .replace("frame-ancestors 'none'", 'frame-ancestors https://eu.posthog.com'));
+  // R20: PostHog may frame only the pages that load the heatmap. Cloudflare applies the rules in order: a rule that
+  // matches sets its headers, a "! Name" line drops one set by an earlier rule, and a header set twice is joined.
+  const cspFor = (path) => {
+    let csp = null;
+    for (const [, pattern, body] of readFileSync(join(heat.out, '_headers'), 'utf8').matchAll(/^(\/\S*)\n((?: {2}.*\n?)*)/gm)) {
+      if (!new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(path)) continue;
+      for (const line of body.split('\n')) {
+        if (line.trim() === '! Content-Security-Policy') csp = null;
+        const set = line.match(/^ {2}Content-Security-Policy: (.*)$/);
+        if (set) csp = csp ? `${csp}, ${set[1]}` : set[1];
+      }
+    }
+    return csp;
+  };
+  for (const path of ['/', '/p/sunnybrook', '/privacy', '/questions']) assert.match(cspFor(path), /frame-ancestors https:\/\/eu\.posthog\.com$/, path);
+  for (const path of ['/sign-in', '/pass', '/pass/active', '/email', '/email/confirmed', '/email/unsubscribe']) assert.equal(cspFor(path), PINNED_CSP, path);
+  const js = readFileSync(join(heat.out, 'assets/heatmap.js'), 'utf8');
+  for (const value of ['"phc_csp_test"', '"https://eu.i.posthog.com"', '"ontarioexterns.ca,www.ontarioexterns.ca"']) assert.ok(js.includes(value), `heatmap.js gets ${value}`);
+  const preview = build({ mode: 'preview', extraEnv: HEAT });
+  assert.equal(preview.code, 0, preview.stderr);
+  assert.equal(policyOf(preview.out), PINNED_CSP, 'a preview never loads the heatmap');
+  assert.equal(builtFiles(preview.out).includes('assets/heatmap.js'), false);
+  const bad = build({ mode: 'main', extraEnv: { ...HEAT, POSTHOG_KEY: "phc_x';alert(1)//" } });
+  assert.equal(bad.code, 1);
+  assert.match(bad.stderr, /POSTHOG_KEY must be/);
 });

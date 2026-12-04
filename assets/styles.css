@@ -53,15 +53,15 @@ img { display: block; }
 .wordmark { font-weight: 800; font-size: 17px; }
 .i { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .i.s { width: 16px; height: 16px; }
-.link { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
-.tlink { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.link { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
+.tlink { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--ink); }
 mark { background: linear-gradient(transparent 10%, var(--yellow) 10%, var(--yellow) 92%, transparent 92%); color: inherit; padding: 0 .14em; border-radius: 3px; }
-.btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 16px; border: 2px solid var(--navy); font-weight: 700; font-size: 17px; background: #fff; color: var(--navy); }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 6px 20px; text-align: center; border-radius: 16px; border: 2px solid var(--navy); font-weight: 700; font-size: 17px; background: #fff; color: var(--navy); }
 button.btn { width: 100%; }
 .btn.primary { background: var(--yellow); box-shadow: 0 4px 0 var(--navy); }
-.btn.sm { height: 44px; font-size: 14.5px; border-radius: 12px; }
-.btn.fit { width: auto; padding: 0 28px; }
-.btn.inline { display: inline-flex; width: auto; padding: 0 28px; }
+.btn.sm { min-height: 44px; font-size: 14.5px; border-radius: 12px; }
+.btn.fit { display: inline-flex; width: fit-content; max-width: 100%; padding-inline: 28px; }
+.btn.inline { display: inline-flex; width: auto; padding-inline: 28px; }
 .btn[disabled] { background: var(--disabled); border-color: transparent; color: var(--muted); box-shadow: none; cursor: default; }
 .card { background: #fff; border: 1.5px solid var(--navy); border-radius: 18px; box-shadow: 0 3px 0 var(--navy); }
 .box { background: var(--paper); border: 1.5px solid var(--navy); border-radius: 16px; }
@@ -188,14 +188,13 @@ button.link { border: 0; background: none; }
 .sec-head, .w-peek, .crumb { display: none; }
 .grp-note { margin: 6px 2px 0; }
 .menu-link { font-size: 14px; }
-.mfold summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .signup-any .w-form { display: flex; gap: 8px; }
 .signup-any .w-form .input { flex: 1; min-width: 0; }
 .signup-any .w-form .btn { width: auto; padding: 0 14px; white-space: nowrap; }
 .appline { margin-top: 18px; padding: 12px 16px; background: var(--tint); }
 .none-open { margin: 12px 0; }
 .guide-toc { list-style: decimal; padding-left: 22px; }
-.guide-toc li { padding: 3px 0; }
+.guide-toc li { display: list-item; padding: 3px 0; }
 /* Opened from the iPhone app (assets/appmode.js): no pass, sign-in or price link, so the app never leads to a
    purchase outside the App Store. */
 .from-app a[href^="/pass"], .from-app a[href^="/sign-in"], .from-app [data-nav="pass"], .from-app [data-nav="signIn"],
@@ -205,7 +204,7 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .grp-h .aside { font-weight: 400; font-family: var(--font-body); letter-spacing: 0; }
 .m-signup { padding: 10px 12px; margin-top: 12px; }
 .m-signup label { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-.m-signup .btn { width: auto; padding: 0 14px; height: 46px; box-shadow: none; flex: none; }
+.m-signup .btn { width: auto; padding: 0 14px; min-height: 46px; box-shadow: none; flex: none; }
 .passrow { margin-top: 12px; display: grid; gap: 12px; }
 .passrow h2 { font-size: 20px; margin-bottom: 8px; }
 .passrow .center .btn { padding: 0 28px; }
@@ -247,7 +246,7 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .fill { display: flex; flex-direction: column; min-height: calc(100vh - 40px); min-height: calc(100svh - 40px); padding-bottom: 34px; }
 .fill + .w-foot { margin-top: 0; }
 .hq h1 { font-size: 20px; line-height: 1.15; margin: 2px 0 6px; }
-.hq .mono, .hq .hq-pass, .hq .hq-sets, .hq .fq .from { display: none; }
+.hq .mono, .hq .hq-pass, .hq .hq-sets, .hq .fq .from:where(:last-child) { display: none; } /* the source line, not the tips heading; :where keeps the desktop rule winning */
 .hq .hq-sources { order: 5; margin-top: 8px; }
 .hq .hq-spacer { order: 6; }
 .hq .hq-buy { order: 7; }
@@ -273,11 +272,11 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .article p, .article li { line-height: 1.6; }
 .article p + p, .article ul + p, .article ol + p, .article table + p { margin-top: 12px; }
 .article ul, .article ol { margin: 8px 0; padding-left: 22px; list-style: revert; }
-.article a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.article a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
 .article table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
 .article th, .article td { border-bottom: 1px solid var(--line); padding: 8px 8px 8px 0; text-align: left; vertical-align: top; }
 .article th { border-bottom-color: var(--navy); font-weight: 600; }
-.article a.btn { display: inline-flex; height: 44px; padding: 0 18px; font-size: 14.5px; border-radius: 12px; color: var(--navy); text-decoration: none; margin: 16px 0; }
+.article a.btn { display: inline-flex; min-height: 44px; padding: 0 18px; font-size: 14.5px; border-radius: 12px; color: var(--navy); text-decoration: none; margin: 16px 0; }
 .article .cta { margin: 16px 0; }
 .article .answer { font-size: 17px; line-height: 1.55; margin-top: 12px; }
 .article .notice { font-weight: 600; margin-top: 12px; }
@@ -294,8 +293,8 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .appcopy { min-width: 0; }
 .appcopy .row { flex-wrap: wrap; }
 .appcard h2 { font-size: 20px; margin-bottom: 4px; }
-.appbtns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
-.appbtns .btn { height: 46px; font-size: 15px; padding: 0 20px; }
+.appbtns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0 14px; }
+.appbtns .btn { min-height: 46px; font-size: 15px; padding: 0 20px; }
 .appshot { width: 100%; height: auto; border: 1.5px solid var(--navy); border-radius: 14px; box-shadow: 0 3px 0 var(--navy); background: #fff; }
 .app-hero { display: grid; grid-template-columns: 1fr 150px; gap: 18px; align-items: start; }
 .app-hero .lead { font-size: 17px; color: var(--navy); margin-bottom: 8px; }
@@ -338,7 +337,7 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
   .fq .from { font-size: 13.5px; }
   .notice { font-size: 14.5px; padding: 12px 16px; }
   .w-table { display: table; }
-  .mlist { display: none; }
+  .mlist:not(.plain) { display: none; }
   .w-card { padding: 22px; }
   .w-card h3 { font-size: 20px; }
   .input.lg { height: 54px; font-size: 17px; }
@@ -448,3 +447,184 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
   .w-foot { padding-left: 24px; padding-right: 24px; }
   .w-table th, .w-table td { padding: 12px; overflow-wrap: anywhere; }
 }
+
+
+
+/* ===== A: practice pages (agent A only) ===== */
+/* Set pages (/questions/<id>, /practice) and the /questions index: question first, answer behind a reveal, the
+   rule-6 label as a quiet line, one "About these questions" disclosure. No motion here. */
+.qpage { max-width: 920px; }
+.qlabel { margin: 6px 0 4px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.qstep { margin: 14px 2px 6px; font-size: 14px; font-weight: 700; }
+.qbar { display: flex; align-items: center; gap: 4px; margin: 0 2px 10px; }
+.qbar i { flex: 1; height: 8px; border-radius: 4px; background: var(--disabled); }
+.qbar i.done { background: var(--navy); }
+.qbar i.on { background: var(--ink); }
+.qbar i.more { flex: none; height: auto; background: none; font: normal 600 12px/1.2 var(--font-body); color: var(--muted); }
+.qflow .fq { padding: 12px 0; }
+.qflow .fq .q { margin: 4px 0 8px; font-size: 19px; line-height: 1.3; }
+.fq .try { font-size: 14px; line-height: 1.45; }
+.fq .reveal { margin: 10px 0 2px; }
+.fq .reveal > summary { display: flex; min-height: 44px; padding: 11px 14px; border: 2px solid var(--navy); border-radius: 12px; background: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.fq .reveal[open] > summary { margin-bottom: 12px; }
+.tips-h { margin-bottom: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fq .tips li { font-size: 15px; line-height: 1.4; }
+.fq .tips .i { margin-top: 1px; }
+.fq .reveal .from { margin-top: 4px; }
+label.note { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.note textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 12px; border: 1.5px solid var(--navy); border-radius: 12px; background: #fff; font: 15px/1.4 var(--font-body); color: var(--navy); resize: vertical; }
+.qnav { display: flex; gap: 8px; margin-top: 12px; }
+.qnav .btn { flex: 1; height: 48px; font-size: 15px; }
+.qend { margin-top: 18px; }
+.qend:focus { outline: none; }
+.qpass { margin-top: 14px; }
+.qpass h2 { margin-bottom: 6px; font-size: 20px; line-height: 1.2; }
+.next-set { display: flex; align-items: center; min-height: 48px; margin-top: 14px; padding: 10px 14px; border: 1.5px solid var(--navy); border-radius: 14px; background: #fff; font-weight: 700; color: var(--ink); }
+.about { margin-top: 22px; border-top: 1px solid var(--line); }
+.about > summary { display: flex; min-height: 44px; padding: 12px 2px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.about .srcs { margin: 6px 0 10px; font-size: 13px; }
+.about .srcs li { padding: 4px 0; }
+.about .disc + .disc { margin-top: 8px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tile { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 100%; min-height: 60px; padding: 9px 12px; border: 1.5px solid var(--navy); border-radius: 14px; background: #fff; }
+.tile b { font-size: 14.5px; line-height: 1.25; }
+.tile .done { color: var(--ink); font-weight: 700; }
+.tile .smp { align-self: flex-start; }
+.sets-list .mrow { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
+.sets-list .mrow .t { flex: none; }
+.sets-list .mrow .small { font-weight: 400; }
+@media (min-width: 861px) {
+  .qlabel { margin: 10px 0 6px; font-size: 15px; }
+  .qstep { margin-top: 20px; font-size: 15px; }
+  .qflow .fq { padding: 18px 4px; }
+  .qflow .fq .q { font-size: 22px; }
+  .fq .try { font-size: 15px; }
+  .qnav { max-width: 520px; }
+  .qpass h2 { font-size: 24px; }
+  .about > summary { font-size: 15px; }
+  .about .srcs { font-size: 14.5px; }
+  .tiles { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile b { font-size: 16px; }
+}
+/* ===== end A ===== */
+
+
+
+/* ===== B: home, posting, pass, signup (agent B only) ===== */
+/* A filter chip with nothing to show is disabled. */
+.chip[disabled] { color: var(--muted); border-color: var(--line); background: var(--paper); cursor: default; }
+/* "New since your last visit" (home.js). */
+.since-line { font-weight: 700; margin: 6px 0 8px; }
+.badge.since { background: var(--tint); }
+.mrow .badge.since { margin-top: 3px; }
+/* Save and Applied: this browser only. */
+.marks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mark { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--navy); border-radius: 12px; background: #fff; font-size: 14.5px; font-weight: 700; }
+.mark[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.mark[aria-pressed="true"]::before { content: "\2713"; }
+.w-table .marks { gap: 6px; margin-top: 8px; }
+.w-table .mark { min-height: 30px; padding: 0 10px; border-radius: 10px; font-size: 12.5px; }
+/* "Not open right now": the closed and unconfirmed postings in one fold, one line per note. */
+.notopen > summary { display: flex; align-items: center; gap: 8px; font-weight: 700; min-height: 44px; padding: 10px 2px; cursor: pointer; }
+.notopen td.note { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notopen-alert { margin: 10px 2px 4px; font-size: 14px; }
+/* Signup forms with a title, the apply panel and the follow form on a closed posting. */
+.signup-h { display: block; font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.apply-panel, .pfollow { margin: 12px 0; padding: 14px; background: var(--tint); border: 1.5px solid var(--navy); border-radius: 16px; }
+.apply-practice { margin-top: 10px; font-size: 15px; }
+.apply-row > td { padding-top: 0; }
+.pfollow { order: 1; }
+.prelated { order: 5; margin-top: 18px; }
+.prelated .tlink, .guide-toc .tlink { padding-left: 0; }
+/* The posting card's long pass button wraps inside its border. */
+.btn.wrap { height: auto; min-height: 54px; padding: 8px 16px; text-align: center; }
+@media (max-width: 860px) {
+  /* On a phone these forms stack: the email field gets the full width, the button goes under it. */
+  .pfollow .w-form, .apply-panel .w-form { flex-wrap: wrap; }
+  .pfollow .w-form .input, .apply-panel .w-form .input { flex-basis: 100%; }
+  .pfollow .w-form .btn, .apply-panel .w-form .btn { flex-grow: 1; }
+}
+/* /pass: the buy box comes right under the lede on a phone. */
+.pass-locked { margin: -6px 0 14px; }
+.next-step { font-weight: 700; }
+#buy-form { order: -1; margin-bottom: 16px; }
+@media (min-width: 861px) {
+  /* The first open posting starts on the first screen at 1280x800. */
+  .w-hero { padding-top: 32px; padding-bottom: 28px; }
+  .w-hero .lead { margin-bottom: 18px; }
+  .end-signup { margin-top: 40px; padding: 24px 32px; background: var(--tint); border: 1.5px solid var(--navy); border-radius: 18px; box-shadow: 0 3px 0 var(--navy); }
+  .notopen { margin-top: 10px; }
+  .w-table .mark { min-height: 32px; }
+  .apply-panel, .pfollow { padding: 18px 20px; }
+  /* Posting page: the left column stacks, the practice card spans it, and no gap opens under a tall card. */
+  .pgrid { grid-template-rows: repeat(4, auto) 1fr; row-gap: 0; }
+  .pgrid > * { grid-column: 1; }
+  .pgrid > .qside { grid-column: 2; grid-row: 1 / -1; }
+  .pfollow { margin-top: 18px; }
+  .prelated { margin-top: 26px; }
+  #buy-form { order: 0; margin-bottom: 0; }
+}
+/* ===== end B ===== */
+
+
+
+/* ===== C: system: links, motion, icons, mobile (agent C only) ===== */
+/* Wide screens: the page stops at 1280px, the canvas colour fills the sides. */
+html { background: var(--canvas); }
+body { max-width: 1280px; min-height: 100vh; margin: 0 auto; }
+
+/* Links come in two kinds. A link inside a sentence (.link, .article a) keeps a thin, faint underline that turns
+   solid on hover: link blue on navy text is about 2:1, so colour alone can't mark it (WCAG 1.4.1). A link that
+   stands alone (nav, .tlink, table actions, titles) has no underline until hover or keyboard focus. */
+.link:hover, .article a:hover, .which .tlink:hover { text-decoration-color: currentColor; }
+.which .tlink { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
+.w-table td > a.link, :is(h2, h3) > a.link, .appline .link, li > a.link:only-child { text-decoration: none; }
+:is(.tlink, .site-nav a, .w-table td > a, :is(h2, h3) > a.link, .appline .link, li > a.link:only-child):is(:hover, :focus-visible) {
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* A posting title gets its own line, so a badge or note next to it doesn't make it a link inside a sentence. */
+.w-table .role a { display: block; width: fit-content; }
+.w-table .role br { display: none; }
+.w-table .role .badge { margin: 4px 0 0; }
+.w-table .role .fw4 { display: block; }
+
+/* Tap targets of 44px with no change to the layout: the box grows and a negative margin gives the space back. */
+.brand, .crumbs a, .appline .link, :is(h2, h3) > a.link, li > a.link:only-child { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+.site-nav a, .chip { position: relative; }
+.site-nav a::after { content: ""; position: absolute; inset: -11px -4px; }
+.chip::after { content: ""; position: absolute; inset: -4px 0; }
+
+/* A folded section shows a chevron that turns when it opens. */
+summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 6px 4px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 120ms ease; }
+details[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
+
+/* Phones: the /email form stacks, so the address field keeps its width. A wide table breaks long words. */
+@media (max-width: 520px) {
+  .signup-any .w-form { flex-direction: column; }
+  .signup-any .w-form .input { flex: none; }
+}
+.article :is(th, td) { overflow-wrap: anywhere; }
+
+/* Motion: short, CSS only, nothing on the postings data. The yellow button lifts on hover and presses down on its
+   flat shadow; white buttons and chips take the tint. Rows take the tint at once, without a transition. */
+.btn, .chip, .input { transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease; }
+.btn.primary:not([disabled]):hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--navy); }
+.btn.primary:not([disabled]):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+.btn:not(.primary, [disabled]):hover, .chip:not(.on):hover, .mrow:hover, .peek-row:hover, .w-table tbody tr:hover td { background-color: var(--tint); }
+.input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--yellow); }
+/* The hero highlight sweeps in once. assets/mascot.js blinks the mascot's eyes. */
+@keyframes sweep { from { background-size: 0 100%; } }
+.w-hero h1 mark { background-size: 100% 100%; background-repeat: no-repeat; animation: sweep 700ms cubic-bezier(.3, .7, .3, 1) 250ms both; }
+.mascot .eye { transform-box: fill-box; transform-origin: center; }
+/* Reduced motion: no animation and no transition anywhere, whichever section declared it. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+/* ===== end C ===== */
+
+
+
+/* ===== D: analytics and personalization UI (agent D only) ===== */
+
+/* ===== end D ===== */

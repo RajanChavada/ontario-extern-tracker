@@ -52,6 +52,8 @@ async function activePage(page) {
   const paid = Boolean(store.get(CHECKOUT));
   let e = await entitlement();
   for (let i = 0; paid && !e.hasPass && i < 15; i += 1) { await sleep(2000); e = await entitlement(true); }
+  // Back from Stripe with no pass after the wait: Stripe's cancel link (or Back) brought the reader here through /pass.
+  // No purchase_cancelled here: a slow webhook looks the same. Abandoned checkouts = purchase_started - purchase_completed.
   if (!e.hasPass) { show(page, paid && e.signedIn ? 'waiting' : 'none'); return; }
   if (paid) {
     store.del(CHECKOUT);

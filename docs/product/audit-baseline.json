@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-04",
+ "commit": "5496654",
+ "what": "gzip bytes (zlib default level) of every CSS and JS file Chrome loads for / on a launch build (main with the flags on), before the audit fixes",
+ "files": {
+  "/assets/analytics.js": 1245,
+  "/assets/appmode.js": 456,
+  "/assets/config.js": 206,
+  "/assets/contract.js": 8351,
+  "/assets/home.js": 1205,
+  "/assets/logic.js": 9126,
+  "/assets/render.js": 6455,
+  "/assets/site.js": 1862,
+  "/assets/styles.css": 6669
+ },
+ "total": 35575,
+ "budget": 47863,
+ "budgetRule": "total + 12 KB (12288 bytes) gzip. npm run audit checks it as row BUDGET."
+}

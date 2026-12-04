@@ -11,6 +11,8 @@
 //   GSC_VERIFICATION   optional Search Console meta-tag value (not needed with DNS verification)
 //   CF_PAGES_BRANCH    set by Cloudflare. Any branch other than "main" is a preview build: analytics are
 //                      forced off and stale data only warns. Production (main) fails on stale or invalid data.
+//   EI_HEATMAP=1 and POSTHOG_KEY  optional PostHog click and scroll heatmaps (scripts/flags.mjs, isHeatmapOn).
+//   POSTHOG_HOST       PostHog region, default https://us.i.posthog.com (https://eu.i.posthog.com for the EU).
 //
 // Builds dist/: the only folder that is ever uploaded. It contains an explicit allow-list of public files.
 // Research notes, docs, tests, scripts and git metadata are never copied.
@@ -19,11 +21,11 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { validateData, ontarioToday, daysBetween, staleOpenEntries, buildFeed } from '../assets/logic.js';
-import { GUIDES_PATH, ORG_NAME, brandTitle, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals, practiceBlock } from './site-pages.mjs';
+import { GUIDES_PATH, ORG_NAME, brandTitle, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals, practiceBlock, signupForm } from './site-pages.mjs';
 import { flaggedPages, publicLegalPages, passCard, postingQuestionsCard } from './pass-pages.mjs';
 import { appCard, appPages, smartBanner } from './app-page.mjs';
 import { stampParts } from '../assets/render.js';
-import { resolveBuild, isAppStoreLive, releaseProblems } from './flags.mjs';
+import { resolveBuild, isAppStoreLive, isHeatmapOn, releaseProblems } from './flags.mjs';
 import { QUESTIONS_INDEX_PATH, loadQuestionSets, setsForBuild, questionsIndex, lockedPromptsIn, loadGuide, guideOutline, lockedGuideIn, questionCounts } from './questions.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -48,6 +50,15 @@ const gsc = (opt('--gsc') || process.env.GSC_VERIFICATION || '').trim();
 if (gsc && !/^[A-Za-z0-9_-]{20,80}$/.test(gsc)) fail('--gsc must be the content value of the Search Console meta tag');
 const host = new URL(site).hostname;
 const umamiDomains = host.startsWith('www.') ? host : `${host},www.${host}`; // tracker only runs on these hosts (never pages.dev, previews or localhost)
+// Optional heatmaps: off unless the owner asks (isHeatmapOn), and like Umami never on a preview.
+const heatmap = !isPreview && isHeatmapOn(process.env, process.argv);
+const posthogKey = heatmap ? process.env.POSTHOG_KEY.trim() : '';
+const posthogHost = (process.env.POSTHOG_HOST || 'https://us.i.posthog.com').trim().replace(/\/$/, '');
+if (heatmap && !/^phc_\w+$/.test(posthogKey)) fail('POSTHOG_KEY must be the PostHog project API key (phc_...)');
+if (heatmap && !/^https:\/\/[a-z0-9.-]+$/.test(posthogHost)) fail('POSTHOG_HOST must be https://<host>, for example https://eu.i.posthog.com');
+// ponytail: hosts follow PostHog's cloud naming; a reverse proxy serves all three from its own host.
+const posthogAssets = posthogHost.replace('.i.posthog.com', '-assets.i.posthog.com');
+const posthogApp = posthogHost.replace('.i.posthog.com', '.posthog.com');
 
 // 1. Data gate
 const data = JSON.parse(readFileSync(process.env.ET_DATA || root + 'data/hospitals.json')); // ET_DATA: tests only
@@ -88,14 +99,16 @@ const dist = (opt('--out') ? new URL(opt('--out').replace(/\/?$/, '/'), 'file://
 rmSync(dist, { recursive: true, force: true });
 const PUBLIC = [
   'index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg',
+  'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'og.png',
   'assets/appmode.js', 'assets/home.js', 'assets/posting.js', 'assets/render.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/styles.css',
-  'assets/brand/logo.png',
+  'assets/mascot.js', 'assets/brand/logo.png', 'assets/brand/logo-84.png',
   ...readdirSync(root + 'assets/app').filter(f => f.endsWith('.webp')).map(f => 'assets/app/' + f),
   // Browser modules for the flagged features. A build with the flag off does not ship them.
   ...(build.flags.pass || build.flags.signup ? ['assets/site.js'] : []),
   ...(build.flags.signup ? ['assets/email.js'] : []),
   ...(build.flags.questions ? ['assets/questions.js', 'assets/practice.js'] : []),
   ...(build.flags.pass ? ['assets/pass.js', 'assets/signin.js', 'assets/guide.js'] : []),
+  ...(heatmap ? ['assets/heatmap.js'] : []),
   'data/hospitals.json',
   // Only calendar files for entries that still have a closing date (a removed posting must not leave a stale .ics behind).
   ...readdirSync(root + 'cal').filter(f => f.endsWith('.ics') && data.entries.some(e => e.deadline && `${e.id}.ics` === f)).map(f => 'cal/' + f),
@@ -125,7 +138,8 @@ if (build.flags.questions) writeJson(QUESTIONS_INDEX_PATH, questions);
 // Every page renderer gets the same object and decides from the flags. A renderer never reads process.env.
 //   build { mode, flags: { pass, questions, signup } } · contract · feed · questions (public views only) · site · today
 //   guide: the guide's headings and its one free section (guideOutline), never a locked section
-const pageContext = { build, contract, feed, questions, site, today, appStoreLive, guide: guideOutline(fullGuide) };
+const pageContext = { build, contract, feed, questions, site, today, appStoreLive, guide: guideOutline(fullGuide),
+  heatmap: heatmap ? { region: posthogHost.includes('://eu.') ? 'the European Union' : 'the United States' } : null };
 configureSite(pageContext);
 // The copy the browser modules need, as a module (a browser cannot import JSON). No ids or keys go in it, and no
 // copy only the iPhone app shows (Apple's refund sentence, "one pass, both places" before web accounts open, the
@@ -141,6 +155,8 @@ const posts = process.env.ET_DATA ? [] : loadGuides(root + 'content/guides/', { 
 const GUIDE_PAGE = { file: 'what-is-a-clinical-extern-ontario.html', path: '/what-is-a-clinical-extern-ontario' };
 // The hand-written pages take the shared header, footer and scripts by placeholder.
 for (const file of [GUIDE_PAGE.file, '404.html']) writeFileSync(dist + file, fillShell(readFileSync(dist + file, 'utf8')));
+// The explainer is hand-written, so its signup form (the same one every guide page has) goes in at its marker.
+writeFileSync(dist + GUIDE_PAGE.file, readFileSync(dist + GUIDE_PAGE.file, 'utf8').replace('<!--guide-signup-->', build.flags.signup ? signupForm(contract, 'web-guide', { title: contract.email.cardTitle }) : ''));
 const guideHtml = readFileSync(dist + GUIDE_PAGE.file, 'utf8');
 const guideModified = (guideHtml.match(/<meta name="dcterms\.modified" content="(\d{4}-\d{2}-\d{2})">/) || [])[1];
 if (!guideModified) fail(`${GUIDE_PAGE.file} needs <meta name="dcterms.modified" content="YYYY-MM-DD">`);
@@ -194,11 +210,31 @@ export const CONFIG = {
   DEBUG: false,
 };
 `);
+// The heatmap module gets the key, the host and the domains it may run on (like Umami's data-domains).
+if (heatmap) {
+  const values = { POSTHOG_KEY: posthogKey, POSTHOG_HOST: posthogHost, SITE_DOMAINS: umamiDomains };
+  writeFileSync(dist + 'assets/heatmap.js', readFileSync(root + 'assets/heatmap.js', 'utf8').replace(/'(POSTHOG_KEY|POSTHOG_HOST|SITE_DOMAINS)'/g, (_, name) => JSON.stringify(values[name])));
+}
 
 // 5. Head tags: canonical, Open Graph, analytics tag, Search Console verification
-const umamiTag = umamiId
-  ? `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${umamiId}" data-domains="${umamiDomains}" data-do-not-track="true"></script>` : '';
+// The links in our emails open these pages with a sign-up token in ?t=. Umami never gets their query string, and
+// the next page's referrer never carries it either. Every other page keeps its query string (UTM tags).
+const TOKEN_PAGE = /^\/email\/(confirmed|unsubscribe)$/;
+const umamiTag = (path) => (umamiId
+  ? `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${umamiId}" data-domains="${umamiDomains}" data-do-not-track="true"${TOKEN_PAGE.test(path) ? ' data-exclude-search="true"' : ''}></script>` : '')
+  + (TOKEN_PAGE.test(path) ? '\n  <meta name="referrer" content="no-referrer">' : '');
 const gscTag = gsc ? `\n  <meta name="google-site-verification" content="${gsc}">` : '';
+// The share image (og.png, 1200x630): every page, the 404 page included.
+const ogImage = `<meta property="og:image" content="${site}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Extern Insider mascot beside the line: Nursing extern postings at Ontario hospitals, before they close.">
+  <meta name="twitter:card" content="summary_large_image">`;
+writeFileSync(dist + '404.html', readFileSync(dist + '404.html', 'utf8').replace('<link rel="stylesheet"', `${ogImage}\n  <link rel="stylesheet"`));
+// Never on sign-in, the pass or the email pages: they hold an address or a payment step. _headers (step 6) keeps
+// PostHog from framing them too.
+const HEATMAP_FREE = ['sign-in', 'pass', 'email'];
+const heatmapTag = (path) => (heatmap && !new RegExp(`^/(${HEATMAP_FREE.join('|')})(/|$)`).test(path) ? '\n  <script type="module" src="/assets/heatmap.js"></script>' : '');
 const pages = [
   { file: 'index.html', path: '/', lastmod: data.dataset_checked, type: 'website' },
   { ...GUIDE_PAGE, lastmod: guideModified, type: 'article' }, // Pages serves .html files at the extensionless URL (308 from .html)
@@ -223,7 +259,7 @@ for (const p of pages) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
   <meta property="og:url" content="${site}${p.path}">
-  <meta name="twitter:card" content="summary">${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag}`;
+  ${ogImage}${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag(p.path)}${heatmapTag(p.path)}`;
   html = html.replace('<link rel="stylesheet"', tags.trimStart() + '\n  <link rel="stylesheet"');
   // Link straight to the final URLs so clicks don't go through a redirect.
   html = html.replaceAll('href="what-is-a-clinical-extern-ontario.html"', 'href="/what-is-a-clinical-extern-ontario"').replaceAll('href="./"', 'href="/"');
@@ -237,22 +273,30 @@ writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${pages.filter(p => !p.noindex).map(p => `  <url><loc>${site}${p.path}</loc><lastmod>${p.lastmod}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-const csp = [
+// With the heatmap on, PostHog's hosts are added, and its app may frame the site to draw the heatmap over it.
+const policy = (heat) => [
   "default-src 'self'",
-  "script-src 'self' https://cloud.umami.is",
-  "connect-src 'self' https://gateway.umami.is https://cloud.umami.is",
+  `script-src 'self' https://cloud.umami.is${heat ? ` ${posthogAssets}` : ''}`,
+  `connect-src 'self' https://gateway.umami.is https://cloud.umami.is${heat ? ` ${posthogHost} ${posthogAssets}` : ''}`,
   "img-src 'self' data:",
   "style-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
-  "frame-ancestors 'none'",
+  `frame-ancestors ${heat ? posthogApp : "'none'"}`,
 ].join('; ');
+// The pages that never load the heatmap keep the policy without it. Cloudflare applies rules in file order and
+// joins a header set twice, so each rule first drops the one from /* ("! Name").
+const heatmapFree = heatmap ? HEATMAP_FREE.flatMap((name) => [`/${name}`, `/${name}/*`]).map((path) => `
+${path}
+  ! Content-Security-Policy
+  Content-Security-Policy: ${policy(false)}
+`).join('') : '';
 writeFileSync(dist + '_headers', `/*
-  Content-Security-Policy: ${csp}
+  Content-Security-Policy: ${policy(heatmap)}
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
-
+${heatmapFree}
 # Only the real domain is indexed. The project's pages.dev address and its preview
 # deployments (<hash>.<project>.pages.dev) serve the same files, so they are noindex.
 https://:project.pages.dev/*
@@ -317,7 +361,7 @@ console.log(`\ndist/ built for ${site}`);
 console.log(`output: ${dist}${onPages ? ` (Cloudflare Pages, branch ${branch || '?'}, ${isPreview ? 'preview' : 'production'})` : ''}`);
 console.log(`mode ${build.mode}; flags ${Object.entries(build.flags).map(([k, on]) => `${k} ${on ? 'ON' : 'off'}`).join(', ')}; question sets shown: ${build.flags.questions ? questions.sets.length : 'none (flag off)'}${questions.sets.some(s => s.sample) ? ' (sample sets, preview only)' : ''}`);
 if (onPages && !isPreview && !umamiId) console.warn('WARNING: production build without UMAMI_WEBSITE_ID: the site works but nothing is measured.');
-console.log(`data checked ${data.dataset_checked} (oldest entry ${oldest}); analytics ${umamiId ? 'ON (' + umamiDomains + ' only)' : 'OFF (no --umami-id)'}; Search Console tag ${gsc ? 'included' : 'not included'}`);
+console.log(`data checked ${data.dataset_checked} (oldest entry ${oldest}); analytics ${umamiId ? 'ON (' + umamiDomains + ' only)' : 'OFF (no --umami-id)'}; heatmap ${heatmap ? `ON (PostHog, ${posthogHost})` : 'off'}; Search Console tag ${gsc ? 'included' : 'not included'}`);
 let total = 0;
 for (const f of files.sort()) { const n = statSync(dist + f).size; total += n; console.log(`  ${String(n).padStart(7)}  ${f}`); }
 console.log(`  ${String(total).padStart(7)}  total bytes, ${files.length} files`);

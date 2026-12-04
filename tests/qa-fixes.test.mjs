@@ -85,14 +85,14 @@ test('every hospital page, every posting card and the index link all 7 general s
   const linksAll = (f) => { const page = read(preview, f); for (const s of general) assert.ok(page.includes(`href="/questions/${s.id}"`), `${f}: ${s.id}`); };
   for (const h of feed().hospitals) {
     linksAll(`questions/${h.id}.html`);
-    assert.ok(read(preview, `questions/${h.id}.html`).includes('href="/pass?from=hospital_questions"'), `${h.id}: the pass button`);
+    assert.ok(read(preview, `questions/${h.id}.html`).includes('href="/pass?from=question_end"'), `${h.id}: the pass button`);
   }
   for (const p of feed().postings) {
     const page = read(preview, `p/${p.id}.html`);
     const set = index().sets.find((s) => s.postingId === p.id);
     if (set) assert.ok(page.includes('href="/questions#general-sets"'), `${p.id}: the phone card links the general sets`);
     linksAll(`p/${p.id}.html`);
-    assert.ok(page.includes('href="/pass?from=posting_block"'), `${p.id}: Get the pass`);
+    assert.ok(page.includes('href="/pass?from=posting_card"'), `${p.id}: Get the pass`);
   }
   linksAll('questions.html');
   const q = read(preview, 'questions.html');
@@ -107,15 +107,17 @@ test('phones: the signup form comes right after the live lists, closed lists fol
   const form = results.indexOf('data-signup="web-mobile"');
   assert.ok(form > 0, 'the phone form is inside the lists');
   assert.ok(form > results.lastIndexOf('data-group="open"') && form > Math.max(results.indexOf('data-group="pools"'), 0), 'after Open postings and Talent pools');
+  // Audit F28: the closed and unconfirmed groups fold into one "Not open right now", at every width.
+  const fold = results.indexOf('<details class="notopen"');
   for (const key of ['closed', 'unconfirmed']) {
     const at = results.indexOf(`data-group="${key}"`);
     if (at < 0) continue;
-    assert.ok(form < at, `before ${key}`);
+    assert.ok(form < fold && fold < at, `${key}: folded, after the phone form`);
     const section = results.slice(at, results.indexOf('</section>', at));
-    assert.match(section, /<details class="mfold m-only"><summary class="grp-h">/, `${key}: folded on phones`);
-    assert.doesNotMatch(section, /<details[^>]*\sopen/, `${key}: closed by default`);
-    assert.match(section, /<table class="w-table quiet">/, `${key}: the desktop table is outside the fold`);
+    assert.doesNotMatch(section, /<details/, `${key}: no second fold`);
+    assert.match(section, /<table class="w-table quiet">/, `${key}: the desktop table is in the fold`);
   }
+  assert.doesNotMatch(results.slice(fold, results.indexOf('>', fold)), /\sopen/, 'closed by default');
   const css = readFileSync(root + 'assets/styles.css', 'utf8');
   const phoneCss = css.slice(0, css.indexOf('@media (min-width: 861px)'));
   assert.doesNotMatch(phoneCss, /[^-\w]\.grp-note[^{]*\{\s*display:\s*none/, 'the pool and not-confirmed notes show on phones');
@@ -212,6 +214,9 @@ test('pages opened from the iPhone app (?from=app) hide every pass, sign-in and 
       .replace(/<(p|div|span|button|h3)\b[^>]*\sdata-price[^>]*>[\s\S]*?<\/\1>/g, '');
     assert.equal(rest.includes('CA$'), false, `${f}: a price outside a hidden element`);
   }
+  // question pages: the stepper's "+N in the pass" (drawn by questions.js) is a pass mention too (R17; the browser
+  // check in scripts/verify/audit.mjs reads the page)
+  assert.match(readFileSync(root + 'assets/questions.js', 'utf8'), /<i class="more" data-pass-cta>\$\{esc\(fill\(W\.practiceBarLocked/);
   // the script: ?from=app marks the page and the rest of the tab
   const src = readFileSync(root + 'assets/appmode.js', 'utf8');
   const run = (search, stored = {}) => {

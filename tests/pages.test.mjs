@@ -1,10 +1,12 @@
 // The built pages: what a preview ships, how each page is put together, and what a main build leaves out.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSite, builtFiles } from './helpers/builds.mjs';
 import { tokenProblems } from '../scripts/site-pages.mjs';
+import { viewRows } from '../assets/render.js';
+import { SURFACES } from '../server/domain/consent.js';
 
 const root = new URL('../', import.meta.url).pathname;
 const contract = JSON.parse(readFileSync(root + 'shared/contract.json', 'utf8'));
@@ -21,7 +23,7 @@ const webRefund = contract.pass.webRefundText.replace('{contactEmail}', contract
 
 // architecture 10.1: page, and the words that must be on it
 const PAGES = {
-  'index.html': ['before they close.', contract.web.openingsTitle, contract.email.buttons.web, contract.pass.title, contract.pass.buttons.see],
+  'index.html': ['before they close.', contract.web.openingsTitle, contract.email.buttons.web, contract.pass.title, contract.pass.buttons.seeInside],
   'p/sunnybrook.html': ['Last checked', contract.feed.labels.finalWord, contract.questions.label, contract.questions.sourcedFromLead],
   'hospitals.html': ['hospitals we check'],
   'email.html': [contract.email.cardTitle, contract.email.consentPageTitle, contract.email.unsubscribeButton, contract.address.postal],
@@ -84,7 +86,8 @@ test('every page: header, nav, main, footer, one h1, no inline style or script, 
     assert.doesNotMatch(html, /<style[\s>]/, `${file}: no style element`);
     for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) assert.ok(/\ssrc="\/assets\/[a-z]+\.js"/.test(tag) || tag.includes('type="application/ld+json"'), `${file}: inline script ${tag}`);
     assert.doesNotMatch(html, /\son[a-z]+="/, `${file}: no inline event handler`);
-    for (const [tag] of html.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
+    // A hidden input is not a control (and may not carry a label), so it is left out.
+    for (const [tag] of html.matchAll(/<(input|select|textarea)\b(?![^>]*\stype="hidden")[^>]*>/g)) {
       const id = (tag.match(/\sid="([^"]+)"/) || [])[1];
       assert.ok(/\saria-label="[^"]+"/.test(tag) || (id && html.includes(`for="${id}"`)), `${file}: no label for ${tag}`);
     }
@@ -93,20 +96,33 @@ test('every page: header, nav, main, footer, one h1, no inline style or script, 
 });
 
 test('signup forms: no checkbox, and the sender, purpose, unsubscribe, contact and postal address follow each one', () => {
-  let forms = 0;
+  const forms = new Map(); // page -> the surfaces of its forms, in page order
   for (const file of htmlFiles(preview)) {
     const html = read(preview, file);
     for (const m of html.matchAll(/<form\b[^>]*data-signup="([a-z-]+)"[\s\S]*?<\/form>/g)) {
-      forms += 1;
+      forms.set(file, [...(forms.get(file) || []), m[1]]);
       assert.doesNotMatch(m[0], /type="checkbox"/, `${file}: a signup form has a checkbox`);
-      assert.ok(['web-home', 'web-mobile', 'web-email'].includes(m[1]), m[1]);
+      assert.ok(m[1].startsWith('web-') && SURFACES.includes(m[1]), `${file}: ${m[1]} is not a surface the server records`);
       const after = plain(html.slice(m.index + m[0].length, m.index + m[0].length + 1500));
       for (const need of [contract.email.consentText, 'Unsubscribe any time', contract.brand.sender, contract.address.postal, contract.brand.contactEmail, contract.web.privacyLink]) {
         assert.ok(after.includes(need), `${file} (${m[1]}): "${need}" does not follow the form`);
       }
     }
   }
-  assert.equal(forms, 3, 'the home page has the desktop form and the phone form, and /email has one at the top');
+  // Every page with a form, pinned exactly (R21): a form added, lost or moved to another page fails here.
+  const feed = JSON.parse(read(preview, 'feed/v1/postings.json'));
+  const v = viewRows(feed, feed.as_of);
+  const guides = htmlFiles(preview).filter((f) => f === 'guides.html' || f.startsWith('guides/') || f === 'what-is-a-clinical-extern-ontario.html');
+  assert.ok(guides.length >= 3, guides.join(', '));
+  const want = {
+    'index.html': ['web-home', 'web-mobile', 'web-home-end', 'web-after-apply'], // desktop, phone, after the list, apply panel
+    'email.html': ['web-email'],
+    ...Object.fromEntries(guides.map((f) => [f, ['web-guide']])),
+    ...Object.fromEntries([...v.open, ...v.pools].map((r) => [`p/${r.p.id}.html`, ['web-after-apply']])),          // the apply panel
+    ...Object.fromEntries([...v.closed, ...v.unconfirmed].map((r) => [`p/${r.p.id}.html`, ['web-posting']])),      // the roundup form
+  };
+  const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  assert.deepEqual(sorted(Object.fromEntries(forms)), sorted(want));
 });
 
 test('the roundup checkbox is on /pass/active (after paying), starts empty, and no page ticks a box for the reader', () => {
@@ -178,9 +194,12 @@ test('red is a border and dot colour only, never a text colour (D-024)', () => {
   assert.match(css, /\.badge\.soon \{ border-color: var\(--red\); \}/);
 });
 
-test('analytics: the six pass events are allowed and carry nothing but "from"', () => {
+test('analytics: the web pass events are allowed and carry nothing but "from"; purchase_cancelled is the app\'s only', () => {
   const js = readFileSync(root + 'assets/analytics.js', 'utf8');
-  for (const name of contract.analytics.events) assert.match(js, new RegExp(`\\b${name}: \\[(?:'from')?\\]`), name);
+  // The web cannot tell a cancelled checkout from a slow webhook, so it never sends purchase_cancelled (R5).
+  for (const name of contract.analytics.events.filter((n) => n !== 'purchase_cancelled')) assert.match(js, new RegExp(`\\b${name}: \\[(?:'from')?\\]`), name);
+  assert.ok(contract.analytics.events.includes('purchase_cancelled'), 'the iPhone app still sends it');
+  for (const file of readdirSync(root + 'assets').filter((f) => f.endsWith('.js'))) assert.doesNotMatch(readFileSync(root + 'assets/' + file, 'utf8'), /'purchase_cancelled'/, `${file} sends purchase_cancelled`);
   for (const file of ['site.js', 'pass.js', 'signin.js', 'practice.js', 'email.js', 'questions.js', 'home.js', 'posting.js']) {
     const src = readFileSync(root + 'assets/' + file, 'utf8');
     assert.doesNotMatch(src, /track\([^)]*\b(email|address|code|token)\b/, `${file}: nothing personal goes to analytics`);

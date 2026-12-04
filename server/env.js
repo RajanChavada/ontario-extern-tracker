@@ -61,6 +61,9 @@ export function readEnv(env) {
     stripeMetadataApp: contract.pass.stripeMetadataApp,
     appleBundleId: contract.apple.bundleId,
     appleProductId: contract.pass.appleProductId,
+    // Off unless exactly "1". docs/EMAIL-SETUP.md, "Daily alerts" and "Follow a hospital".
+    roundupDaily: env.ROUNDUP_DAILY === '1',
+    followHospital: env.FOLLOW_HOSPITAL === '1',
   };
 }
 

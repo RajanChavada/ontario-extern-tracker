@@ -51,3 +51,11 @@ export function releaseProblems({ mode, flags }, contract, shownSets = []) {
  * feature of the site, and turning it on must not turn the pass, the questions or the signup on.
  */
 export const isAppStoreLive = (env = {}, argv = []) => env.APP_STORE_LIVE === '1' || argv.includes('--app-store-live');
+
+/**
+ * Whether the optional heatmap tool loads. Off by default in every mode, a preview included: on only with
+ * --heatmap (or EI_HEATMAP=1) AND a non-empty POSTHOG_KEY, so a switch with no key never ships a broken tag.
+ * Kept out of `flags` like isAppStoreLive: it is not a launch feature, and a launch must not turn it on.
+ * @returns {boolean}
+ */
+export const isHeatmapOn = (env = {}, argv = []) => (env.EI_HEATMAP === '1' || argv.includes('--heatmap')) && Boolean((env.POSTHOG_KEY || '').trim());

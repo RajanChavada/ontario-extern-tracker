@@ -1,6 +1,7 @@
 // HTML for the postings lists and the posting page. No DOM and no network: every function returns a string.
 // The site build calls these to write the static pages, and home.js and posting.js call the same functions with
 // the reader's date, so the markup a script draws is the markup the build wrote.
+// The exception is the last section: browser helpers home.js and posting.js share, which only run when called.
 // `c` is shared/contract.json (the build) or the copy of it in /assets/contract.js (the browser).
 import { displayState, daysBetween, isIsoDate, ontarioToday } from './logic.js';
 
@@ -70,32 +71,46 @@ const added = (p, c) => fill(c.feed.labels.added, { date: monthDay(p.first_seen)
 const tags = (r) => [r.group, r.isNew && r.group === 'open' ? 'new' : '', r.soon ? 'soon' : ''].filter(Boolean).join(' ');
 /** No closing date: a talent pool keeps its own words; any other posting says the date was not posted. */
 const noDate = (p, c, poolText) => (p.type === 'talent_pool' ? poolText : c.feed.labels.closingNotPosted);
+// A link to the hospital's site opens a new tab. data-out and data-hospital feed posting_click (home.js, posting.js):
+// type = posting | pool | unconfirmed. A closed posting's hospital page is not counted.
+const out = (p, h, status) => `target="_blank" rel="noopener"${status === 'closed' ? '' : ` data-out="${status === 'unconfirmed' ? 'unconfirmed' : p.type === 'talent_pool' ? 'pool' : 'posting'}" data-hospital="${esc(h.id)}"`}`;
+// An Apply link also carries what the apply panel says after the click: "Opened {host}" and "Practice for {hospital}".
+const applyData = (p, h, c) => `data-apply data-host="${esc(p.apply_host || c.feed.labels.applyOnFallbackHost)}" data-hname="${esc(h.short_name)}"`;
+const isLive = (r) => r.group === 'open' || r.group === 'pools';
+/** "NEW TO YOU": hidden until home.js finds the posting is newer than the reader's last visit. */
+const since = (r, c) => (isLive(r) && isIsoDate(r.p.first_seen) ? `<span class="badge since" data-since="${r.p.first_seen}" hidden>${esc(c.web.sinceBadge)}</span>` : '');
+/** Save and Applied toggles for one posting. Their state lives in this browser only (paintMarks, flipMark), so they are drawn hidden and paintMarks shows them: with JS off they would do nothing. */
+const markButtons = (p, c) => `<div class="marks" data-id="${esc(p.id)}" hidden><button type="button" class="mark" data-save aria-pressed="false">${esc(c.web.marks.save)}</button><button type="button" class="mark" data-applied aria-pressed="false">${esc(c.web.marks.applied)}</button></div>`;
+/** "closes Dec 4", or what a row says with no closing date: the short line under a posting in a list. */
+export const postingWhen = (p, c) => (p.closes_on ? `closes ${monthDay(p.closes_on)}` : noDate(p, c, c.feed.labels.poolNoClosing));
 
 function tableRow(r, feed, today, c) {
   const { p, h, st } = r;
   const L = c.feed.labels;
-  const hospital = `<td>${esc(h.name)} ${smp(c, feed.sample === true)}</td>`;
+  // A closed or unconfirmed row sits in the "Not open right now" fold, where the hospital name links to the posting too.
+  const name = isLive(r) ? esc(h.name) : `<a href="/p/${esc(p.id)}">${esc(h.name)}</a>`;
+  const hospital = `<td>${name} ${smp(c, feed.sample === true)}</td>`;
   const title = `<a href="/p/${esc(p.id)}">${esc(p.title)}</a>`;
   const checked = `<td class="muted">${esc(checkedShort(p.last_checked, today))}</td>`;
   if (r.group === 'closed') return `<tr class="closed" data-posting="${esc(p.id)}" data-tags="closed">${hospital}<td class="role">${title}</td><td>${esc(L.statuses.closed.charAt(0) + L.statuses.closed.slice(1).toLowerCase())}${p.closes_on ? ' ' + esc(dayShort(p.closes_on)) : ''}</td>${checked}<td>${esc(L.closedAction)}</td></tr>`;
   if (r.group === 'unconfirmed') {
-    const link = /^https:\/\//.test(p.source_url || '') ? `<a class="link strong" href="${esc(p.source_url)}" rel="noopener">${esc(c.web.hospitalPage)} ↗</a>` : '';
-    return `<tr data-posting="${esc(p.id)}" data-tags="unconfirmed">${hospital}<td class="role">${title}</td><td class="small muted">${esc(p.note || L.statuses.unconfirmed)}</td>${checked}<td>${link}</td></tr>`;
+    const link = /^https:\/\//.test(p.source_url || '') ? `<a class="link strong" href="${esc(p.source_url)}" ${out(p, h, 'unconfirmed')}>${esc(c.web.hospitalPage)} ↗</a>` : '';
+    return `<tr data-posting="${esc(p.id)}" data-tags="unconfirmed">${hospital}<td class="role">${title}</td><td class="small muted note">${esc(p.note || L.statuses.unconfirmed)}</td>${checked}<td>${link}</td></tr>`;
   }
   const badge = r.group === 'pools' ? (r.isNew ? ` <span class="badge gap">${esc(added(p, c))}</span>` : '') : r.isNew ? ` <span class="badge new gap">${esc(L.new)}</span>` : '';
   const unstated = p.type === 'unstated' ? `<br><span class="small muted fw4">${esc(L.unstatedNote)}</span>` : '';
   const closes = p.closes_on
     ? `<td><b>${esc(dayShort(p.closes_on))}</b>${r.soon ? ` <span class="badge soon gap">${esc(leftBadge(st.daysLeft, c))}</span>` : ''}<br><span class="small muted">${esc(st.showTimeNotStated ? L.timeNotStated : clock(p.closes_at))}</span></td>`
     : `<td class="muted">${esc(noDate(p, c, L.noClosingDate))}</td>`;
-  const apply = p.apply_url ? `<a class="link strong" href="${esc(p.apply_url)}" rel="noopener" data-apply>${esc(applyText(p, c))} ↗</a>` : '';
-  return `<tr data-posting="${esc(p.id)}" data-tags="${tags(r)}">${hospital}<td class="role">${title}${badge}${unstated}</td>${closes}${checked}<td>${apply}</td></tr>`;
+  const apply = p.apply_url ? `<a class="link strong" href="${esc(p.apply_url)}" ${out(p, h, 'open')} ${applyData(p, h, c)}>${esc(applyText(p, c))} ↗</a>` : '';
+  return `<tr data-posting="${esc(p.id)}" data-tags="${tags(r)}">${hospital}<td class="role">${title}${badge}${since(r, c)}${unstated}</td>${closes}${checked}<td>${apply}${markButtons(p, c)}</td></tr>`;
 }
 
 function mobileRow(r, feed, c) {
   const { p, h, st } = r;
   const L = c.feed.labels;
   const sample = smp(c, feed.sample === true);
-  const row = (cls, title, small, badge) => `<a class="mrow${cls}" href="/p/${esc(p.id)}" data-tags="${tags(r)}"><span class="t">${title}<small>${esc(h.short_name)} · ${esc(small)}</small></span><span class="rstack">${badge}${sample}</span></a>`;
+  const row = (cls, title, small, badge) => `<a class="mrow${cls}" href="/p/${esc(p.id)}" data-posting="${esc(p.id)}" data-tags="${tags(r)}"><span class="t">${title}<small>${esc(h.short_name)} · ${esc(small)}</small></span><span class="rstack">${badge}${since(r, c)}${sample}</span></a>`;
   if (r.group === 'closed') return row(' is-closed', `<s>${esc(p.title)}</s>`, p.closes_on ? `closed ${dayShort(p.closes_on)}` : L.statuses.closed.toLowerCase(), `<span class="badge closed">${esc(L.statuses.closed)}</span>`);
   if (r.group === 'unconfirmed') return row('', esc(p.title), L.statuses.unconfirmed.toLowerCase(), '');
   const badge = r.soon ? `<span class="badge soon">${esc(leftBadge(st.daysLeft, c))}</span>`
@@ -119,33 +134,35 @@ export function checkLine(feed, today, c, short = false) {
 /**
  * Everything under "Openings": the filter chips, the stale banner and the groups, as tables and as phone lists.
  * options: poolGuide (link for "What's the difference?"), flags (which features ship, for the empty state's links),
- * between (markup placed after the live groups and before "Recently closed": the phone signup form).
+ * between (markup placed after the live groups and before "Not open right now": the phone signup form).
+ * A chip with nothing to show is disabled. "Saved" starts at 0: home.js counts the reader's saved postings.
  */
 export function homeLists(feed, today, c, { poolGuide = '/guides', flags = {}, between = '' } = {}) {
   const v = viewRows(feed, today);
   const L = c.feed.labels;
   const W = c.web;
   const live = [...v.open, ...v.pools];
-  const chip = (key, label, n, on = false) => `<button type="button" class="chip${on ? ' on' : ''}" data-filter="${key}" aria-pressed="${on}">${esc(label)} ${n}</button>`;
-  const head = `<div class="between sec-head"><h2 class="sec-title" id="openings">${esc(W.openingsTitle)}</h2><div class="chips" role="group" aria-label="${esc(W.openingsTitle)}">${chip('all', 'All', live.length, true)}${chip('new', 'New', live.filter((r) => r.isNew && r.group === 'open').length)}${chip('soon', 'Closing', live.filter((r) => r.soon).length)}${chip('pools', 'Pools', v.pools.length)}</div></div>`;
+  const chip = (key, label, n, on = false) => `<button type="button" class="chip${on ? ' on' : ''}" data-filter="${key}" aria-pressed="${on}"${n ? '' : ' disabled'}>${esc(label)} ${n}</button>`;
+  const head = `<div class="between sec-head"><h2 class="sec-title" id="openings">${esc(W.openingsTitle)}</h2><div class="chips" role="group" aria-label="${esc(W.openingsTitle)}">${chip('all', 'All', live.length, true)}${chip('new', 'New', live.filter((r) => r.isNew && r.group === 'open').length)}${chip('soon', 'Closing', live.filter((r) => r.soon).length)}${chip('pools', 'Pools', v.pools.length)}${chip('saved', W.savedChip, 0)}</div></div>`;
   const staleRows = v.rows.filter((r) => r.st.stale && r.st.status === 'open');
   const stale = staleRows.length
     ? `<p class="notice stale" role="status">${esc(fill(W.staleHome, { count: new Set(staleRows.map((r) => r.h.id)).size, date: monthDay(staleRows.map((r) => stampParts(r.p.last_checked).day).sort()[0]) }))}</p>` : '';
-  // A quiet group (closed, not confirmed) folds into a native <details> on a phone, closed until tapped.
-  // The desktop table is outside it, so the desktop layout always shows the rows.
+  // The quiet groups (closed, not confirmed) fold together into one native <details>, "Not open right now",
+  // closed until tapped, at every width.
   const group = (key, rows, { cols, quiet = false, aside = '', note = '' }) => {
     if (!rows.length) return '';
-    const title = `${esc(W.groups[key])} (${rows.length})${aside}`;
-    const list = `<div class="mlist${quiet ? ' quiet' : ''}">${rows.map((r) => mobileRow(r, feed, c)).join('')}</div>`;
     return `
       <section class="grp" data-group="${key}">
-        <h3 class="grp-h${quiet ? ' d-only' : ''}">${title}</h3>
+        <h3 class="grp-h">${esc(W.groups[key])} (${rows.length})${aside}</h3>
         <table class="w-table${quiet ? ' quiet' : ''}">${COLS}${cols ? `<thead><tr>${cols.map((t) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead>` : ''}
           <tbody>${rows.map((r) => tableRow(r, feed, today, c)).join('')}</tbody>
         </table>
-        ${quiet ? `<details class="mfold m-only"><summary class="grp-h">${title}</summary>${list}</details>` : list}${note}
+        <div class="mlist${quiet ? ' quiet' : ''}">${rows.map((r) => mobileRow(r, feed, c)).join('')}</div>${note}
       </section>`;
   };
+  const quiet = v.closed.length + v.unconfirmed.length;
+  // "Get an email when any of these open" goes to the form after the list: #signup on a phone, #signup-end on a desktop.
+  const alert = flags.signup ? `<p class="notopen-alert">${['m-only" href="#signup', 'd-only" href="#signup-end'].map((to) => `<a class="link ${to}">${esc(W.notOpenSignup)}</a>`).join('')}</p>` : '';
   const checkedCol = fill(L.lastChecked, { when: '' }).trim();
   // Nothing open: say so, with the real oldest check (never "today" unless it is), and where to go next.
   const { day } = stampParts(feed.oldest_check);
@@ -157,25 +174,33 @@ export function homeLists(feed, today, c, { poolGuide = '/guides', flags = {}, b
     + group('pools', v.pools, { cols: ['Hospital', 'Pool', 'Closes', checkedCol, ''], aside: ` <span class="aside small muted">${esc(W.poolsAside)}</span>`,
       note: `<p class="small muted grp-note">${esc(L.poolWebNote)} <a class="link" href="${esc(poolGuide)}">${esc(W.poolDifference)}</a></p>` })
     + between
-    + group('closed', v.closed, { quiet: true })
-    + group('unconfirmed', v.unconfirmed, { quiet: true, note: `<p class="small muted grp-note">${esc(fill(W.unconfirmedNote, { days: feed.stale_after_days }))}</p>` });
+    + (quiet ? `
+      <details class="notopen" data-zone="notopen"><summary class="grp-h">${esc(W.notOpenTitle)} (${quiet})</summary>`
+      + group('closed', v.closed, { quiet: true })
+      + group('unconfirmed', v.unconfirmed, { quiet: true, note: `<p class="small muted grp-note">${esc(fill(W.unconfirmedNote, { days: feed.stale_after_days }))}</p>` })
+      + `${alert}</details>` : '');
 }
 
-/** The card beside the headline: what was added this week, or the next closing dates when nothing is new. */
+/**
+ * The card beside the headline: what was added this week, else the next closing dates, else what is open now.
+ * The count beside the title counts everything the title names; the card lists the first 3.
+ */
 export function homePeek(feed, today, c) {
   const v = viewRows(feed, today);
   const L = c.feed.labels;
   const live = [...v.open, ...v.pools];
   const fresh = live.filter((r) => r.isNew);
-  const shown = (fresh.length ? fresh : v.open.filter((r) => r.p.closes_on)).slice(0, 3);
+  const dated = v.open.filter((r) => r.p.closes_on);
+  const [title, list] = fresh.length ? [c.web.peekNew, fresh] : dated.length ? [c.web.peekNext, dated] : [c.web.peekOpen, live];
+  const shown = list.slice(0, 3);
   if (!shown.length) return '';
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const posts = shown.filter((r) => r.group === 'open').length;
-  const pools = shown.length - posts;
+  const posts = list.filter((r) => r.group === 'open').length;
+  const pools = list.length - posts;
   const summary = [posts ? count(posts, 'posting', 'postings') : '', pools ? count(pools, 'talent pool', 'talent pools') : ''].filter(Boolean).join(' · ');
-  const row = (r) => `<a class="peek-row" href="/p/${esc(r.p.id)}"><span class="mono">${esc(r.h.initials)}</span><span class="t"><b>${esc(r.p.title)}</b><br><span class="small muted">${esc(r.h.short_name)} · ${esc(r.p.closes_on ? `closes ${monthDay(r.p.closes_on)}` : noDate(r.p, c, L.poolNoClosing))}</span></span>${
+  const row = (r) => `<a class="peek-row" href="/p/${esc(r.p.id)}"><span class="mono">${esc(r.h.initials)}</span><span class="t"><b>${esc(r.p.title)}</b><br><span class="small muted">${esc(r.h.short_name)} · ${esc(postingWhen(r.p, c))}</span></span>${
     r.group === 'pools' ? `<span class="rstack"><span class="badge pool">${esc(L.types.talent_pool)}</span>${r.isNew ? `<span class="badge">${esc(added(r.p, c))}</span>` : ''}</span>` : r.isNew ? `<span class="badge new">${esc(L.new)}</span>` : ''}</a>`;
-  return `<div class="card peek"><div class="between peek-head"><span class="row"><b class="rd peek-title"><mark>${esc(fresh.length ? c.web.peekNew : c.web.peekNext)}</mark></b>${smp(c, feed.sample === true)}</span><span class="small muted">${esc(summary)}</span></div>${shown.map(row).join('')}<p class="small muted peek-foot">${esc(checkLine(feed, today, c))}</p></div>`;
+  return `<div class="card peek" data-zone="peek"><div class="between peek-head"><span class="row"><b class="rd peek-title"><mark>${esc(title)}</mark></b>${smp(c, feed.sample === true)}</span><span class="small muted">${esc(summary)}</span></div>${shown.map(row).join('')}<p class="small muted peek-foot">${esc(checkLine(feed, today, c))}</p></div>`;
 }
 
 /**
@@ -208,8 +233,8 @@ export function postingMain(p, h, feed, today, c, { cal = '', contact = '' } = {
   const stale = st.stale && day ? `<p class="notice stale" role="status"><b>${esc(fill(L.staleTitle, { hospital: h.short_name, date: monthDay(day) }))}</b> ${esc(L.staleBody)}</p>` : '';
   const https = /^https:\/\//.test(p.source_url || '');
   const action = open && p.apply_url
-    ? `<a class="btn primary" href="${esc(p.apply_url)}" rel="noopener" data-apply>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote">${esc(L.applyNote)}${cal ? ` <a class="link" href="${esc(cal)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
-    : https ? `<a class="btn" href="${esc(p.source_url)}" rel="noopener">${esc(W.hospitalPage)} ${icon('ext')}</a>` : '';
+    ? `<a class="btn primary" href="${esc(p.apply_url)}" ${out(p, h, 'open')} ${applyData(p, h, c)}>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote" data-hospital="${esc(h.id)}">${esc(L.applyNote)}${cal ? ` <a class="link" href="${esc(cal)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
+    : https ? `<a class="btn" href="${esc(p.source_url)}" ${out(p, h, st.status)}>${esc(W.hospitalPage)} ${icon('ext')}</a>` : '';
   const links = p.links.length ? `<ul class="plinks">${p.links.map((l) => `<li><a class="link" href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul>` : '';
   const facts = [[W.facts.firstSeen, p.first_seen && dateLong(p.first_seen)], [W.facts.unit, p.unit], [W.facts.openTo, p.open_to], [W.facts.pay, p.pay_text], [W.facts.positions, p.positions]]
     .filter(([, value]) => value).map(([label, value]) => `<div><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('');
@@ -220,7 +245,47 @@ export function postingMain(p, h, feed, today, c, { cal = '', contact = '' } = {
           <h1 class="w-h1 ptitle">${esc(p.title)}</h1>
           <div class="row">${isNew ? `<span class="badge new">${esc(L.new)}</span>` : ''}${typeBadge}${smp(c, feed.sample === true)}</div>
           ${box}
-          ${action}${links}
+          ${action}${open ? markButtons(p, c) : ''}${links}
           ${facts ? `<div class="facts pfacts">${facts}</div>` : ''}
           ${source}`;
+}
+
+// ---------------------------------------------------------------- browser helpers for home.js and posting.js
+// Saved and applied postings: { [postingId]: { saved?: true, applied?: 'YYYY-MM-DD' } } in this browser only, never sent.
+const MARKS_KEY = 'et_saved_v1';
+const readMarks = () => { try { return JSON.parse(localStorage.getItem(MARKS_KEY)) || {}; } catch { return {}; } };
+const markKey = (button) => (button.hasAttribute('data-save') ? 'saved' : 'applied');
+
+/** Shows and sets every Save and Applied toggle under `root` from storage, and returns what is stored. */
+export function paintMarks(root) {
+  const marks = readMarks();
+  for (const el of root.querySelectorAll('.marks')) el.hidden = false;
+  for (const b of root.querySelectorAll('[data-save], [data-applied]')) b.setAttribute('aria-pressed', String(Boolean(marks[b.closest('[data-id]').dataset.id]?.[markKey(b)])));
+  return marks;
+}
+
+/** Flips one toggle and stores it. Returns the saved_toggle properties: { posting, state }. */
+export function flipMark(button, today) {
+  const id = button.closest('[data-id]').dataset.id;
+  const key = markKey(button);
+  const on = button.getAttribute('aria-pressed') !== 'true';
+  const marks = readMarks();
+  const mark = { ...marks[id] };
+  if (on) mark[key] = key === 'applied' ? today : true; else delete mark[key];
+  if (Object.keys(mark).length) marks[id] = mark; else delete marks[id];
+  try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch { /* private mode: the toggle still shows on this page */ }
+  button.setAttribute('aria-pressed', String(on));
+  return { posting: id, state: on ? key : `un${key}` };
+}
+
+/** After an Apply click: the link turns white and says "Opened {host}", and the apply panel shows for that hospital. */
+export function showApplyPanel(link, panel, c) {
+  link.classList.remove('primary');
+  link.textContent = `${fill(c.web.openedHost, { host: link.dataset.host })} ↗`;
+  const practice = panel.querySelector('[data-practice]');
+  if (practice) {
+    practice.href = `/questions/${link.dataset.hospital}`;
+    practice.textContent = fill(c.web.applyPanelPractice, { hospital: link.dataset.hname });
+  }
+  panel.hidden = false;
 }
