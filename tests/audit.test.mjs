@@ -412,3 +412,24 @@ row('R4 no page with a token in its address sends the query string to Umami or i
   assert.equal(tag('404.html'), '');
   assert.match(readFileSync(root + 'assets/analytics.js', 'utf8'), /s\.dataset\.excludeSearch = 'true'/);
 });
+
+row('R14 Save and Applied buttons are drawn hidden (JS shows them; with JS off they would do nothing)', () => {
+  let marks = 0;
+  for (const f of pages) {
+    for (const tag of read(f).match(/<div\b[^>]*class="marks"[^>]*>/g) || []) {
+      marks += 1;
+      assert.match(tag, /\shidden[\s>]/, `${f}: ${tag}`);
+    }
+  }
+  assert.ok(marks, 'the build has Save and Applied buttons');
+});
+
+row('R16 the form on a closed or unconfirmed posting promises the weekly roundup of all hospitals, not a hospital alert', () => {
+  for (const id of quietIds) {
+    const p = feed.postings.find((x) => x.id === id);
+    const h = feed.hospitals.find((x) => x.id === p.hospital_id);
+    const form = elements(mainOf(read(`p/${id}.html`)), /<div\b[^>]*data-zone="signup"[^>]*>/).find((el) => /data-signup="web-posting"/.test(el));
+    const label = plain((form.match(/<label\b[^>]*>[\s\S]*?<\/label>/) || [''])[0]).trim();
+    assert.ok(label.includes('weekly') && label.includes(`all ${feed.hospitals.length} hospitals`) && label.includes(h.short_name), `p/${id}: "${label}"`);
+  }
+});

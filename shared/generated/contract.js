@@ -560,7 +560,7 @@ export default {
   "openedHost": "Opened {host}",
   "applyPanelTitle": "Applied? Get an email when the next posting opens",
   "applyPanelPractice": "Practice for {hospital} free →",
-  "followTitle": "Get an email when {hospital} posts again",
+  "followTitle": "Get the weekly email of new postings from all {count} hospitals, {hospital} included",
   "otherOpen": "Other open postings ({count})",
   "otherOpenAll": "See all {count} open postings",
   "lockedHere": "{count} more questions in the pass",

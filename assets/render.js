@@ -79,8 +79,8 @@ const applyData = (p, h, c) => `data-apply data-host="${esc(p.apply_host || c.fe
 const isLive = (r) => r.group === 'open' || r.group === 'pools';
 /** "NEW TO YOU": hidden until home.js finds the posting is newer than the reader's last visit. */
 const since = (r, c) => (isLive(r) && isIsoDate(r.p.first_seen) ? `<span class="badge since" data-since="${r.p.first_seen}" hidden>${esc(c.web.sinceBadge)}</span>` : '');
-/** Save and Applied toggles for one posting. Their state lives in this browser only (paintMarks, flipMark). */
-const markButtons = (p, c) => `<div class="marks" data-id="${esc(p.id)}"><button type="button" class="mark" data-save aria-pressed="false">${esc(c.web.marks.save)}</button><button type="button" class="mark" data-applied aria-pressed="false">${esc(c.web.marks.applied)}</button></div>`;
+/** Save and Applied toggles for one posting. Their state lives in this browser only (paintMarks, flipMark), so they are drawn hidden and paintMarks shows them: with JS off they would do nothing. */
+const markButtons = (p, c) => `<div class="marks" data-id="${esc(p.id)}" hidden><button type="button" class="mark" data-save aria-pressed="false">${esc(c.web.marks.save)}</button><button type="button" class="mark" data-applied aria-pressed="false">${esc(c.web.marks.applied)}</button></div>`;
 /** "closes Dec 4", or what a row says with no closing date: the short line under a posting in a list. */
 export const postingWhen = (p, c) => (p.closes_on ? `closes ${monthDay(p.closes_on)}` : noDate(p, c, c.feed.labels.poolNoClosing));
 
@@ -256,9 +256,10 @@ const MARKS_KEY = 'et_saved_v1';
 const readMarks = () => { try { return JSON.parse(localStorage.getItem(MARKS_KEY)) || {}; } catch { return {}; } };
 const markKey = (button) => (button.hasAttribute('data-save') ? 'saved' : 'applied');
 
-/** Sets every Save and Applied toggle under `root` from storage, and returns what is stored. */
+/** Shows and sets every Save and Applied toggle under `root` from storage, and returns what is stored. */
 export function paintMarks(root) {
   const marks = readMarks();
+  for (const el of root.querySelectorAll('.marks')) el.hidden = false;
   for (const b of root.querySelectorAll('[data-save], [data-applied]')) b.setAttribute('aria-pressed', String(Boolean(marks[b.closest('[data-id]').dataset.id]?.[markKey(b)])));
   return marks;
 }

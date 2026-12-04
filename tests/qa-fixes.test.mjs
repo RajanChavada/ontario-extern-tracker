@@ -214,6 +214,9 @@ test('pages opened from the iPhone app (?from=app) hide every pass, sign-in and 
       .replace(/<(p|div|span|button|h3)\b[^>]*\sdata-price[^>]*>[\s\S]*?<\/\1>/g, '');
     assert.equal(rest.includes('CA$'), false, `${f}: a price outside a hidden element`);
   }
+  // question pages: the stepper's "+N in the pass" (drawn by questions.js) is a pass mention too (R17; the browser
+  // check in scripts/verify/audit.mjs reads the page)
+  assert.match(readFileSync(root + 'assets/questions.js', 'utf8'), /<i class="more" data-pass-cta>\$\{esc\(fill\(W\.practiceBarLocked/);
   // the script: ?from=app marks the page and the rest of the tab
   const src = readFileSync(root + 'assets/appmode.js', 'utf8');
   const run = (search, stored = {}) => {

@@ -137,6 +137,7 @@ try {
       smallTargets: interactive.filter((el) => el.getBoundingClientRect().height < 43.5).map((el) => `${label(el)} ${Math.round(el.getBoundingClientRect().height)}px`),
       contentWidth: leaves.length ? Math.max(...leaves.map((r) => r.right)) - Math.min(...leaves.map((r) => r.left)) : 0,
       summaryBare: all('summary').filter((s) => !marker(s)).map(label),
+      summaryNotFlex: all('summary').filter((s) => getComputedStyle(s).display !== 'flex').map(label),
       generalShown: new Set(links.map((a) => a.getAttribute('href')).filter((h) => /^\/questions\/general-/.test(h))).size,
       tipsHeads: tips.length,
       tipsHidden: tips.filter((t) => !shown(t)).length,
@@ -177,6 +178,9 @@ try {
   check('F23', !small.length, `${small.length} targets under 44px at 393: ${small.slice(0, 3).join('; ')}`);
   const noMarker = each((m, key) => m.summaryBare.map((s) => `${key} ${s}`));
   check('F25', !noMarker.length, noMarker.slice(0, 3).join('; '));
+  // The shared chevron (summary::after, margin-left auto) sits at the right only in a flex row.
+  const notFlex = each((m, key) => m.summaryNotFlex.map((s) => `${key} ${s}`));
+  check('R18', !notFlex.length, notFlex.length ? `not a flex row: ${notFlex.slice(0, 3).join('; ')}` : `every visible summary on ${Object.keys(at).length} page loads is a flex row`);
   await session(['F42'], async () => {
     const { context, page, go } = await open(1280, { tap: false });
     await go('/questions');
@@ -487,10 +491,12 @@ try {
     await go('/hospitals');
     const got = since();
     await page.locator('p.lede').click({ clickCount: 3 });
+    await page.waitForTimeout(300); // console messages arrive after the click resolves
     const selected = await page.evaluate(() => String(getSelection()).length);
     const triple = got().filter((e) => e.name === 'rage_click').length;
     await page.evaluate(() => getSelection().removeAllRanges());
     for (let i = 0; i < 3; i += 1) await page.mouse.click(20, 400); // nothing selected: three quick clicks on the empty margin
+    await page.waitForTimeout(300);
     const rage = got().filter((e) => e.name === 'rage_click').length - triple;
     check('R11', selected && !triple && rage === 1, `triple-click selecting ${selected} characters: ${triple} rage_click; 3 clicks on empty space: ${rage}`);
     await context.close();
@@ -503,6 +509,80 @@ try {
     await page.waitForTimeout(300);
     const want = { name: 'signup_step', props: { step: 'confirmed' } };
     check('R12', !missing(got(), [want]).length, `/email/confirmed with a good token: want ${show([want])}, got ${show(got().filter((e) => e.name === 'signup_step')) || 'nothing'}`);
+    await context.close();
+  });
+
+  // A short list: the v3.1 fixture on a day when nothing is open, so the hero form and the form after the list share a screen.
+  await session(['F5'], async () => {
+    const day = '2026-12-31';
+    const fx = buildSite({ mode: 'launch', today: day, data: root + 'tests/fixtures/v31-hospitals.json', allowStale: true });
+    const fxServer = fx.code === 0 ? await startDevServer({ dist: fx.out, seconds: 300 }) : null;
+    try {
+      if (!fxServer) throw new Error(`fixture build failed: ${fx.stderr}`);
+      for (const width of [980, 1280]) {
+        const { context, page, go } = await open(width, { at: new URL(fxServer.url).origin, day, tap: false });
+        await go('/');
+        const m = await page.evaluate(sweep, { tipsLead: '' });
+        const rows = await page.evaluate(() => document.querySelectorAll('#results tr[data-tags~="open"], #results tr[data-tags~="pools"]').length);
+        check('F5', !m.yellows.some((top, i) => i && top - m.yellows[i - 1] < m.innerHeight), `empty list at ${width}: ${rows} open rows, yellow buttons at ${m.yellows.map(Math.round).join(', ') || 'none'}px`);
+        await context.close();
+      }
+    } finally {
+      await fxServer?.close();
+      rmSync(fx.out, { recursive: true, force: true });
+    }
+  });
+  await session(['R13'], async () => {
+    const { context, page, go } = await open(1280);
+    await go('/robots.txt');
+    await page.evaluate((ids) => localStorage.setItem('et_saved_v1', JSON.stringify(Object.fromEntries(ids.map((id) => [id, { saved: true }])))), [v.open[0].p.id, v.closed[0].p.id]);
+    await go('/');
+    const state = () => page.evaluate(() => {
+      const chip = (k) => document.querySelector(`#results .chip[data-filter="${k}"]`);
+      const shown = new Set([...document.querySelectorAll('#results [data-posting]')].filter((el) => el.checkVisibility()).map((el) => el.dataset.posting));
+      return { label: chip('saved').textContent, disabled: chip('saved').disabled, all: chip('all').classList.contains('on'), shown: shown.size };
+    });
+    await page.locator('.chip[data-filter="saved"]').click();
+    const on = await state();
+    await page.locator('#results [data-save][aria-pressed="true"]:visible').first().click();
+    const off = await state();
+    const n = Number(on.label.match(/\d+$/)[0]);
+    check('R13', n === 1 && on.shown === n && /\b0$/.test(off.label) && off.disabled && off.all && off.shown > 1,
+      `an open and a closed posting saved; Saved filter: chip "${on.label}", ${on.shown} shown. After unsaving: chip "${off.label}"${off.disabled ? ' (disabled)' : ''}, All on: ${off.all}, ${off.shown} shown`);
+    await context.close();
+  });
+  await session(['R17'], async () => {
+    const { context, page, go } = await open(393, { tap: false });
+    for (const path of [GENERAL, `/questions/${HOSPITAL}`]) {
+      await go(`${path}?from=app`);
+      const said = await page.evaluate(() => [...document.querySelectorAll('body *')]
+        .filter((el) => el.checkVisibility() && [...el.childNodes].some((n) => n.nodeType === 3 && /\bthe pass\b|CA\$/i.test(n.textContent))) // a sentence about the pass or a price; a bare PASS badge is a label
+        .map((el) => el.textContent.trim().slice(0, 50)));
+      check('R17', !said.length, `${path}?from=app at 393: ${said.length ? `pass mentions shown: ${said.slice(0, 3).join(' | ')}` : 'no pass mention shown'}`);
+    }
+    await context.close();
+  });
+  await session(['R19'], async () => {
+    const { context, page, go } = await open(1280, { tap: false });
+    const flow = () => page.evaluate(() => ({ cards: [...document.querySelectorAll('#set-questions [data-q]')].map((c) => !c.hidden), cats: [...document.querySelectorAll('#set-questions [data-q]')].map((c) => c.dataset.cat), stepping: !document.querySelector('#set-flow [data-qnav]').hidden }));
+    const start = page.getByRole('button', { name: C.web.practiceStart });
+    await go(`/practice?set=${GENERAL.split('/').pop()}`);
+    await start.click();
+    for (let i = 0; i < 12 && (await page.locator('#set-flow [data-qnav]').isVisible()); i += 1) await page.locator('#set-flow [data-skip]:visible, #set-flow [data-next]:visible').first().click();
+    await start.click(); // practice again after a finish
+    const again = await flow();
+    check('R19', again.stepping && again.cards.indexOf(true) === 0 && again.cards.filter(Boolean).length === 1, `practice again after a finish: card ${again.cards.indexOf(true) + 1} of ${again.cards.length}, ${again.cards.filter(Boolean).length} shown`);
+    // A pass holder's category chip in the middle of the flow. The reply is the full-access shape, with the free questions.
+    const set = questions.sets.find((s) => s.hospitalId === HOSPITAL);
+    await page.route((url) => url.pathname === '/api/questions', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ access: 'full', sets: [{ ...set, questions: set.free }] }) }));
+    await go(`/practice?set=${set.id}`);
+    await start.click();
+    await page.locator('#set-chips .chip').last().click();
+    const picked = await flow();
+    const cat = await page.locator('#set-chips .chip').last().getAttribute('data-cat');
+    const want = picked.cats.filter((c) => c === cat).length;
+    check('R19', !picked.stepping && picked.cards.filter(Boolean).length === want && picked.cards.every((shown, i) => shown === (picked.cats[i] === cat)),
+      `a category chip in the middle of the flow: flow ${picked.stepping ? 'still running' : 'left'}, ${picked.cards.filter(Boolean).length} cards shown, ${want} in "${cat}"`);
     await context.close();
   });
 

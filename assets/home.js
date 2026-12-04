@@ -37,9 +37,14 @@ function decorate() {
     const tags = row.dataset.tags.split(' ').filter((t) => t !== 'saved');
     row.dataset.tags = [...tags, ...(marks[row.dataset.posting]?.saved ? ['saved'] : [])].join(' ');
   }
-  const saved = ids(results.querySelectorAll('[data-tags~="saved"]')).size;
+  // The Saved filter shows saved postings that are open or pools (applyFilter), so the chip counts only those.
+  const saved = ids(results.querySelectorAll('[data-tags~="saved"][data-tags~="open"], [data-tags~="saved"][data-tags~="pools"]')).size;
   const chip = results.querySelector('.chip[data-filter="saved"]');
-  if (chip) { chip.textContent = `${C.web.savedChip} ${saved}`; chip.disabled = !saved; }
+  if (chip) {
+    chip.textContent = `${C.web.savedChip} ${saved}`;
+    chip.disabled = !saved;
+    if (chip.classList.contains('on')) applyFilter(saved ? 'saved' : 'all'); // unsaving the last one goes back to All
+  }
   const fresh = [...results.querySelectorAll('[data-since]')].filter((b) => { b.hidden = !(prev && b.dataset.since > prev); return !b.hidden; });
   const line = document.getElementById('since');
   if (line) {

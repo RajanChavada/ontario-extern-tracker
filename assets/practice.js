@@ -73,18 +73,21 @@ load().then(async ({ set, full }) => {
     return;
   }
 
-  // A pass holder can show one category at a time. Starting practice goes back to all of them.
+  // A pass holder can show one category at a time. A chip leaves the one-at-a-time flow; starting practice goes back
+  // to all of them.
   const cards = [...$('set-questions').children];
+  let leave = () => {};
   const count = (category) => list.filter((q) => q.category === category).length;
   const chips = [['all', 'All', total], ...Object.keys(Q.categories).map((k) => [k, Q.categories[k].chip, count(k)]).filter(([, , n]) => n)];
   $('set-chips').innerHTML = chips.map(([key, label, n], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-cat="${key}" aria-pressed="${!i}">${esc(label)} ${n}</button>`).join('');
   const pick = (chip) => {
+    leave();
     for (const other of $('set-chips').children) { other.classList.toggle('on', other === chip); other.setAttribute('aria-pressed', String(other === chip)); }
     for (const el of cards) el.hidden = chip.dataset.cat !== 'all' && el.dataset.cat !== chip.dataset.cat;
   };
   $('set-chips').addEventListener('click', (event) => { const chip = event.target.closest('.chip'); if (chip) pick(chip); });
   start.addEventListener('click', () => pick($('set-chips').firstElementChild)); // before the stepper's own listener
-  stepper(flow, { button: start });
+  leave = stepper(flow, { button: start }) || leave;
   $('also-list').innerHTML = [`<a class="link" href="${esc(home[0])}">${esc(home[1])}</a>`, `<a class="link" href="/guide">${esc(W.guidePageTitle)}</a>`, ...W.alsoInPassItems.slice(1).map(esc)].map((t) => `<li>${icon('check', 's')}<span>${t}</span></li>`).join('');
   $('also').hidden = false;
 });

@@ -408,7 +408,7 @@ export function renderHomeMain({ feed, today, contract: c, flags, passCard = '',
     <p class="since-line" id="since" role="status" hidden></p>
     <div id="results" data-zone="openings" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide, flags, between: flags.signup ? signupForm(c, 'web-mobile') : '' })}
     </div>
-    ${flags.signup ? `<div class="d-only end-signup" id="signup-end">${signupForm(c, 'web-home-end', { title: c.email.cardTitle })}</div>` : ''}
+    ${flags.signup ? `<div class="d-only end-signup" id="signup-end">${signupForm(c, 'web-home-end', { title: c.email.cardTitle, primary: false })}</div>` : ''}
     ${applyPanel(c, flags, { practice: flags.questions ? practiceLink(c) : '', primary: false })}
     ${practice}
     ${passCard}
@@ -418,8 +418,9 @@ export function renderHomeMain({ feed, today, contract: c, flags, passCard = '',
 
 /**
  * /p/{id}: the posting on the left, the practice-questions card (handed in, flag questions) on the right.
- * An open posting gets the apply panel; a closed or unconfirmed one gets "Get an email when {hospital} posts again"
- * as its one yellow button. Both forms carry the hospital as "follow". Then up to 3 other open postings.
+ * An open posting gets the apply panel; a closed or unconfirmed one gets the weekly roundup form ("... from all 16
+ * hospitals, {hospital} included") as its one yellow button. Both forms carry the hospital as "follow", which the
+ * server ignores while FOLLOW_HOSPITAL is off, so the words promise only the roundup. Then up to 3 other open postings.
  */
 export function renderPosting(p, { feed, today, contract: c, flags, questionsCard = '', cal = '' }) {
   const W = c.web;
@@ -430,7 +431,7 @@ export function renderPosting(p, { feed, today, contract: c, flags, questionsCar
   const others = live.filter((r) => r.p.id !== p.id);
   const next = live.some((r) => r.p.id === p.id)
     ? applyPanel(c, flags, { practice: flags.questions ? practiceLink(c, h) : '', follow: h.id })
-    : flags.signup ? `<div class="pfollow">${signupForm(c, 'web-posting', { title: fill(W.followTitle, { hospital: h.short_name }), follow: h.id })}</div>` : '';
+    : flags.signup ? `<div class="pfollow">${signupForm(c, 'web-posting', { title: fill(W.followTitle, { hospital: h.short_name, count: feed.hospitals.length }), follow: h.id })}</div>` : '';
   const related = others.length ? `<div class="prelated" data-zone="related"><h2 class="grp-h">${esc(fill(W.otherOpen, { count: others.length }))}</h2>
         <div class="mlist plain">${others.slice(0, 3).map((r) => `<a class="mrow" href="/p/${esc(r.p.id)}"><span class="t">${esc(r.p.title)}<small>${esc(r.h.short_name)} · ${esc(postingWhen(r.p, c))}</small></span></a>`).join('')}</div>
         <p class="mt8"><a class="tlink" href="/#openings">${esc(fill(W.otherOpenAll, { count: live.length }))}</a></p></div>` : '';

@@ -25,7 +25,9 @@ function remember(set, q) {
 
 /**
  * Runs the one-at-a-time flow over the [data-q] cards in `root`. With a `button` it starts on that button's click
- * (/practice); without one it starts now. It opens again on the last revealed card. Sends practice_step events.
+ * (/practice); without one it starts now. It first opens on the last revealed card, and on card 1 after a finish.
+ * Sends practice_step events. Returns leave(): ends the flow with every card shown, as a finish does but without
+ * the done event (/practice's category chips call it).
  */
 export function stepper(root, { button } = {}) {
   const cards = [...root.querySelectorAll('[data-q]')];
@@ -50,7 +52,8 @@ export function stepper(root, { button } = {}) {
   }
 
   const locked = Number(root.dataset.locked) || 0;
-  bar.innerHTML = cards.map(() => '<i></i>').join('') + (locked ? `<i class="more">${esc(fill(W.practiceBarLocked, { count: locked }))}</i>` : '');
+  // "+N in the pass" is a pass mention: data-pass-cta hides it in pages the iPhone app opened (appmode.js).
+  bar.innerHTML = cards.map(() => '<i></i>').join('') + (locked ? `<i class="more" data-pass-cta>${esc(fill(W.practiceBarLocked, { count: locked }))}</i>` : '');
 
   function show(i, focus) {
     at = i;
@@ -73,14 +76,16 @@ export function stepper(root, { button } = {}) {
     show(at, Boolean(button));
   }
   // After the last card: every card again, so the reader can look back, and focus on what comes next.
-  function stop() {
-    finish();
+  function stop(done = true) {
+    if (done) finish();
     stepping = false;
+    at = 0; // "Start practice" again starts from the first card
     for (const card of cards) card.hidden = false;
     nav.hidden = bar.hidden = true;
     line.textContent = intro;
     line.hidden = !intro;
-    if (button) { button.hidden = false; button.focus(); } else document.getElementById('qend')?.focus();
+    if (button) button.hidden = false;
+    if (done) (button || document.getElementById('qend'))?.focus();
   }
   const forward = () => { begin(cards[at]); if (at === last) return stop(); send('next'); show(at + 1, true); };
   skip.addEventListener('click', forward);
@@ -104,6 +109,7 @@ export function stepper(root, { button } = {}) {
 
   if (button) button.addEventListener('click', () => { begin(cards[at]); start(); });
   else start();
+  return () => { if (stepping) stop(false); };
 }
 
 for (const root of document.querySelectorAll('[data-practice]')) stepper(root);
