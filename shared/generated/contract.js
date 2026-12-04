@@ -891,7 +891,14 @@ export default {
    "settings",
    "hospital_questions",
    "home_card",
-   "guide"
+   "guide",
+   "posting_card",
+   "email_confirmed",
+   "guide_locked",
+   "question_end",
+   "general_end",
+   "questions_index",
+   "practice_locked"
   ]
  },
  "honesty": {

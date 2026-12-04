@@ -7,7 +7,11 @@ import { CONFIG } from './config.js';
 
 const enabled = Boolean(CONFIG.UMAMI_WEBSITE_ID && CONFIG.UMAMI_SRC);
 
+/** Runs on every page (site.js or article.js): the visit date, the zone and click events, then Umami itself. */
 export function initAnalytics() {
+  // Ontario's date, as ontarioToday() in logic.js gives it (not imported: logic.js is too big for every page).
+  markVisit(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+  if (enabled || CONFIG.DEBUG) watchPage();
   if (!enabled) {
     if (CONFIG.DEBUG) console.info('[analytics] disabled: no website id set. Events are logged to the console only.');
     return;
@@ -25,6 +29,7 @@ export function initAnalytics() {
 
 // Browser storage. Every key lives on this device only and is never sent. /privacy must list each one.
 //   et_last_visit_day  'YYYY-MM-DD'                                          markVisit, below
+//   et_prev_visit_day  'YYYY-MM-DD' or '' (sessionStorage)                   the visit day before this tab's, markVisit
 //   et_saved_v1        { [postingId]: { saved?: true, applied?: 'YYYY-MM-DD' } } saved and applied postings
 //   et_practice_v1     { [setId]: string[] }                                  ids of the questions revealed in each set
 
@@ -46,7 +51,6 @@ const ALLOWED = {
   practice_step: ['set', 'step', 'n'],    // step = start | reveal | next | done
   saved_toggle: ['posting', 'state'],     // state = saved | unsaved | applied | unapplied
   calendar_add: ['hospital', 'via'],      // via = ics | google
-  feedback: ['helped'],
   guide_click: [],
   return_visit_estimate: [],
   // The pass. `from` is the place the reader came from (one of a fixed list), never who they are.
@@ -67,11 +71,90 @@ export function track(name, props = {}) {
   if (window.umami) send(); else setTimeout(send, 1500);
 }
 
-/** At most one event per day, only if this browser visited on an earlier date. */
+/**
+ * At most one event per day, only if this browser visited on an earlier date. The first page of a tab keeps the
+ * day before it in et_prev_visit_day ('' on a first visit), so "new since your last visit" survives the update.
+ */
 export function markVisit(todayIso) {
   try {
     const last = localStorage.getItem('et_last_visit_day');
+    if (sessionStorage.getItem('et_prev_visit_day') === null) sessionStorage.setItem('et_prev_visit_day', last || '');
     if (last && last !== todayIso) track('return_visit_estimate');
     localStorage.setItem('et_last_visit_day', todayIso);
   } catch { /* private mode: ignore */ }
+}
+
+const DWELL = [[30, '30+'], [10, '10-30'], [3, '3-10'], [1, '1-3']]; // seconds in view -> the bucket sent
+const RAGE = { clicks: 3, ms: 700, px: 30 };
+
+/**
+ * Where readers go on this page, from one set of listeners. Every event carries the zone ([data-zone]), never
+ * text: an element is named by its data-track value or its tag, and no input value is ever read.
+ *   ui_click      a click on a link, button, summary or [data-track]
+ *   zone_view     once per zone, when half of it (or half the screen) shows it
+ *   zone_dwell    on leaving or hiding the page: seconds each zone was in view, as a bucket
+ *   scroll_depth  once each at 25, 50, 75 and 100 percent of the page
+ *   rage_click    3 clicks in 700 ms within 30 px
+ */
+function watchPage() {
+  const page = location.pathname;
+  const zoneOf = (el) => el.closest('[data-zone]')?.dataset.zone;
+
+  let recent = [];
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const zone = zoneOf(event.target);
+    if (event.detail) { // a pointer click (a key press has no position)
+      recent = recent.filter((c) => event.timeStamp - c.t < RAGE.ms && Math.hypot(event.clientX - c.x, event.clientY - c.y) < RAGE.px);
+      recent.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
+      if (recent.length >= RAGE.clicks) { track('rage_click', { page, zone }); recent = []; }
+    }
+    const el = event.target.closest('a, button, summary, [data-track]');
+    if (!el) return;
+    const hospital = el.closest('[data-hospital]')?.dataset.hospital;
+    track('ui_click', { page, zone, el: el.dataset.track || el.tagName.toLowerCase(), hospital });
+    const href = el.getAttribute('href') || '';
+    if (href.startsWith('/cal/') || href.endsWith('.ics')) track('calendar_add', { hospital, via: 'ics' });
+    if (href.startsWith('/guides')) track('guide_click');
+  }, true);
+
+  // Dwell: `shown` holds the zone elements in view; count() adds the time since the last count to each zone name.
+  const shown = new Set();
+  const viewed = new Set();
+  let time = {};
+  let last = performance.now();
+  const count = () => {
+    const now = performance.now();
+    for (const zone of new Set([...shown].map((el) => el.dataset.zone))) time[zone] = (time[zone] || 0) + now - last;
+    last = now;
+  };
+  // ponytail: thresholds every 10% catch "half the screen" for zones up to 10 screens tall; add steps if one is taller.
+  const io = new IntersectionObserver((entries) => {
+    count();
+    for (const { target, intersectionRatio, intersectionRect } of entries) {
+      if (intersectionRatio < 0.5 && intersectionRect.height < innerHeight / 2) { shown.delete(target); continue; }
+      shown.add(target);
+      const zone = target.dataset.zone;
+      if (!viewed.has(zone)) { viewed.add(zone); track('zone_view', { page, zone }); }
+    }
+  }, { threshold: Array.from({ length: 11 }, (_, i) => i / 10) });
+  for (const el of document.querySelectorAll('[data-zone]')) io.observe(el);
+  const flush = () => {
+    count();
+    for (const [zone, ms] of Object.entries(time)) {
+      const secs = DWELL.find(([min]) => ms / 1000 >= min)?.[1];
+      if (secs) track('zone_dwell', { page, zone, secs });
+    }
+    time = {};
+  };
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else last = performance.now(); });
+
+  const marks = [25, 50, 75, 100];
+  const depth = () => {
+    const pct = Math.round(((scrollY + innerHeight) / document.documentElement.scrollHeight) * 100);
+    while (marks.length && pct >= marks[0]) track('scroll_depth', { page, pct: marks.shift() });
+  };
+  addEventListener('scroll', depth, { passive: true });
+  depth();
 }
