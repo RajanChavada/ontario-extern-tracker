@@ -108,11 +108,17 @@ try {
   function sweep({ tipsLead }) {
     const vis = (el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && el.getBoundingClientRect().width > 0;
     const all = (sel) => [...document.querySelectorAll(sel)].filter(vis);
-    const blockOf = (el) => { let b = el.parentElement; while (b.parentElement && getComputedStyle(b).display.startsWith('inline')) b = b.parentElement; return b; };
-    // A sentence link: its block has visible text outside any link or button (the WCAG inline exception).
+    const inline = (el) => getComputedStyle(el).display.startsWith('inline');
+    const blockOf = (el) => { let b = el; while (b.parentElement && inline(b)) b = b.parentElement; return b; };
+    // A sentence link: an inline link whose own block has visible text outside any link or button (the WCAG inline exception).
     const sentence = (a) => {
-      const walk = document.createTreeWalker(blockOf(a), NodeFilter.SHOW_TEXT);
-      for (let n; (n = walk.nextNode());) if (n.textContent.trim() && !n.parentElement.closest('a, button') && n.parentElement.checkVisibility()) return true;
+      if (!inline(a)) return false;
+      const block = blockOf(a.parentElement);
+      const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walk.nextNode());) {
+        const el = n.parentElement;
+        if (n.textContent.trim() && !el.closest('a, button') && blockOf(el) === block && el.checkVisibility()) return true;
+      }
       return false;
     };
     const label = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''} "${(el.innerText || el.value || '').trim().slice(0, 30)}"`;
