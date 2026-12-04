@@ -126,6 +126,18 @@ export function questionsIndex(sets) {
   return { schema: 1, generated_on: shown.map((set) => set.generatedOn).sort().pop() ?? null, sets: shown.map((set) => publicView(set)) };
 }
 
+/**
+ * Totals for the copy ("23 sets, 230 questions, 92 free"), from public views. Sample sets are left out: they are
+ * placeholders a preview shows with a SAMPLE tag, never part of what the pass opens.
+ * freeEach is the smallest free sample of any set, so "{freeEach} free questions in every set" stays true.
+ */
+export function questionCounts(views) {
+  const sets = views.filter((s) => s.sample !== true);
+  const total = sets.reduce((n, s) => n + s.total, 0);
+  const free = sets.reduce((n, s) => n + s.free.length, 0);
+  return { sets: sets.length, total, free, locked: total - free, freeEach: sets.length ? Math.min(...sets.map((s) => s.free.length)) : 0 };
+}
+
 // Letters and digits only, with the escapes an HTML or JSON file adds turned back into spaces first.
 const flat = (s) => String(s).replace(/&(#39|#x27|apos|quot|amp|lt|gt|nbsp);/gi, ' ').replace(/\\[nrt"'\\/]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
 
@@ -175,6 +187,22 @@ export function loadGuide({ root = REPO_ROOT } = {}) {
   const problems = validateGuide(guide);
   if (problems.length) throw new Error(`${GUIDE_FILE}: not a valid guide:\n  ${problems.join('\n  ')}`);
   return guide;
+}
+
+/** The one guide section anyone may read: "Before the interview". The other sections stay behind the pass. */
+export const FREE_GUIDE_SECTION = 'prepare';
+
+/** What the public /guide page may show: every heading, and the blocks of the free section only. */
+export function guideOutline(guide) {
+  if (!guide.sections.some((s) => s.id === FREE_GUIDE_SECTION)) throw new Error(`${GUIDE_FILE}: the free section "${FREE_GUIDE_SECTION}" is missing`);
+  return { updatedOn: guide.updatedOn, sections: guide.sections.map((s) => (s.id === FREE_GUIDE_SECTION ? { id: s.id, heading: s.heading, blocks: s.blocks } : { id: s.id, heading: s.heading })) };
+}
+
+/** Ids of the locked guide sections whose text is found in `text`, however the file wrote it. */
+export function lockedGuideIn(text, guide) {
+  const hay = flat(text);
+  return guide.sections.filter((s) => s.id !== FREE_GUIDE_SECTION
+    && s.blocks.some((b) => (b.list || [b.text]).some((t) => hay.includes(flat(t))))).map((s) => s.id);
 }
 
 /**

@@ -65,6 +65,17 @@ test('leak scan: the contact address and the input hint pass, and they are the o
   assert.ok(readFileSync(join(out, 'feed/v1/postings.json'), 'utf8').includes(contract.email.placeholder));
 });
 
+test('leak scan: a private research/ folder path fails the build; a public link with "-research/" in it passes', () => {
+  for (const path of ['see research/notes.md', 'from /Volumes/x/research/plan.md', 'file "research/q.json"']) {
+    const { code, stderr } = build({ mode: 'main', data: withText(path) });
+    assert.equal(code, 1, path);
+    assert.match(stderr, /matches private pattern .*research/, path);
+  }
+  const ok = build({ mode: 'main', data: withText('https://www.tehn.ca/education-research/learners-mgh') });
+  assert.equal(ok.code, 0, ok.stderr);
+  assert.ok(readFileSync(join(ok.out, 'index.html'), 'utf8').includes('education-research/learners-mgh'));
+});
+
 test('leak scan: any other address still fails the build', () => {
   const others = [
     'someone.else@example.org',                                  // a different address

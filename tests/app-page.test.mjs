@@ -29,7 +29,10 @@ test('the App Store listing is not public by default: no store link, no Smart Ap
     const page = plain(read(b, 'app.html'));
     assert.ok(page.includes(contract.web.app.soonBadge), 'says coming soon');
     assert.ok(page.includes(contract.web.app.soonNote));
-    assert.ok(plain(read(b, 'index.html')).includes(contract.web.app.soonBadge), 'the home card says coming soon too');
+    // until the listing is live the home card is one line, with no price
+    const card = read(b, 'index.html').match(/<p class="w-card appline">[\s\S]*?<\/p>/);
+    assert.ok(card && plain(card[0]).includes(contract.web.app.cardLine) && card[0].includes('href="/app"'), 'the home card is one line linking to /app');
+    assert.equal(card[0].includes(contract.pass.priceDisplay), false, 'no price on the home card');
   }
 });
 
@@ -72,7 +75,17 @@ test('/app answers the question, tells the truth about the price, and has FAQ an
 
 test('the footer links to /app on every page, and the home page has the app card', () => {
   for (const f of htmlFiles(main)) assert.ok(read(main, f).includes(`href="/app">${contract.web.app.footerLink}</a>`), f);
-  assert.match(read(main, 'index.html'), /class="w-card appcard"/);
+  assert.match(read(main, 'index.html'), /class="w-card appline"/);
+  // the full card once the app is live; with the web pass off (main) it shows no price
+  const live1 = read(live, 'index.html').match(/<div class="w-card appcard">[\s\S]*?<\/div>\s*<img/);
+  assert.ok(live1, 'the live home card');
+  assert.equal(live1[0].includes(contract.pass.priceDisplay), false, 'no price on the home card while the pass is off');
+  assert.ok(plain(live1[0]).includes(contract.web.app.cardLeadNoPrice));
+});
+
+test('/app has a primary "See open postings" button under the hero', () => {
+  const hero = read(main, 'app.html').match(/<div class="app-hero">[\s\S]*?<\/div>\s*<img/)[0];
+  assert.match(hero, new RegExp(`<a class="btn primary fit" href="/">${contract.web.seeOpenPostings}</a>`));
 });
 
 test('the screenshots are optimized webp files that ship, each with alt text and a size', () => {

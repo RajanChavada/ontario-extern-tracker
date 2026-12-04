@@ -1,5 +1,5 @@
 // /sign-in: an email, then the 6-digit code we send to it. No password. Sign-in exists only for the pass.
-import { C, api, show, store, track } from './site.js';
+import { C, api, show, store, track, notSent } from './site.js';
 
 const root = document.getElementById('signin');
 const emailInput = root.querySelector('#signin-email');
@@ -11,6 +11,8 @@ const boxes = [...root.querySelectorAll('.code span')];
 const wanted = new URLSearchParams(location.search).get('next') || '';
 const next = /^\/(?!\/)[A-Za-z0-9\-/?=&_.]*$/.test(wanted) ? wanted : '';
 let address = '';
+// Sent here by Buy: the page says what happens next ("Confirm your email, then pay").
+if (next === '/pass') for (const el of document.querySelectorAll('[data-title]')) el.hidden = el.dataset.title !== 'pay';
 
 const say = (text) => { msg.textContent = text; msg.hidden = !text; };
 function paint() {
@@ -22,7 +24,7 @@ code.addEventListener('input', paint);
 async function sendCode(email) {
   say('');
   const r = await api('/api/auth/request-code', { email });
-  if (!r.ok) { say(C.web.signInFailed); return; }
+  if (!r.ok) { say(notSent(r) ? C.web.emailNotSent : C.web.signInFailed); return; }
   address = email;
   shown.value = email;
   code.value = '';

@@ -17,25 +17,26 @@ const read = (b, f) => readFileSync(join(b.out, f), 'utf8');
 export const plain = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
 const htmlFiles = (b) => builtFiles(b.out).filter((f) => f.endsWith('.html'));
 const price = contract.pass.priceDisplay;
+const webRefund = contract.pass.webRefundText.replace('{contactEmail}', contract.brand.contactEmail);
 
 // architecture 10.1: page, and the words that must be on it
 const PAGES = {
   'index.html': ['before they close.', contract.web.openingsTitle, contract.email.buttons.web, contract.pass.title, contract.pass.buttons.see],
   'p/sunnybrook.html': ['Last checked', contract.feed.labels.finalWord, contract.questions.label, contract.questions.sourcedFromLead],
   'hospitals.html': ['hospitals we check'],
-  'email.html': [contract.email.consentPageTitle, contract.email.unsubscribeButton, contract.address.postal],
+  'email.html': [contract.email.cardTitle, contract.email.consentPageTitle, contract.email.unsubscribeButton, contract.address.postal],
   'email/sent.html': [contract.email.sentTitleWeb, contract.web.backToPostings],
   'email/confirmed.html': [contract.email.confirmedTitle, contract.web.whatYoullGetTitle, contract.pass.title],
   'email/unsubscribe.html': [contract.web.unsubscribeTitle, contract.web.unsubscribeAction],
-  'questions.html': [contract.web.questionsIndexTitle, contract.questions.label],
+  'questions.html': [contract.web.questionsIndexTitle, contract.questions.label, contract.web.generalSetsTitle, contract.web.hospitalSetsTitle],
   'questions/sunnybrook-health-sciences-centre.html': ['Practice questions for Sunnybrook', contract.questions.label, contract.questions.sampleTag, `Get the pass · ${price}`],
-  'questions/mackenzie-health.html': [contract.questions.notGeneratedBadge, contract.questions.label],
+  'questions/mackenzie-health.html': ['Practice questions for Mackenzie Health', contract.questions.label, contract.web.generalSetsTitle, `Get the pass · ${price}`],
   'practice.html': [contract.questions.label, contract.questions.sourcedFromLead, contract.questions.howMadeLead],
-  'pass.html': [contract.pass.name, price, contract.pass.keepLine, contract.pass.refundText, contract.email.roundupCheckbox, `Buy the pass · ${price}`],
-  'pass/active.html': [contract.pass.activeTitleWeb, contract.pass.refundText, contract.pass.buttons.openQuestions],
+  'pass.html': [contract.pass.name, price, contract.pass.keepLine, webRefund, contract.web.lookInsideTitle, `Buy the pass · ${price}`],
+  'pass/active.html': [contract.pass.activeTitleWeb, webRefund, contract.pass.buttons.openQuestions, contract.email.roundupCheckbox],
   'sign-in.html': [contract.auth.signInTitleWeb, contract.web.signInCodeSent, contract.auth.signInOnlyEmail],
   'privacy.html': [contract.web.privacyTitle, 'Brampton, Ontario, Canada', contract.brand.contactEmail, 'Last updated'],
-  'terms.html': [contract.legal.draftBanner, contract.pass.refundText],
+  'terms.html': [contract.legal.draftBanner, webRefund],
 };
 const FLAGGED = Object.keys(PAGES).filter((f) => !['index.html', 'p/sunnybrook.html', 'hospitals.html', 'privacy.html'].includes(f));
 
@@ -62,7 +63,8 @@ test('web fixes: practice crumb and last-checked line, email sent sentence, hosp
   assert.ok(plain(read(preview, 'email/sent.html')).includes('Tap it to confirm. We won\'t email you anything else until you do.'));
   assert.ok(!plain(read(preview, 'email/sent.html')).includes("you're on the list"));
   const hq = plain(read(preview, 'questions/sunnybrook-health-sciences-centre.html'));
-  assert.ok(hq.includes('Both sets') && hq.includes('Medicine posting:') && !hq.includes('All sets '.concat('21')));
+  // a preview shows the real hospital-wide set and the two sample sets, so the totals row says All sets
+  assert.ok(hq.includes('All sets') && hq.includes('Medicine posting:') && !hq.includes('Both sets'));
   // browser-only behaviour, proved with /tmp/ei-webfix/browser.mjs: signed-out Buy goes to /sign-in?next=/pass
   const passJs = readFileSync(root + 'assets/pass.js', 'utf8');
   assert.ok(passJs.includes("location.assign('/sign-in?next=/pass')") && passJs.includes('!valid && e.signedIn'), 'signed-out Buy never stops on /pass');
@@ -97,22 +99,23 @@ test('signup forms: no checkbox, and the sender, purpose, unsubscribe, contact a
     for (const m of html.matchAll(/<form\b[^>]*data-signup="([a-z-]+)"[\s\S]*?<\/form>/g)) {
       forms += 1;
       assert.doesNotMatch(m[0], /type="checkbox"/, `${file}: a signup form has a checkbox`);
-      assert.ok(['web-home', 'web-mobile'].includes(m[1]), m[1]);
+      assert.ok(['web-home', 'web-mobile', 'web-email'].includes(m[1]), m[1]);
       const after = plain(html.slice(m.index + m[0].length, m.index + m[0].length + 1500));
       for (const need of [contract.email.consentText, 'Unsubscribe any time', contract.brand.sender, contract.address.postal, contract.brand.contactEmail, contract.web.privacyLink]) {
         assert.ok(after.includes(need), `${file} (${m[1]}): "${need}" does not follow the form`);
       }
     }
   }
-  assert.equal(forms, 2, 'the home page has the desktop form and the phone form');
+  assert.equal(forms, 3, 'the home page has the desktop form and the phone form, and /email has one at the top');
 });
 
-test('the roundup checkbox on the pass page starts empty, and no page ticks a box for the reader', () => {
-  const box = read(preview, 'pass.html').match(/<input\b[^>]*id="roundup"[^>]*>/);
-  assert.ok(box, 'the roundup checkbox is on the pass page');
+test('the roundup checkbox is on /pass/active (after paying), starts empty, and no page ticks a box for the reader', () => {
+  assert.doesNotMatch(read(preview, 'pass.html'), /id="roundup"/, 'not on the pay step');
+  const box = read(preview, 'pass/active.html').match(/<input\b[^>]*id="roundup"[^>]*>/);
+  assert.ok(box, 'the roundup checkbox is on /pass/active');
   assert.match(box[0], /type="checkbox"/);
   for (const file of htmlFiles(preview)) assert.doesNotMatch(read(preview, file), /<input\b[^>]*\schecked/, file);
-  const after = plain(read(preview, 'pass.html').split(box[0])[1].slice(0, 700));
+  const after = plain(read(preview, 'pass/active.html').split(box[0])[1].slice(0, 700));
   for (const need of [contract.email.roundupCheckbox, contract.brand.sender, contract.address.postal, contract.brand.contactEmail]) assert.ok(after.includes(need), need);
 });
 

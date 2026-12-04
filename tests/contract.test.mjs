@@ -15,7 +15,11 @@ const strings = (value, path = '') => (typeof value === 'string' ? [[path, value
 
 test('the pass: the refund sentence, the price and the product ids are the agreed ones', () => {
   assert.equal(contract.version, 1);
+  // The iPhone app's sentence (App Store purchases). The web never shows it: it shows webRefundText.
   assert.equal(contract.pass.refundText, "One-time purchase. All sales are final, except where Apple's refund policy or applicable law requires otherwise.");
+  // TODO(owner): the web refund policy is not decided. Neutral until it is: no window, no promise, no Apple.
+  assert.equal(contract.pass.webRefundText, 'Web purchases are processed by Stripe. Contact us at {contactEmail} about refunds.');
+  assert.doesNotMatch(contract.pass.webRefundText, /apple|final|days|guarantee/i);
   assert.equal(contract.pass.priceCents, 999);
   assert.equal(contract.pass.currency, 'CAD');
   assert.equal(contract.pass.priceDisplay, `CA$${(contract.pass.priceCents / 100).toFixed(2)}`); // CA$9.99, from the cents
@@ -113,7 +117,7 @@ function contractPathsIn(source) {
     for (const part of names.split(',').map((s) => s.trim()).filter(Boolean)) {
       const [key, alias = key] = part.split(':').map((s) => s.trim());
       paths.push([key]);
-      for (const m of source.matchAll(new RegExp(`(?<![\\w.$])${alias}${dotted}`, 'g'))) paths.push([key, ...split(m[1])]);
+      for (const m of source.matchAll(new RegExp(`(?<![\\w.$'"\`/-])${alias}(?!\\.(?:json|js|mjs)\\b)${dotted}`, 'g'))) paths.push([key, ...split(m[1])]);
     }
   }
   return paths;

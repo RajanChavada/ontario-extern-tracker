@@ -177,7 +177,8 @@ const navLinks = (nav, flags, cls = '') => NAV.filter(([, , flag]) => !flag || f
   .map(([key, href]) => `<a${cls ? ` class="${cls}"` : ''} href="${href}" data-nav="${key}"${key === nav ? ' aria-current="page"' : ''}>${esc(SITE.contract.web.nav[key])}</a>`).join('');
 
 export function header({ nav = '', flags = SITE.flags } = {}) {
-  return `<header class="site-head"><a class="brand" href="/">${logo(42)}<span class="wordmark rd">${esc(SITE.contract.brand.name)}</span></a><nav class="site-nav" aria-label="Site">${navLinks(nav, flags)}</nav></header>`;
+  // On a phone the nav lives in the footer; "Menu" jumps there with no script.
+  return `<header class="site-head"><a class="brand" href="/">${logo(42)}<span class="wordmark rd">${esc(SITE.contract.brand.name)}</span></a><nav class="site-nav" aria-label="Site">${navLinks(nav, flags)}</nav><a class="tlink menu-link" href="#foot-nav">${esc(SITE.contract.web.nav.menu)}</a></header>`;
 }
 
 export function footer({ nav = '', flags = SITE.flags } = {}) {
@@ -195,7 +196,7 @@ export function footer({ nav = '', flags = SITE.flags } = {}) {
     `<a class="link" href="/what-is-a-clinical-extern-ontario">${esc(W.explainerLink)}</a>`,
   ].filter(Boolean).join(' · ');
   return `<footer class="w-foot">
-  <nav class="foot-nav" aria-label="Site, on a phone">${navLinks(nav, flags, 'tlink')}</nav>
+  <nav class="foot-nav" id="foot-nav" aria-label="Site, on a phone">${navLinks(nav, flags, 'tlink')}</nav>
   <div class="foot-top"><span>${esc(fill(c.brand.independentLine, { count: SITE.feed.hospitals.length }))}</span><span class="nowrap">${esc(SITE.feed.sample ? W.sampleData : day ? fill(W.lastFullCheck, { date: monthDay(day) }) : '')}</span></div>
   <p class="foot-links">${links}${flags.pass ? ` <button type="button" class="tlink" data-sign-out hidden>${esc(W.nav.signOut)}</button>` : ''}</p>
 </footer>`;
@@ -203,7 +204,9 @@ export function footer({ nav = '', flags = SITE.flags } = {}) {
 
 /** The script every page loads: site.js when a feature is on (header state, signup forms), else analytics only. */
 const baseScript = (flags) => (flags.pass || flags.signup ? 'site.js' : 'article.js');
-const scriptTags = (names) => names.map((name) => `<script type="module" src="/assets/${name}"></script>`).join('\n  ');
+// appmode.js is a classic script, first in <head>, so a page the iPhone app opened (?from=app) hides its pass
+// links before it draws. See docs/IOS-EXTERNAL-LINK-RISK.md.
+const scriptTags = (names) => ['<script src="/assets/appmode.js"></script>', ...names.map((name) => `<script type="module" src="/assets/${name}"></script>`)].join('\n  ');
 
 /**
  * One page. Every generated page goes through here, so each has the same head, header, <main> and footer.
@@ -345,11 +348,21 @@ export function signupForm(c, surface) {
   if (surface === 'web-mobile') {
     return `<div class="box m-signup m-only" id="signup"><label class="row" for="${id}">${icon('mail', 's')}${esc(c.web.signupTitleMobile)}</label><form class="row gap8" data-signup="${surface}" novalidate>${input('')}<button class="btn sm primary" type="submit">${esc(c.email.buttons.webMobile)}</button></form>${msg}<p class="tiny muted mt6" data-casl>${casl}</p></div>`;
   }
-  return `<div class="d-only"><form class="w-form" data-signup="${surface}" novalidate><label class="sr" for="${id}">${esc(c.web.emailLabel)}</label>${input('')}<button class="btn primary" type="submit">${icon('mail')}${esc(c.email.buttons.web)}</button></form>${msg}<p class="casl" data-casl>${casl}</p></div>`;
+  // The home hero's form is for the desktop layout (a phone gets web-mobile). Any other form shows at every width.
+  return `<div${surface === 'web-home' ? ' class="d-only"' : ' class="signup-any"'}><form class="w-form" data-signup="${surface}" novalidate><label class="sr" for="${id}">${esc(c.web.emailLabel)}</label>${input('')}<button class="btn primary" type="submit">${icon('mail')}${esc(c.email.buttons.web)}</button></form>${msg}<p class="casl" data-casl>${casl}</p></div>`;
 }
 
-/** The home page's <main>: headline, signup (flag signup), the lists, the pass card (flag pass, handed in). */
-export function renderHomeMain({ feed, today, contract: c, flags, passCard = '', appCard = '', poolGuide = GUIDES_PATH }) {
+/** "Try free practice questions": above the pass card, so free practice comes before the paid pitch. counts from questionCounts(). */
+export function practiceBlock(c, counts) {
+  const W = c.web;
+  return `<div class="w-card passrow practice-block">
+      <div><h2>${esc(W.homePracticeTitle)}</h2><p>${esc(fill(W.homePracticeBody, { free: counts.free, sets: counts.sets }))} ${esc(c.questions.label)}</p></div>
+      <div class="center"><a class="btn primary fit" href="/questions#general-sets">${esc(W.homePracticeButton)}</a></div>
+    </div>`;
+}
+
+/** The home page's <main>: headline, signup (flag signup), the lists, practice and the pass card (handed in). */
+export function renderHomeMain({ feed, today, contract: c, flags, passCard = '', appCard = '', practice = '', poolGuide = GUIDES_PATH }) {
   const count = feed.hospitals.length;
   const title = fill(c.brand.heroTitle, { count });
   const tail = title.slice(title.lastIndexOf(', ') + 2);
@@ -363,9 +376,9 @@ export function renderHomeMain({ feed, today, contract: c, flags, passCard = '',
     <div class="w-peek" id="peek">${logo(150)}${homePeek(feed, today, c)}</div>
   </div>
   <div class="w-sec">
-    <div id="results" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide })}
+    <div id="results" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide, flags, between: flags.signup ? signupForm(c, 'web-mobile') : '' })}
     </div>
-    ${flags.signup ? signupForm(c, 'web-mobile') : ''}
+    ${practice}
     ${passCard}
     ${appCard}
   </div>`;
@@ -382,7 +395,7 @@ export function renderPosting(p, { feed, today, contract: c, flags, questionsCar
           ${postingMain(p, h, feed, today, c, { cal, contact })}
       </div>
       ${questionsCard ? `<div class="qside">${questionsCard}</div>` : ''}
-      ${flags.signup ? `<p class="pemail"><a class="tlink" href="/#signup">${esc(c.web.signupTitleMobile)}</a></p>` : ''}
+      ${flags.signup ? `<p class="pemail">${icon('mail', 's')} <a class="tlink" href="/email">${esc(c.web.postingEmailLink)}</a></p>` : ''}
     </div>
   </div>`;
   return layout({
@@ -401,9 +414,13 @@ export function renderHospitals({ feed, today, contract: c, flags }) {
     const open = mine.filter((r) => r.st.status === 'open').length;
     const text = `${mine.length} listed, ${open} open`;
     const link = flags.questions ? `<a class="link" href="/questions/${esc(h.id)}">${esc(W.nav.questions)}</a>` : '';
+    // A phone row goes to the hospital's practice page when it exists, else to its first listing. A hospital with
+    // no listing at all gets a plain row.
+    const href = flags.questions ? `/questions/${h.id}` : mine[0] ? `/p/${mine[0].p.id}` : '';
+    const inner = `<span class="t">${esc(h.name)}<small>${esc(h.city || '')} · ${esc(text)} · checked ${esc(checkedShort(h.last_checked, today).toLowerCase())}</small></span>`;
     return {
       tr: `<tr><td class="role">${esc(h.name)} ${smp(c, feed.sample === true)}</td><td>${esc(h.city || '')}</td><td>${esc(text)}</td><td class="muted">${esc(checkedShort(h.last_checked, today))}</td><td>${link}</td></tr>`,
-      m: `<a class="mrow" href="/p/${esc(mine[0].p.id)}"><span class="t">${esc(h.name)}<small>${esc(h.city || '')} · ${esc(text)} · checked ${esc(checkedShort(h.last_checked, today).toLowerCase())}</small></span></a>`,
+      m: href ? `<a class="mrow" href="${esc(href)}">${inner}</a>` : `<div class="mrow">${inner}</div>`,
     };
   });
   const title = fill(W.hospitalsTitle, { count: feed.hospitals.length });
@@ -417,8 +434,10 @@ export function renderHospitals({ feed, today, contract: c, flags }) {
 }
 
 // ---------------------------------------------------------------- llms.txt
-export function llmsTxt({ site, data, today, posts, guides }) {
+export function llmsTxt({ site, data, today, posts, guides, questions = null }) {
   const sum = openSummary(data.entries, today);
+  // Only when the practice pages ship; counts come from the sets the build shows.
+  const practice = questions ? `\n- [Practice questions for Ontario extern interviews](${site}/questions): ${questions.sets} practice sets, ${questions.total} questions, ${questions.freeEach} free in every set (${questions.free} free in all). In the style a hospital may ask, generated from public sources; not the hospital's actual questions` : '';
   return `# ${ORG_NAME}
 
 > Independent, free tracker of nursing externship (clinical extern) postings at Ontario hospitals. Each listing is checked on the hospital's own careers page and shows its status (positions listed, talent pool, posting live, not open now, closed or unconfirmed), closing date, pay as posted, listed criteria (program, year, BCLS) and the date it was last checked. Not affiliated with any hospital, Ontario Health or the Ministry of Health.
@@ -428,7 +447,7 @@ Data: last full check ${data.dataset_checked}. ${data.entries.length} listings a
 ## Main pages
 - [Ontario extern postings: what's open, closing dates and criteria](${site}/): the tracker, with per-listing status, closing date, the date of the last check and a link to the hospital's own posting
 - [What is a clinical extern in Ontario?](${site}/what-is-a-clinical-extern-ontario): extern vs clinical placement vs Nursing Graduate Guarantee, recruiting windows, typical requirements
-- [Extern Insider for iPhone](${site}/app): the free iPhone tracker of Ontario nursing extern postings, with an optional CA$9.99 one-time pass for practice questions and an interview guide
+- [Extern Insider for iPhone](${site}/app): the free iPhone tracker of Ontario nursing extern postings, with an optional CA$9.99 one-time pass for practice questions and an interview guide${practice}
 - [Guides](${site}${GUIDES_PATH}): short sourced answers for nursing students
 
 ## Guides

@@ -156,12 +156,16 @@ test('every questions page has the practice label, the date, "Sourced from" and 
   }
 });
 
-test('the pass: its name, one payment, and the refund sentence exactly as in the contract on both pass pages', () => {
-  for (const file of ['pass.html', 'pass/active.html']) {
+test('the pass: its name, one payment, and the neutral web refund line exactly as in the contract on both pass pages', () => {
+  // The owner has not decided a web refund policy: the web says only who processes the payment and whom to ask.
+  const webRefund = contract.pass.webRefundText.replace('{contactEmail}', contract.brand.contactEmail);
+  assert.equal(contract.pass.webRefundText, 'Web purchases are processed by Stripe. Contact us at {contactEmail} about refunds.');
+  for (const file of ['pass.html', 'pass/active.html', 'terms.html']) {
     const html = read(fresh, file);
-    const shown = [...html.matchAll(/<span data-refund>([^<]*)<\/span>/g)].map((m) => plain(m[1]));
-    assert.deepEqual(shown, [contract.pass.refundText], file);
-    assert.equal(plain(html).split('All sales are final').length - 1, 1, `${file}: one refund sentence, the contract's`);
+    if (file !== 'terms.html') assert.deepEqual([...html.matchAll(/<span data-refund>([^<]*)<\/span>/g)].map((m) => plain(m[1])), [webRefund], file);
+    assert.ok(plain(html).includes(webRefund), file);
+    // Apple's sentence is for the iPhone app. No web page cites Apple's policy, promises a window or says "final".
+    assert.doesNotMatch(plain(html), /All sales are final|Apple's refund|refund policy|\b\d+ days\b|full refund/i, file);
     assert.ok(plain(html).includes(contract.pass.name), file);
   }
   const pass = plain(read(fresh, 'pass.html'));

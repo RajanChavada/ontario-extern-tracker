@@ -6,7 +6,7 @@ entitlement().then((e) => {
   if (!e.hasPass) return;
   for (const cta of document.querySelectorAll('a[data-pass-cta]')) {
     const set = cta.dataset.set || cta.closest('[data-question-set]')?.dataset.questionSet;
-    if (!set) continue;
+    if (!set) { cta.hidden = true; continue; } // a holder needs no "Get the pass" button
     cta.textContent = C.pass.buttons.openQuestions;
     cta.href = `/practice?set=${encodeURIComponent(set)}`;
   }

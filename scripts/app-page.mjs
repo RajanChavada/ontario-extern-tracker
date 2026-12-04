@@ -14,16 +14,20 @@ const soonBadge = (c) => `<span class="badge new">${esc(A(c).soonBadge)}</span>`
 /** Smart App Banner. Short form only: the app has no URL handler yet, so no app-argument. */
 export const smartBanner = (c) => `<meta name="apple-itunes-app" content="app-id=${esc(c.apple.appStoreId)}">`;
 
-/** The block on the home page: a short, factual pointer to /app. */
-export function appCard(c, { appStoreLive }) {
+/**
+ * The block on the home page: a short, factual pointer to /app. One line until the App Store listing is live.
+ * No price while the web pass is off (passOn false): there would be nothing on this site to buy.
+ */
+export function appCard(c, { appStoreLive, passOn = false }) {
   const a = A(c);
   const shot = a.shots[0];
+  if (!appStoreLive) return `<p class="w-card appline"><a class="link" href="/app">${esc(a.cardLine)}</a></p>`;
   return `<div class="w-card appcard">
       <div class="appcopy">
-        <div class="row gap8 mb10"><span class="badge">${esc(a.badge)}</span>${appStoreLive ? '' : soonBadge(c)}</div>
+        <div class="row gap8 mb10"><span class="badge">${esc(a.badge)}</span></div>
         <h2>${esc(a.title)}</h2>
-        <p>${esc(fill(a.cardLead, { price: price(c) }))}</p>
-        <div class="appbtns">${appStoreLive ? storeButton(c) : ''}<a class="${appStoreLive ? 'tlink' : 'btn fit'}" href="/app">${esc(a.aboutLink)}</a></div>
+        <p${passOn ? ' data-price' : ''}>${esc(passOn ? fill(a.cardLead, { price: price(c) }) : a.cardLeadNoPrice)}</p>
+        <div class="appbtns">${storeButton(c)}<a class="tlink" href="/app">${esc(a.aboutLink)}</a></div>
       </div>
       <img class="appshot" src="/assets/app/${esc(shot.file)}" alt="${esc(shot.alt)}" width="660" height="1434" loading="lazy" decoding="async">
     </div>`;
@@ -66,7 +70,7 @@ export function appPage({ contract: c, flags, feed, site, appStoreLive }) {
         <h1 class="w-h1">${esc(a.title)}</h1>
         <p class="lead">${esc(fill(a.lead[0], sub))}</p>
         <p>${esc(fill(a.lead[1], sub))}</p>
-        <div class="appbtns">${appStoreLive ? storeButton(c) : soonBadge(c)}</div>
+        <div class="appbtns">${appStoreLive ? storeButton(c) : soonBadge(c)}<a class="btn ${appStoreLive ? '' : 'primary '}fit" href="/">${esc(c.web.seeOpenPostings)}</a></div>
         <p class="muted tiny">${esc(appStoreLive ? a.requirements : `${a.soonNote} ${a.requirements}`)}</p>
       </div>
       <img class="appshot" src="/assets/app/${esc(a.shots[0].file)}" alt="${esc(a.shots[0].alt)}" width="660" height="1434" decoding="async">

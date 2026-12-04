@@ -75,3 +75,8 @@ node scripts/check-data.mjs       # exits 1 on invalid data
 node scripts/build-dist.mjs       # dist/ for https://ontarioexterns.ca (--umami-id <uuid> to include analytics locally)
 ```
 Data refresh: REFRESH.md (checklist) and docs/DATA-WORKFLOW.md (full process), committed on a `preview/data-<date>` branch, reviewed, then merged.
+
+## 8. Before the web pass goes on (owner decisions still open)
+- [ ] **TODO(owner): web refund policy.** Not decided. Until it is, the Pass page, /pass/active and the Terms say only: "Web purchases are processed by Stripe. Contact us at {contactEmail} about refunds." (`pass.webRefundText` in `shared/contract.json`). Do not add a refund window or cite Apple's policy on the web. When you decide, change that one line and the two tests that pin it (`tests/contract.test.mjs`, `tests/honesty.test.mjs`). The iPhone app keeps Apple's sentence (`pass.refundText`).
+- [ ] **iPhone links to the website.** See docs/IOS-EXTERNAL-LINK-RISK.md: the next app build should open website pages with `?from=app`.
+- [ ] **"One pass, both places".** That copy stays hidden until `auth.webAccountsOpen` is `true`, which should only happen once an iPhone build with web sign-in is live.

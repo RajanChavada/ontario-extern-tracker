@@ -53,17 +53,16 @@ export default {
   "cantDoLead": "What the pass can't do:",
   "cantDo": "get you an interview, change your odds with any hospital, apply for you, or send alerts sooner. Hospitals never see who has a pass.",
   "webTitle": "The Extern Insider Pass. Pay once. Yours to keep.",
-  "webLede": "Pay once. No subscription. One payment of {price} opens the pass on this website and in the iPhone app, for the email you buy with. It has no end date and nothing renews.",
+  "webLede": "Pay once. No subscription. One payment of {price} opens the pass on this website, for the email you buy with. It has no end date and nothing renews.",
   "cardLeadHome": "The list, closing dates, apply links and email alerts are free and will stay free.",
   "cardLeadConfirmed": "Everything you just signed up for is free and will stay free.",
-  "cardBody": "The pass is a paid add-on for interview practice: practice question sets with answer tips, an interview guide, and the interview and offer tracker stages. {price}.",
+  "cardBody": "The pass is a paid add-on for interview practice on this website: every practice question with answer tips, and the interview guide. {price}.",
   "cardKeep": "Pay once. Yours to keep.",
   "cardTail": "No subscription.",
   "bothPlacesLead": "One pass, both places.",
   "bothPlaces": "A pass bought here or in the iPhone app opens both for the same email. One Apple purchase links to one email. A refund on either one turns the pass off on both.",
   "activeTitleWeb": "Your pass is active. Yours to keep.",
   "activeTitleApp": "Your pass is active",
-  "webPaymentQuestions": "Questions about a web payment: {contactEmail}",
   "buttons": {
    "buyApp": "Buy the pass",
    "buyWeb": "Buy the pass · {price}",
@@ -72,8 +71,11 @@ export default {
    "restore": "Restore Purchases",
    "signInWebBuyer": "Already bought on the web? Sign in",
    "haveOne": "Already have a pass? Sign in",
-   "openQuestions": "Open practice questions"
-  }
+   "openQuestions": "Open practice questions",
+   "seeWeb": "See the pass · {price}"
+  },
+  "webRefundText": "Web purchases are processed by Stripe. Contact us at {contactEmail} about refunds.",
+  "webOnlyLine": "This pass opens on this website, for the email you buy with. The iPhone app has its own pass."
  },
  "questions": {
   "freeMax": 5,
@@ -185,7 +187,8 @@ export default {
    "poolWebNote": "A talent pool collects applications for future openings. It is not a posted vacancy.",
    "staleTitle": "We couldn't check {hospital} since {date}.",
    "staleBody": "Confirm its dates on the hospital's site.",
-   "unconfirmedBody": "We could not confirm this listing in the last {days} days. Check the hospital's site."
+   "unconfirmedBody": "We could not confirm this listing in the last {days} days. Check the hospital's site.",
+   "closingNotPosted": "Closing date not posted"
   }
  },
  "email": {
@@ -202,7 +205,7 @@ export default {
   "roundupCheckboxSenderLead": "Sender:",
   "sentTitleWeb": "Got it. Now check your inbox.",
   "sentTitleApp": "Check your inbox to confirm.",
-  "sentBody": "We sent a link to {email}. Tap it and you're on the list. We won't email you anything else until you do.",
+  "sentBody": "We sent a link to {email}. Tap it and you're on the list. We won't email you anything else until you do. The link works for 7 days.",
   "signedUpFor": [
    "One roundup of new postings, about once a week in hiring season",
    "An unsubscribe link in every email",
@@ -219,7 +222,7 @@ export default {
    },
    {
     "title": "What we send",
-    "body": "A roundup of new postings, about once a week in hiring season. If you have a pass: the sign-in code you ask for and your receipt. Those two are not marketing and are sent only when you ask or pay."
+    "body": "A roundup of new postings, about once a week in hiring season. When you sign up: a link to confirm your address, which works for 7 days, then one short welcome email. If you have a pass: the sign-in code you ask for. A sign-in code is not marketing and is sent only when you ask for it."
    },
    {
     "title": "How you said yes",
@@ -512,7 +515,8 @@ export default {
    "email": "Email alerts",
    "signIn": "Sign in",
    "signOut": "Sign out",
-   "passActive": "PASS ACTIVE"
+   "passActive": "PASS ACTIVE",
+   "menu": "Menu"
   },
   "whichHospitals": "Which {count}?",
   "openingsTitle": "Openings",
@@ -569,18 +573,13 @@ export default {
    {
     "icon": "chat",
     "title": "Practice questions and exercises",
-    "body": "The locked questions in every practice set, with tips for each answer. Practice questions, not the hospital's actual questions. Up to 5 per set are free to read first.",
+    "body": "The locked questions in all {sets} practice sets, with tips for each answer. Practice questions, not the hospital's actual questions. {free} free questions in every set.",
     "activeBody": "Every question in every practice set, with tips for each answer. Practice questions, not the hospital's actual questions."
    },
    {
     "icon": "doc",
     "title": "Extern interview guide",
     "body": "How extern interviews often run, how to prepare, the STAR method, questions to ask the panel, and what to do after. Written from public sources."
-   },
-   {
-    "icon": "check",
-    "title": "Tracker stages",
-    "body": "Interview and offer. Saving and marking Applied are free."
    }
   ],
   "passCantTitle": "What it can't do",
@@ -594,8 +593,8 @@ export default {
    "Apply for you, or send alerts sooner.",
    "Tell you what a hospital will ask. No hospital wrote or approved it."
   ],
-  "passAlwaysFree": "Postings, closing dates, apply links, talent-pool labels, last-checked stamps and stale banners, the day-before closing reminder, and saves. Email alerts and the free sample questions too.",
-  "passAlwaysFreeActive": "Postings, closing dates, apply links, talent-pool labels, last-checked stamps and stale banners, the day-before closing reminder, and saves. You don't need a pass for any of them.",
+  "passAlwaysFree": "Postings, closing dates with last-checked stamps, apply links, talent-pool labels, add to calendar, email alerts and the free sample questions.",
+  "passAlwaysFreeActive": "Postings, closing dates with last-checked stamps, apply links, talent-pool labels, add to calendar, email alerts and the free sample questions. You don't need a pass for any of them.",
   "passPriceLine": "No subscription. No end date.",
   "passEmailLabel": "Email for your pass",
   "passStripeNote": "You pay on Stripe's checkout page. We never see your card number. You sign in with a 6-digit code we email to this address, so there is no password.",
@@ -604,7 +603,7 @@ export default {
   "passActiveChecking": "Checking your pass.",
   "passActivePaid": "Payment received.",
   "passActiveLede": "You pay nothing more. The pass has no end date and nothing renews.",
-  "passActiveReceipt": "Stripe has emailed your receipt.",
+  "passActiveReceipt": "Stripe processed this payment.",
   "passActiveWaiting": "Your payment is still being confirmed. This page checks again when you reload it. Nothing is charged twice.",
   "passActiveNone": "Sign in with the email you bought with, or see what the pass is.",
   "signedInAs": "Signed in as {email}",
@@ -622,11 +621,11 @@ export default {
   "signInResend": "Send a new code",
   "signInBadCode": "That code did not work. Codes last 10 minutes and work once. Send a new code and try again.",
   "signInFailed": "We could not send a code. Check the address and try again in a minute.",
-  "noPassBody": "Check the address. If you bought in the iPhone app, add this email there first (Settings, Add email). Nothing was charged.",
+  "noPassBody": "Check the address, or see what the pass is. Nothing was charged.",
   "appBuyerTitle": "Bought the pass in the iPhone app?",
   "appBuyerBody": "Add your email in the app first: open Settings, tap \"Add email\", and enter the code we send. Then sign in here with the same email and your pass is open on the web too.",
   "noPassYet": "No pass yet?",
-  "questionsIndexTitle": "Practice questions by hospital",
+  "questionsIndexTitle": "Practice questions for Ontario extern interviews",
   "questionsFor": "Practice questions for {hospital}",
   "questionsForMobile": "{hospital} practice questions",
   "generatedOn": "Generated {date}.",
@@ -634,7 +633,7 @@ export default {
   "setBoth": "Both sets",
   "setPostingLabel": "{unit} posting",
   "sourcesShortMobile": "{hospital}'s postings, values page and careers page, a public nursing standard, and formats such as STAR.",
-  "emailSentBody": "We sent a link to {email}. Tap it to confirm. We won't email you anything else until you do.",
+  "emailSentBody": "We sent a link to {email}. Tap it to confirm. We won't email you anything else until you do. The link works for 7 days.",
   "pagesLastRead": "{hospital}'s public pages last read {date}.",
   "setsSummary": "{total} questions in {sets}: {free} free sample, {locked} locked.",
   "setSummaryPosting": "{total} questions for this posting: {free} free sample, {locked} locked.",
@@ -659,8 +658,7 @@ export default {
   "moreInPass": "{count} more {hospital} questions are in the pass",
   "alsoInPass": "Also in the pass:",
   "alsoInPassItems": [
-   "Extern interview guide.",
-   "Tracker stages: interview and offer."
+   "Extern interview guide."
   ],
   "onePassBoth": "One pass opens the website and the iPhone app.",
   "allQuestionsFor": "All practice questions for {hospital}",
@@ -680,7 +678,6 @@ export default {
   "practiceExercise": "Exercise:",
   "practiceOf": "{n} of {total}",
   "alsoInYourPass": "Also in your pass",
-  "notGeneratedBody": "Sourced from: nothing yet. A set is generated from a hospital's public pages, and it lists those pages here.",
   "whatYoullGetTitle": "What you'll get",
   "whatYoullGet": [
    "One roundup of new postings, about once a week in hiring season. Fewer when nothing is new.",
@@ -696,9 +693,7 @@ export default {
   "signedUpForTitle": "What you signed up for",
   "confirming": "Confirming your address.",
   "confirmFailed": "That link did not work.",
-  "confirmFailedBody": "It may be too old or already used. Nothing was changed. You can sign up again from the home page.",
-  "optionalExtraLead": "How an optional extra looks on our forms:",
-  "optionalExtra": "an empty box like this one, with its own sentence. It stays empty unless you tick it.",
+  "confirmFailedBody": "Links work for 7 days and only once. Nothing was changed. Sign up again from the home page and we will send a new link.",
   "unsubscribeTitle": "Unsubscribe from Extern Insider emails",
   "unsubscribeBody": "One click stops the roundup. You do not need to sign in. A pass, if you have one, is not affected.",
   "unsubscribeAction": "Unsubscribe",
@@ -717,10 +712,9 @@ export default {
   "termsTitle": "Terms",
   "generalSetsTitle": "Practice sets for every posting",
   "generalSetsBody": "General practice for any Ontario hospital: {sets} sets, {total} questions, {free} free to read.",
-  "generalSetsButton": "See the practice sets for every posting",
   "setSummaryGeneral": "{total} questions: {free} free sample, {locked} locked.",
   "guidePageTitle": "The extern interview guide",
-  "guideLocked": "The interview guide is part of the pass. Sign in with the email you bought it with to read it.",
+  "guideLocked": "The interview guide is part of the pass. Its {n} parts are listed below, and one is free to read.",
   "guideLoading": "Loading the guide.",
   "app": {
    "footerLink": "Extern Insider on iPhone",
@@ -810,8 +804,39 @@ export default {
      "alt": "The Alerts screen in Extern Insider with the closing reminder switched on."
     }
    ],
-   "poolLink": "Talent pool vs vacancy: what Ontario extern postings mean"
-  }
+   "poolLink": "Talent pool vs vacancy: what Ontario extern postings mean",
+   "cardLine": "iPhone app coming soon. Same free tracker.",
+   "cardLeadNoPrice": "A free tracker on iPhone. Not affiliated with any hospital."
+  },
+  "practiceFallbackTitle": "Practice for this interview",
+  "practiceFallbackBody": "{sets} practice sets that fit any Ontario hospital. {free} questions free to read, with tips.",
+  "hospitalSetsTitle": "Practice sets by hospital",
+  "hospitalSetsBody": "Questions in the style a hospital may ask, written from each hospital's public pages. {sets} sets, {total} questions, {free} free to read.",
+  "generalSetsLink": "See all {sets} practice sets for every posting",
+  "hospitalSetLine": "Practice questions for {hospital}: {total} questions, {free} free",
+  "homePracticeTitle": "Practice for your extern interview",
+  "homePracticeBody": "{free} free practice questions with answer tips, in {sets} sets.",
+  "homePracticeButton": "Try free practice questions",
+  "lookInsideTitle": "Look inside",
+  "lookInsideCounts": "On this website: {sets} practice sets, {total} questions with answer tips, and the {n}-part interview guide. {free} questions are free to read now.",
+  "lookInsideQuestion": "A free question, with its tips",
+  "lookInsideGuide": "The interview guide, part by part",
+  "passTrust": "Written from public sources, such as the CNO's Code of Conduct for nurses. Practice sets generated {date}.",
+  "roundupSave": "Email me new postings",
+  "roundupSaved": "Check your inbox. We sent a link to confirm the roundup.",
+  "signInTitlePay": "Confirm your email, then pay",
+  "signInBodyPay": "We email you a 6-digit code to confirm the address. Then Stripe's checkout page opens. No password.",
+  "noPassBodyLinked": "Check the address. If you bought in the iPhone app, add this email there first (Settings, Add email). Nothing was charged.",
+  "emailNotSent": "We could not send the email just now. Nothing was sent. Try again in a few minutes.",
+  "guideError": "We couldn't load the guide just now. Your pass is safe. Try again in a minute.",
+  "guideFreeBadge": "FREE TO READ",
+  "guideLockedPart": "In the pass",
+  "noOpen": "No open postings at the {count} hospitals right now. Last checked {date}.",
+  "noOpenActions": [
+   "Get an email when one opens",
+   "try the free practice questions"
+  ],
+  "postingEmailLink": "Get new postings by email"
  },
  "tokens": {
   "navy": "#14213D",
@@ -865,7 +890,8 @@ export default {
    "saved_row",
    "settings",
    "hospital_questions",
-   "home_card"
+   "home_card",
+   "guide"
   ]
  },
  "honesty": {

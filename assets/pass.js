@@ -1,6 +1,6 @@
 // /pass and /pass/active. Buying is a redirect to Stripe's own checkout page: no card field and no Stripe
 // script is ever on this site. Only the server's webhook turns a pass on, so /pass/active asks the server.
-import { C, api, entitlement, show, store, track, fillEmail } from './site.js';
+import { C, api, entitlement, show, store, track, fillEmail, notSent } from './site.js';
 
 const CHECKOUT = 'ei_checkout'; // set when the reader leaves for Stripe, so the return can be told apart
 const BUY = 'ei_buy';           // set when the reader pressed Buy and must sign in first
@@ -41,8 +41,6 @@ async function passPage(page) {
     const valid = Boolean(address) && email.checkValidity();
     // Signed out, Buy always goes on to sign-in (the address is only a head start there). Signed in, it must be valid.
     if (!valid && e.signedIn) { say(C.web.signupFailed); email.focus(); return; }
-    // The roundup is its own choice: only a ticked box signs up, through the same signup route as every form.
-    if (valid && page.querySelector('#roundup').checked) await api('/api/signup', { email: address, surface: 'web-pass-checkbox', consentVersion: C.email.consentVersion });
     if (e.signedIn) { checkout(); return; }
     if (valid) store.set('ei_signin_email', address);
     store.set(BUY, '1');
@@ -63,6 +61,16 @@ async function activePage(page) {
   fillEmail(page, e.email);
   if (e.email) page.querySelector('[data-signed-in-as]').textContent = C.web.signedInAs.replace('{email}', e.email);
   show(page, 'active');
+  // The roundup, asked after paying: only a ticked box signs up, through the same signup route as every form.
+  const form = page.querySelector('#roundup-form');
+  if (form && e.email) form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const msg = form.querySelector('#roundup-msg');
+    if (!form.querySelector('#roundup').checked) return;
+    const r = await api('/api/signup', { email: e.email, surface: 'web-pass-checkbox', consentVersion: C.email.consentVersion });
+    msg.textContent = r.ok ? C.web.roundupSaved : notSent(r) ? C.web.emailNotSent : C.web.signupFailed;
+    msg.hidden = false;
+  });
 }
 
 const pass = document.getElementById('pass-page');

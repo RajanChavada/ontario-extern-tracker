@@ -42,6 +42,9 @@ export const store = {
 
 export const fillEmail = (root, email) => { if (email) for (const el of root.querySelectorAll('[data-email]')) el.textContent = email; };
 
+/** The server could not send the email (503 email_not_sent): our problem, not the reader's address. */
+export const notSent = (r) => r.status === 503 && r.data.error === 'email_not_sent';
+
 initAnalytics();
 
 // Header: a pass holder sees "PASS ACTIVE" where "Sign in" was. Anyone signed in gets a "Sign out" link.
@@ -79,13 +82,13 @@ for (const form of document.querySelectorAll('form[data-signup]')) {
     const input = form.querySelector('input[type="email"]');
     const msg = form.parentElement.querySelector('[data-signup-msg]');
     const email = input.value.trim();
-    const fail = () => { msg.textContent = C.web.signupFailed; msg.hidden = false; input.focus(); };
+    const fail = (text = C.web.signupFailed) => { msg.textContent = text; msg.hidden = false; input.focus(); };
     if (!email || !input.checkValidity()) return fail();
     const button = form.querySelector('button');
     button.disabled = true;
     const r = await api('/api/signup', { email, surface: form.dataset.signup, consentVersion: C.email.consentVersion });
     button.disabled = false;
-    if (!r.ok) return fail();
+    if (!r.ok) return fail(notSent(r) ? C.web.emailNotSent : C.web.signupFailed);
     store.set('ei_signup_email', email);
     location.assign('/email/sent');
   });
