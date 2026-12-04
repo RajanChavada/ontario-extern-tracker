@@ -76,17 +76,24 @@ if (C.flags.pass) {
 }
 
 // Signup forms: pressing the button is the consent. The address goes to our own server and nowhere else.
+// signup_step names the form and the step (focus once, submit, error), never what was typed.
 for (const form of document.querySelectorAll('form[data-signup]')) {
+  const surface = form.dataset.signup;
+  form.addEventListener('focusin', () => track('signup_step', { surface, step: 'focus' }), { once: true });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const input = form.querySelector('input[type="email"]');
     const msg = form.parentElement.querySelector('[data-signup-msg]');
     const email = input.value.trim();
-    const fail = (text = C.web.signupFailed) => { msg.textContent = text; msg.hidden = false; input.focus(); };
+    const fail = (text = C.web.signupFailed) => { track('signup_step', { surface, step: 'error' }); msg.textContent = text; msg.hidden = false; input.focus(); };
     if (!email || !input.checkValidity()) return fail();
     const button = form.querySelector('button');
     button.disabled = true;
-    const r = await api('/api/signup', { email, surface: form.dataset.signup, consentVersion: C.email.consentVersion });
+    track('signup_step', { surface, step: 'submit' });
+    // A "follow this hospital" field, when the form has one: a hidden input, or a checkbox that counts only when ticked.
+    const follow = form.querySelector('input[name="follow"]');
+    const followed = follow && (follow.type !== 'checkbox' || follow.checked) && follow.value;
+    const r = await api('/api/signup', { email, surface, consentVersion: C.email.consentVersion, ...(followed ? { follow: followed } : {}) });
     button.disabled = false;
     if (!r.ok) return fail(notSent(r) ? C.web.emailNotSent : C.web.signupFailed);
     store.set('ei_signup_email', email);

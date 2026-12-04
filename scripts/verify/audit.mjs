@@ -311,6 +311,8 @@ try {
     await page.locator('.chip[data-filter="pools"]').click();
     for (let y = 0; y <= 10; y += 1) { await page.mouse.wheel(0, 600); await page.waitForTimeout(250); }
     await page.waitForTimeout(1200);
+    // Playwright drops console output from a page that is unloading, so fire the leave event while it can be read.
+    await page.evaluate(() => dispatchEvent(new Event('pagehide')));
     await go('/robots.txt');
     const zone = new RegExp(`^(${ZONES.join('|')})$`);
     const lost = missing(got(), [
