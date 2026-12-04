@@ -160,7 +160,7 @@ serverTest('the checkout route works end to end over the real adapter', async ()
     assert.deepEqual(reply.body, { url: 'https://checkout.example.test/c/pay/cs_fake_local_1' }, `fake Stripe at ${fake.url} saw ${fake.requests.length} request(s); fetch errors: ${networkErrors.join('; ') || 'none'}`);
     assert.equal(fake.requests[0].form.client_reference_id, user.id);
     assert.equal(fake.requests[0].form.mode, 'payment');
-    assert.equal(fake.requests[0].idempotencyKey, `ei-checkout-${user.id}-${Math.floor(START / (24 * 60 * 60))}`);
+    assert.equal(fake.requests[0].idempotencyKey, `ei-checkout-v2-${user.id}-${Math.floor(START / (24 * 60 * 60))}`);
     fake.respondWith(400, { error: { type: 'invalid_request_error', param: 'payment_method_types', message: `Invalid email address: ${EMAIL}` } });
     h.clock.advance(24 * 60 * 60);
     const logged = [];

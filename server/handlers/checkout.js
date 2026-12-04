@@ -20,6 +20,7 @@ export async function createCheckout(request, config, ports) {
   if (pending && pending.expires_at > now) return json(200, { url: pending.url });
 
   // Same account in the same 24 hours gets the same Stripe session, so a late webhook cannot open a second one.
+  // v2: the Checkout Session body changed (allowed_payment_method_types). Reusing the old key would replay Stripe's cached 400.
   const window = Math.floor(now / CHECKOUT_TTL_SECONDS);
   let session;
   try {
@@ -30,7 +31,7 @@ export async function createCheckout(request, config, ports) {
       metadataApp: config.stripeMetadataApp,
       successUrl: `${config.siteUrl}/pass/active`,
       cancelUrl: `${config.siteUrl}/pass`,
-    }, `ei-checkout-${account.id}-${window}`);
+    }, `ei-checkout-v2-${account.id}-${window}`);
   } catch (err) {
     const type = err?.stripeErrorType ?? 'unknown';
     const param = err?.stripeErrorParam;
