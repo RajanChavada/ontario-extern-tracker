@@ -19,12 +19,7 @@ import { ZONES } from '../../assets/analytics.js';
 import { QUESTIONS_INDEX_PATH } from '../questions.mjs';
 
 // Owner of each row that has not shipped. Shipping a row means deleting its line.
-const TODO = {
-  F6: 'C', F7: 'C', F8: 'C', F9: 'C', F19: 'C', F20: 'C', F21: 'C', F22: 'C', F23: 'C', F24: 'C', F25: 'C',
-  F26: 'B', F27: 'B', F29: 'B', F31: 'B', F36: 'B', F56: 'B', F57: 'B',
-  F39: 'A', F41: 'A', F42: 'A', F58: 'A',
-  F14: 'D', F49: 'D', F50: 'D', F51: 'D', F55: 'D',
-};
+const TODO = {};
 const STRICT = process.env.AUDIT_STRICT === '1';
 
 const root = new URL('../../', import.meta.url).pathname;

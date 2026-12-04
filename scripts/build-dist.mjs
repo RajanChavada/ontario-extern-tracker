@@ -21,7 +21,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { validateData, ontarioToday, daysBetween, staleOpenEntries, buildFeed } from '../assets/logic.js';
-import { GUIDES_PATH, ORG_NAME, brandTitle, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals, practiceBlock } from './site-pages.mjs';
+import { GUIDES_PATH, ORG_NAME, brandTitle, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals, practiceBlock, signupForm } from './site-pages.mjs';
 import { flaggedPages, publicLegalPages, passCard, postingQuestionsCard } from './pass-pages.mjs';
 import { appCard, appPages, smartBanner } from './app-page.mjs';
 import { stampParts } from '../assets/render.js';
@@ -155,6 +155,8 @@ const posts = process.env.ET_DATA ? [] : loadGuides(root + 'content/guides/', { 
 const GUIDE_PAGE = { file: 'what-is-a-clinical-extern-ontario.html', path: '/what-is-a-clinical-extern-ontario' };
 // The hand-written pages take the shared header, footer and scripts by placeholder.
 for (const file of [GUIDE_PAGE.file, '404.html']) writeFileSync(dist + file, fillShell(readFileSync(dist + file, 'utf8')));
+// The explainer is hand-written, so its signup form (the same one every guide page has) goes in at its marker.
+writeFileSync(dist + GUIDE_PAGE.file, readFileSync(dist + GUIDE_PAGE.file, 'utf8').replace('<!--guide-signup-->', build.flags.signup ? signupForm(contract, 'web-guide', { title: contract.email.cardTitle }) : ''));
 const guideHtml = readFileSync(dist + GUIDE_PAGE.file, 'utf8');
 const guideModified = (guideHtml.match(/<meta name="dcterms\.modified" content="(\d{4}-\d{2}-\d{2})">/) || [])[1];
 if (!guideModified) fail(`${GUIDE_PAGE.file} needs <meta name="dcterms.modified" content="YYYY-MM-DD">`);

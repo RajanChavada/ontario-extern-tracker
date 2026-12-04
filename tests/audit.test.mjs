@@ -11,10 +11,7 @@ import { viewRows, fill, dateLong } from '../assets/render.js';
 import { ZONES } from '../assets/analytics.js';
 import { QUESTIONS_INDEX_PATH, loadGuide, guideOutline } from '../scripts/questions.mjs';
 
-const TODO = {
-  F11: 'B', F12: 'D', F13: 'D', F16: 'C', F17: 'C', F18: 'C', F28: 'B', F30: 'B', F32: 'B', F33: 'B', F34: 'B', F35: 'B',
-  F36: 'B', F37: 'B', F39: 'A', F40: 'A', F42: 'A', F44: 'A', F45: 'A', F46: 'A', F47: 'A', F49: 'D', F52: 'D', F54: 'D',
-};
+const TODO = {};
 const row = (name, fn) => {
   const owner = TODO[name.split(' ')[0]];
   test(name, owner && !process.env.AUDIT_STRICT ? { todo: `agent ${owner}` } : {}, fn);
@@ -272,12 +269,14 @@ row('F47 general set pages show the generated date', () => {
 });
 
 row('F49 every interactive element sits inside a named data-zone', () => {
+  const outside = [];
   for (const f of pages) {
     const body = read(f).match(/<body[^>]*>([\s\S]*)<\/body>/)[1];
     for (const [, zone] of body.matchAll(/\bdata-zone="([^"]*)"/g)) assert.ok(ZONES.includes(zone), `${f}: unknown zone "${zone}"`);
     const loose = without(body, /<\w+\b[^>]*\bdata-zone="[^"]*"[^>]*>/).match(/<(a|button|input|select|textarea|summary)\b[^>]*>/g) || [];
-    assert.deepEqual(loose.slice(0, 3), [], `${f}: ${loose.length} interactive elements outside a zone`);
+    if (loose.length) outside.push(`${f}: ${loose.length} (${loose[0]})`);
   }
+  assert.deepEqual(outside, [], 'pages with interactive elements outside a zone');
 });
 
 /** Every JS file a page loads: its script tags, then each file's static and dynamic imports. */

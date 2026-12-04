@@ -465,7 +465,7 @@ export function renderHospitals({ feed, today, contract: c, flags }) {
     // The name and the open count go to the posting, or to the list when the hospital has several open.
     const to = open > 1 ? '/#openings' : (live[0] || mine[0]) ? `/p/${(live[0] || mine[0]).p.id}` : '';
     const name = to ? `<a class="link" href="${esc(to)}">${esc(h.name)}</a>` : esc(h.name);
-    const count = open ? `${mine.length} listed, <a class="link" href="${esc(to)}">${open} open</a>` : esc(text);
+    const count = open ? `<span>${mine.length} listed, <a class="link" href="${esc(to)}">${open} open</a></span>` : esc(text);
     const link = flags.questions ? `<a class="link" href="/questions/${esc(h.id)}">${esc(W.nav.questions)}</a>` : '';
     // A phone row goes to the hospital's practice page when it exists, else to its first listing. A hospital with
     // no listing at all gets a plain row.

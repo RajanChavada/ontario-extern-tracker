@@ -63,7 +63,7 @@ export function appPage({ contract: c, flags, feed, site, appStoreLive }) {
   const faqs = appFaqs(c, { appStoreLive });
   const url = `${site}/app`;
   const head = ldScript([appSchema(c, site, appStoreLive), faqNode(url, faqs)]);
-  const body = `<div class="w-page prose app-page">
+  const body = `<div class="w-page prose app-page" data-zone="app">
     <p class="crumbs"><a href="/">${esc(c.brand.name)}</a></p>
     <div class="app-hero">
       <div>

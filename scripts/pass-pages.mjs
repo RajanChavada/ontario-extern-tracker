@@ -326,7 +326,7 @@ function lookInside(c, questions, guide, n) {
           <p>${esc(fill(W.lookInsideCounts, { sets: n.sets, total: n.total, n: guide.sections.length, free: n.free }))}</p>
           ${sample ? `<div class="lab"><span>${esc(W.lookInsideQuestion)}</span></div><div class="fqs">${freeRow(sample.q, sample.s, c)}</div><p class="disc">${esc(c.questions.label)}</p>` : ''}
           <div class="lab"><span>${esc(W.lookInsideGuide)}</span></div>
-          <ol class="w-list guide-toc">${guide.sections.map((s) => `<li>${s.blocks ? `<a class="tlink" href="/guide#guide-free">${esc(s.heading)}</a> <span class="badge new">${esc(W.guideFreeBadge)}</span>` : esc(s.heading)}</li>`).join('')}</ol>
+          <ol class="w-list guide-toc">${guide.sections.map((s) => `<li>${s.blocks ? `<a class="link" href="/guide#guide-free">${esc(s.heading)}</a> <span class="badge new">${esc(W.guideFreeBadge)}</span>` : esc(s.heading)}</li>`).join('')}</ol>
         </div>`;
 }
 
@@ -377,7 +377,7 @@ function passActivePage({ contract: c, flags, questions }) {
         </form>` : '';
   const app = c.auth.webAccountsOpen ? `<h3 class="app-h">${esc(W.appTitle)}</h3>
         <ul class="w-list">${W.appSteps.map((t) => `<li>${icon('check', 's')}<span>${esc(t).replace('{email}', `<span data-email>${esc(W.yourEmail)}</span>`)}</span></li>`).join('')}</ul>` : '';
-  const body = `<div class="w-page" id="pass-active" data-state="checking">
+  const body = `<div class="w-page" id="pass-active" data-state="checking" data-zone="buy">
     <div class="row gap8 mb12" data-when="active" hidden><span class="badge pass">${esc(W.nav.passActive)}</span><span class="small muted" data-signed-in-as></span></div>
     <h1 class="w-h1"><span data-when="checking waiting">${esc(W.passActiveChecking)}</span><span data-when="active" hidden>${marked(c.pass.activeTitleWeb, 'Yours to keep.')}</span><span data-when="none" hidden>${esc(c.auth.noPassForEmail)}</span></h1>
     <p class="lede" data-when="active" hidden><span data-paid hidden>${esc(W.passActivePaid)} </span>${esc(W.passActiveLede)}<span data-paid hidden> ${esc(W.passActiveReceipt)}</span></p>
@@ -404,7 +404,7 @@ function passActivePage({ contract: c, flags, questions }) {
 function signInPage({ contract: c, flags }) {
   const W = c.web;
   const A = c.auth;
-  const body = `<div class="w-page">
+  const body = `<div class="w-page" data-zone="signin">
     <div class="w-grid mid" id="signin" data-state="email">
       <div class="w-card signin-card">
         <h1 class="w-h1"><span data-title="default">${esc(A.signInTitleWeb)}</span><span data-title="pay" hidden>${esc(W.signInTitlePay)}</span></h1>
@@ -509,7 +509,7 @@ function emailConfirmedPage({ contract: c, flags }) {
 
 function unsubscribePage({ contract: c, flags }) {
   const W = c.web;
-  const body = `<div class="w-page prose" id="unsubscribe" data-state="ready">
+  const body = `<div class="w-page prose" id="unsubscribe" data-state="ready" data-zone="email">
     <h1 class="w-h1">${esc(W.unsubscribeTitle)}</h1>
     <p class="lede tight">${esc(W.unsubscribeBody)}</p>
     <p data-when="ready"><button class="btn primary fit" type="button" id="unsubscribe-go">${esc(W.unsubscribeAction)}</button></p>
