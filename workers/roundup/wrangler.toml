@@ -12,6 +12,8 @@ workers_dev = false
 # The week's run starts at 14:00. The later firings that morning (every 15 minutes until 17:45) only finish a
 # run that hit ROUNDUP_MAX_SENDS. Once the week's run is done or skipped, they do nothing.
 # TUE by name: Cloudflare numbers weekdays differently from classic cron.
+# Daily alerts: set ROUNDUP_DAILY = "1" below and change this line to "*/15 14-17 * * *" (every day, same hours).
+# The weekly readers still get Tuesdays only. Steps: docs/EMAIL-SETUP.md, "Turn on daily alerts".
 crons = ["*/15 14-17 * * TUE"]
 
 [[d1_databases]]
@@ -29,6 +31,10 @@ MAILING_ADDRESS = ""
 ROUNDUP_MAX_SENDS = "40"
 # "1": count what would be sent, send nothing, write nothing.
 ROUNDUP_DRY_RUN = "0"
+# "1": a run every day for readers who agreed to daily alerts (needs the daily cron above). docs/EMAIL-SETUP.md.
+ROUNDUP_DAILY = "0"
+# "1": followed hospitals first in each reader's email (needs migration 0004). docs/EMAIL-SETUP.md.
+FOLLOW_HOSPITAL = "0"
 
 [observability]
 enabled = true

@@ -46,7 +46,7 @@ const TEMPLATES = {
     need(data, 'confirmUrl');
     return {
       subject: `Confirm your email for ${brand.name}`,
-      paragraphs: ['Confirm your email to get new extern postings.', list.consentText],
+      paragraphs: ['Confirm your email to get new extern postings.', data.daily ? list.consentTextDaily : list.consentText],
       link: { label: 'Confirm my email', url: data.confirmUrl },
       after: [`The link works for ${CONFIRM_LINK_DAYS} days. We will not email you anything else until you confirm.`],
       purpose: `You are getting this because this address was entered on ${brand.site} to get the roundup of new postings. If that was not you, ignore this email and you will not hear from us again.`,
@@ -69,7 +69,9 @@ const TEMPLATES = {
       subject: `You're on the ${brand.name} roundup`,
       paragraphs: [
         'Thanks for confirming. Here is what to expect.',
-        'About once a week in hiring season, one email with the extern postings that are new since the last one. When nothing new is posted, we send nothing.',
+        data.daily
+          ? 'On a day we find new extern postings, one email with them. At most one email a day. When nothing new is posted, we send nothing.'
+          : 'About once a week in hiring season, one email with the extern postings that are new since the last one. When nothing new is posted, we send nothing.',
         "Each posting links to our page for it, and from there to the hospital. The hospital's page is the final word, so always confirm dates there.",
         'To stop, use the unsubscribe link at the bottom of any email. One click, no login.',
       ],
@@ -81,8 +83,9 @@ const TEMPLATES = {
     need(data, 'postings');
     const pools = data.postings.some((p) => p.type === 'talent_pool');
     return {
-      subject: `New extern postings (${data.postings.length})`,
-      paragraphs: ['New postings since the last roundup. Each link opens our page for it, which links to the hospital.'],
+      // `followed`: the hospitals this reader follows that are in this email (FOLLOW_HOSPITAL). Their postings come first.
+      subject: data.followed?.length ? `New extern postings at ${data.followed.join(', ')} (${data.postings.length})` : `New extern postings (${data.postings.length})`,
+      paragraphs: [`New postings since the last roundup.${data.followed?.length ? ' Hospitals you follow come first.' : ''} Each link opens our page for it, which links to the hospital.`],
       items: data.postings.map((p) => ({ label: postingLine(p), url: p.url })),
       after: [...(pools ? [feed.labels.poolWebNote] : []), "The hospital's page is the final word. Always confirm dates there."],
       purpose: `You are getting this because you signed up for the ${brand.name} roundup of new postings and confirmed this address.`,

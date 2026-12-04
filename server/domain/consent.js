@@ -10,16 +10,21 @@ export const SURFACES = [
 /**
  * Builds a consent record, or null when the form did not show the current consent text.
  * Holds the time, the exact text, its version, the form and the address. No IP address (decision D-012).
- * @param {{ id: string, email: string, surface: unknown, consentVersion: unknown, at: number }} input  `at` in unix seconds
+ * With `daily` (the ROUNDUP_DAILY flag) the daily text is current too. The version a subscriber agreed to sets
+ * their cadence: the daily version gets daily alerts, any other the weekly roundup.
+ * @param {{ id: string, email: string, surface: unknown, consentVersion: unknown, at: number, daily?: boolean }} input  `at` in unix seconds
  */
-export function consentRecord({ id, email, surface, consentVersion, at }) {
-  if (!SURFACES.includes(surface) || consentVersion !== contract.email.consentVersion) return null;
+export function consentRecord({ id, email, surface, consentVersion, at, daily = false }) {
+  const { email: list } = contract;
+  const textShown = consentVersion === list.consentVersion ? list.consentText
+    : daily && consentVersion === list.consentVersionDaily ? list.consentTextDaily : null;
+  if (!SURFACES.includes(surface) || !textShown) return null;
   return {
     id,
     email,
     kind: 'email_roundup',
-    textVersion: contract.email.consentVersion,
-    textShown: contract.email.consentText,
+    textVersion: consentVersion,
+    textShown,
     surface,
     grantedAt: isoTime(at),
   };
