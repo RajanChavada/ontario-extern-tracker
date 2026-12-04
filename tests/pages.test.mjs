@@ -34,10 +34,10 @@ const PAGES = {
   'pass.html': [contract.pass.name, price, contract.pass.keepLine, contract.pass.refundText, contract.email.roundupCheckbox, `Buy the pass · ${price}`],
   'pass/active.html': [contract.pass.activeTitleWeb, contract.pass.refundText, contract.pass.buttons.openQuestions],
   'sign-in.html': [contract.auth.signInTitleWeb, contract.web.signInCodeSent, contract.auth.signInOnlyEmail],
-  'privacy.html': [contract.legal.draftBanner, contract.web.privacyTitle],
+  'privacy.html': [contract.web.privacyTitle, 'Brampton, Ontario, Canada', contract.brand.contactEmail, 'Last updated'],
   'terms.html': [contract.legal.draftBanner, contract.pass.refundText],
 };
-const FLAGGED = Object.keys(PAGES).filter((f) => !['index.html', 'p/sunnybrook.html', 'hospitals.html'].includes(f));
+const FLAGGED = Object.keys(PAGES).filter((f) => !['index.html', 'p/sunnybrook.html', 'hospitals.html', 'privacy.html'].includes(f));
 
 test('a preview build has every page in the table, with its key words', () => {
   assert.equal(preview.code, 0, preview.stderr);
@@ -121,12 +121,12 @@ test('a main build without launch has no flagged page, no link to one, no signup
   const files = builtFiles(main.out);
   for (const file of FLAGGED) assert.equal(files.includes(file), false, `${file} must not be built`);
   assert.deepEqual(files.filter((f) => /^(questions|email|pass)\//.test(f) || /^assets\/(site|email|pass|signin|practice|questions)\.js$/.test(f)), []);
-  for (const file of ['index.html', 'p/sunnybrook.html', 'hospitals.html']) assert.ok(files.includes(file), file);
+  for (const file of ['index.html', 'p/sunnybrook.html', 'hospitals.html', 'privacy.html']) assert.ok(files.includes(file), file);
   for (const file of htmlFiles(main)) {
     const html = read(main, file);
-    assert.doesNotMatch(html, /href="\/(pass|sign-in|questions|practice|email|privacy|terms)(["/?#])/, `${file}: links to a flagged page`);
+    assert.doesNotMatch(html, /href="\/(pass|sign-in|questions|practice|email|terms)(["/?#])/, `${file}: links to a flagged page`);
     assert.doesNotMatch(html, /data-signup|passcard|type="email"|assets\/site\.js/, `${file}: a flagged part is on the page`);
-    assert.equal(html.includes(contract.brand.contactEmail), false, `${file}: the contact address`);
+    if (file !== 'privacy.html') assert.equal(html.includes(contract.brand.contactEmail), false, `${file}: the contact address`);
     assert.equal(html.includes(contract.address.postal), false, `${file}: the pending postal address`);
     assert.match(plain(html), /not affiliated with any hospital/, file);
   }
@@ -183,4 +183,15 @@ test('analytics: the six pass events are allowed and carry nothing but "from"', 
     assert.doesNotMatch(src, /track\([^)]*\b(email|address|code|token)\b/, `${file}: nothing personal goes to analytics`);
     assert.doesNotMatch(src, /https?:\/\//, `${file}: same-origin requests only`);
   }
+});
+
+test('the privacy page is on a main build and says only what a build without the flags collects', () => {
+  const text = plain(read(main, 'privacy.html'));
+  for (const need of [contract.web.privacyTitle, 'Brampton, Ontario, Canada', contract.brand.contactEmail, 'Umami', 'Cloudflare', 'no analytics, no advertising and no tracking']) assert.ok(text.includes(need), need);
+  for (const gone of ['Stripe', 'Email roundup', '6-digit code', contract.legal.draftBanner, contract.address.postal, '\u2014']) assert.equal(text.includes(gone), false, `main privacy page must not say "${gone}"`);
+  assert.match(read(main, 'index.html'), /href="\/privacy"/, 'the footer links to it');
+  assert.ok(read(main, 'sitemap.xml').includes('/privacy'), 'the sitemap lists it');
+  assert.equal(builtFiles(main.out).includes('terms.html'), false, 'the terms stay unpublished');
+  const full = plain(read(preview, 'privacy.html'));
+  for (const need of ['Stripe', 'Email roundup', '6-digit code']) assert.ok(full.includes(need), `a build with the flags on says "${need}"`);
 });

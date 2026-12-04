@@ -178,7 +178,7 @@ export function footer({ nav = '', flags = SITE.flags } = {}) {
   const W = c.web;
   const { day } = stampParts(SITE.feed.oldest_check);
   const links = [
-    anyFlag(flags) && `<a class="link" href="/privacy">${esc(W.privacyLink)}</a>`,
+    `<a class="link" href="/privacy">${esc(W.privacyLink)}</a>`,
     anyFlag(flags) && `<a class="link" href="/terms">${esc(W.termsLink)}</a>`,
     flags.signup && `<a class="link" href="/email">${esc(c.email.consentPageTitle)}</a>`,
     anyFlag(flags) && `<a class="link" href="mailto:${esc(c.brand.contactEmail)}">${esc(W.contactLink)}</a>`,

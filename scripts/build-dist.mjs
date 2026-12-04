@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSy
 import { execFileSync } from 'node:child_process';
 import { validateData, ontarioToday, daysBetween, staleOpenEntries, buildFeed } from '../assets/logic.js';
 import { GUIDES_PATH, ORG_NAME, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals } from './site-pages.mjs';
-import { flaggedPages, passCard, postingQuestionsCard } from './pass-pages.mjs';
+import { flaggedPages, publicLegalPages, passCard, postingQuestionsCard } from './pass-pages.mjs';
 import { stampParts } from '../assets/render.js';
 import { resolveBuild, releaseProblems } from './flags.mjs';
 import { QUESTIONS_INDEX_PATH, loadQuestionSets, setsForBuild, questionsIndex, lockedPromptsIn } from './questions.mjs';
@@ -166,7 +166,7 @@ for (const p of feed.postings) {
 }
 writePage('hospitals.html', renderHospitals({ feed, today, contract, flags: build.flags }));
 generated.push({ file: 'hospitals.html', path: '/hospitals', lastmod: data.dataset_checked, type: 'website' });
-for (const page of flaggedPages(pageContext)) {
+for (const page of [...publicLegalPages(pageContext), ...flaggedPages(pageContext)]) {
   writePage(page.file, page.html);
   generated.push({ file: page.file, path: page.path, lastmod: data.dataset_checked, type: 'website', noindex: page.noindex });
 }
