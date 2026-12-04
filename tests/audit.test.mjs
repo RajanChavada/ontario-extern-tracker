@@ -232,7 +232,9 @@ row('F40 source links sit in one details.about per question page; per-question s
 
 row('F42 /questions lists hospitals alphabetically', () => {
   const lead = C.web.questionsFor.split('{hospital}')[0];
-  const names = [...mainOf(read('questions.html')).matchAll(/<a\b[^>]*href="\/questions\/(?!general-)[^"]+"[^>]*>([^<]+)<\/a>/g)].map((m) => plain(m[1]).trim().replace(lead, ''));
+  // A hospital's name: the link's text, or its first element's text when the whole tile is the link.
+  const name = (inner) => plain(inner.match(/^\s*<(\w+)\b[^>]*>([\s\S]*?)<\/\1>/)?.[2] ?? inner).trim().replace(lead, '');
+  const names = [...mainOf(read('questions.html')).matchAll(/<a\b[^>]*href="\/questions\/(?!general-)[^"]+"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => name(m[1]));
   assert.ok(names.length >= feed.hospitals.length, `${names.length} hospital links`);
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
 });

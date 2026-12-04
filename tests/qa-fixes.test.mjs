@@ -85,7 +85,7 @@ test('every hospital page, every posting card and the index link all 7 general s
   const linksAll = (f) => { const page = read(preview, f); for (const s of general) assert.ok(page.includes(`href="/questions/${s.id}"`), `${f}: ${s.id}`); };
   for (const h of feed().hospitals) {
     linksAll(`questions/${h.id}.html`);
-    assert.ok(read(preview, `questions/${h.id}.html`).includes('href="/pass?from=hospital_questions"'), `${h.id}: the pass button`);
+    assert.ok(read(preview, `questions/${h.id}.html`).includes('href="/pass?from=question_end"'), `${h.id}: the pass button`);
   }
   for (const p of feed().postings) {
     const page = read(preview, `p/${p.id}.html`);
