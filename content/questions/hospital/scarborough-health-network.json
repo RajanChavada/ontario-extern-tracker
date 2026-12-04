@@ -1,0 +1,214 @@
+{
+  "id": "scarborough-health-network-hospital",
+  "scope": "hospital",
+  "hospitalId": "scarborough-health-network",
+  "title": "Scarborough Health Network, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "about",
+      "url": "https://www.shn.ca/about-us/",
+      "title": "About Us - Scarborough Health Network",
+      "fetched_on": "2026-12-03",
+      "label": "SHN's About Us page"
+    },
+    {
+      "id": "education",
+      "url": "https://www.shn.ca/nursing-and-allied-health-education/",
+      "title": "Nursing and Allied Health Education - Scarborough Health Network",
+      "fetched_on": "2026-12-03",
+      "label": "SHN's nursing and allied health education page (values and placements)"
+    },
+    {
+      "id": "careers",
+      "url": "https://www.shn.ca/careers/",
+      "title": "Careers - Scarborough Health Network",
+      "fetched_on": "2026-12-03",
+      "label": "SHN's careers page"
+    },
+    {
+      "id": "home",
+      "url": "https://www.shn.ca/",
+      "title": "Scarborough Health Network",
+      "fetched_on": "2026-12-03",
+      "label": "SHN's home page (areas of care and patient services)"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Inclusion is one of SHN's values. Tell us about a time you helped someone from a different background or culture feel welcome and respected.",
+      "tips": [
+        "Pick one real example from a placement, a job, school or volunteering.",
+        "Describe what you noticed about the person's needs or comfort.",
+        "Explain what you did, such as asking about their preferences instead of assuming.",
+        "End with how the person responded and what you learned."
+      ],
+      "from": {
+        "source": "education",
+        "note": "SHN's values (Inclusion)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient who speaks very little English looks worried and keeps asking you questions you cannot understand. What do you do?",
+      "tips": [
+        "Stay calm, smile and use simple words and gestures to show you want to help.",
+        "Tell the RN, who can arrange the hospital's interpretation services.",
+        "Do not guess at what the patient means or make promises.",
+        "If the patient seems unwell or in pain, get help right away.",
+        "Show that you see language as part of giving safe care, not as a bother."
+      ],
+      "from": {
+        "source": "home",
+        "note": "SHN's patient services (Interpretation Services)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "SHN describes serving one of Canada's most diverse communities across three hospitals. Why do you want to be an extern at SHN, and what would you bring to this community?",
+      "tips": [
+        "Show you know SHN is a network of hospitals and community locations in the eastern Greater Toronto Area.",
+        "Name what draws you, such as its diverse community or an area of care you care about.",
+        "Mention any languages, cultural knowledge or community ties you have, if relevant.",
+        "Connect the extern role to what you want to learn as a future nurse."
+      ],
+      "from": {
+        "source": "about",
+        "note": "SHN's About Us page (its community and sites)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Courage is one of SHN's values. Tell us about a time you did something that felt hard or uncomfortable because it was the right thing to do.",
+      "tips": [
+        "Choose a real moment, such as speaking up, admitting a mistake or asking for help.",
+        "Explain why it felt hard.",
+        "Describe exactly what you said or did.",
+        "End with the result and what it taught you."
+      ],
+      "from": {
+        "source": "education",
+        "note": "SHN's values (Courage)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "SHN names seniors care as an area of expertise. An older patient you helped this morning seems much more confused this afternoon. What do you do?",
+      "tips": [
+        "Treat a new change in confusion as important. Tell the RN right away.",
+        "Do not assume it is normal for the patient.",
+        "Stay with the patient if they are unsafe, such as trying to get up alone.",
+        "Tell the RN how the patient was earlier and what is different now.",
+        "Speak calmly and use the patient's name."
+      ],
+      "from": {
+        "source": "about",
+        "note": "SHN's About Us page (seniors care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Innovation is one of SHN's values. Tell us about a time you found a better way to do a task or solve a problem.",
+      "tips": [
+        "Describe the problem and why it mattered.",
+        "Explain your idea and how you checked it with the right person first.",
+        "In patient care, show that you would never change a process on your own.",
+        "End with what happened and what you learned."
+      ],
+      "from": {
+        "source": "education",
+        "note": "SHN's values (Innovation)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "SHN describes team-based care where support roles take direction from the primary nurse. During one shift, the RN asks you to help a patient wash, a call bell rings down the hall, and a family member asks for an extra blanket. What do you do first, and why?",
+      "tips": [
+        "Check the call bell quickly. It may be a safety need, such as a patient needing the washroom.",
+        "Tell the RN or family member when you will be back, instead of leaving them waiting with no word.",
+        "Ask a teammate for help if you cannot reach everything in time.",
+        "Explain that you ranked the tasks by safety first, then comfort.",
+        "Report back to the RN on what you did."
+      ],
+      "from": {
+        "source": "education",
+        "note": "SHN's education page (team-based care with the primary nurse)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "open",
+      "prompt": "SHN's careers page talks about staff wellness and a sense of belonging. How do you look after your own well-being during a demanding placement or job?",
+      "tips": [
+        "Name one or two healthy habits you actually use, such as rest, exercise or talking to someone.",
+        "Explain how you notice when you are getting worn down.",
+        "Show that you know when to ask for support from a preceptor or teammate.",
+        "Mention how you help teammates feel they belong, too."
+      ],
+      "from": {
+        "source": "careers",
+        "note": "SHN's careers page (staff wellness and belonging)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient's family asks if there is someone who can help them pray or follow a faith practice at the bedside. What do you do?",
+      "tips": [
+        "Listen respectfully and thank them for telling you.",
+        "Tell the RN, who can contact the hospital's spiritual care team.",
+        "Do not promise anything you cannot arrange yourself.",
+        "Help keep the space private and calm, if the RN agrees.",
+        "Show respect for every faith and culture."
+      ],
+      "from": {
+        "source": "education",
+        "note": "SHN's education page (multifaith Spiritual Care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "SHN talks about health equity and care for newcomers. Tell us about a time you noticed someone was not getting the same help or information as others. What did you do?",
+      "tips": [
+        "Describe what you noticed and why it was unfair or unsafe.",
+        "Explain who you told or how you helped, within your role.",
+        "Show that you treated the person with respect and without judgement.",
+        "End with what changed and what you learned."
+      ],
+      "from": {
+        "source": "about",
+        "note": "SHN's About Us page (health equity)"
+      },
+      "free": false
+    }
+  ]
+}

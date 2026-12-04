@@ -1,0 +1,221 @@
+{
+  "id": "uhn-toronto-general-toronto-western-hospital",
+  "scope": "hospital",
+  "hospitalId": "uhn-toronto-general-toronto-western",
+  "title": "UHN, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "extern",
+      "url": "https://www.uhn.ca/healthcareprofessionals/Meet_Professions/Collaborative_Academic_Practice/ClinicalExterns",
+      "title": "Clinical Externs at UHN",
+      "fetched_on": "2026-12-03",
+      "label": "UHN's Clinical Externs page on uhn.ca"
+    },
+    {
+      "id": "values",
+      "url": "https://www.uhn.ca/corporate/AboutUHN/Purpose_Performance/Pages/purpose_values_principles.aspx",
+      "title": "Purpose, Values & Principles",
+      "fetched_on": "2026-12-03",
+      "label": "UHN's purpose, values and principles page"
+    },
+    {
+      "id": "about",
+      "url": "https://www.uhn.ca/corporate/AboutUHN",
+      "title": "About University Health Network",
+      "fetched_on": "2026-12-03",
+      "label": "the About UHN page"
+    },
+    {
+      "id": "nursing",
+      "url": "https://www.uhn.ca/Nursing",
+      "title": "Registered Nurse Jobs in Toronto - UHN",
+      "fetched_on": "2026-12-03",
+      "label": "UHN's nursing page"
+    },
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "UHN brings together patient care, research and teaching across sites like Toronto General and Toronto Western. Why do you want to be a clinical extern at UHN?",
+      "tips": [
+        "Name one specific thing about UHN that draws you, such as a site or a program you read about.",
+        "Link it to what you want to learn at this point in your nursing program.",
+        "Show you know the extern role is a paid job under supervision, separate from your school placement.",
+        "Say what you would bring to the team, such as reliability or good communication."
+      ],
+      "from": {
+        "source": "about",
+        "note": "UHN's purpose and sites on its About page"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Safety is one of UHN's values. Tell us about a time you double-checked something or spoke up to keep someone safe.",
+      "tips": [
+        "Describe what you noticed and why it worried you.",
+        "Say who you told and how you made your concern clear, even if it felt awkward.",
+        "Show that you acted in time to make a difference.",
+        "End with the result and what you learned about speaking up."
+      ],
+      "from": {
+        "source": "values",
+        "note": "UHN's values (Safety)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You take a patient's vital signs and one reading is very different from the reading earlier in the shift. What do you do?",
+      "tips": [
+        "Recheck the reading the way you were trained, to rule out a problem with the equipment or how it was taken.",
+        "Tell the RN right away. Do not wait until the end of the shift or until you are sure.",
+        "If the patient looks unwell, stay with them and call for help using the call bell or the hospital's emergency process.",
+        "Give a short, clear report: what you measured, when, and how the patient looks and feels.",
+        "Document the reading the way the hospital's policy says."
+      ],
+      "from": {
+        "source": "extern",
+        "note": "the nursing extern tasks listed on UHN's Clinical Externs page (vital signs)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Compassion is one of UHN's values. Tell us about a time you showed kindness and respect to someone who was going through a hard moment.",
+      "tips": [
+        "Pick one real moment with a patient, family member, customer or classmate.",
+        "Describe how you listened before you responded.",
+        "Show how you protected the person's privacy and dignity.",
+        "If the concern was beyond your role, say who you brought in.",
+        "End with how the person was doing afterwards."
+      ],
+      "from": {
+        "source": "values",
+        "note": "UHN's values (Compassion)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Teamwork is one of UHN's values, and it includes working well with people from many backgrounds. Tell us about a time you worked with someone whose way of working was very different from yours.",
+      "tips": [
+        "Describe the difference without blaming the other person.",
+        "Explain how you listened and found a way to work together.",
+        "Mention how you kept communication clear and respectful.",
+        "End with the result and what you learned about working on a diverse team."
+      ],
+      "from": {
+        "source": "values",
+        "note": "UHN's values (Teamwork)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are helping a patient with their lunch. A call bell rings nearby, and a nurse asks you to help reposition another patient. How do you decide what to do first?",
+      "tips": [
+        "Make sure the patient you are helping is safe before you step away, such as sitting up and not in the middle of a bite.",
+        "Check the call bell quickly or ask a teammate to, since it could be urgent.",
+        "Tell the nurse when you can help, so they can plan or find someone else.",
+        "Explain that you rank tasks by safety and urgency first.",
+        "Come back to finish helping the first patient."
+      ],
+      "from": {
+        "source": "extern",
+        "note": "the extern duties listed on UHN's Clinical Externs page (feeding, positioning and transfers)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Integrity is one of UHN's values. Tell us about a time you did the right thing even though it was not the easy choice.",
+      "tips": [
+        "Pick a real situation where the easy choice and the right choice were different.",
+        "Explain what made it hard and what you decided.",
+        "Show that you were honest and took responsibility for your part.",
+        "End with the result and what it taught you."
+      ],
+      "from": {
+        "source": "values",
+        "note": "UHN's values (Integrity)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A visitor stops you in the hallway and asks how the patient in the next room is doing. What do you do?",
+      "tips": [
+        "Do not share any information about the patient, not even whether they are there.",
+        "Be polite. Explain that you cannot share patient information.",
+        "Offer to find the RN, who can follow the hospital's privacy rules.",
+        "Keep patient details private in hallways, elevators and on social media too."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct for nurses"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "UHN externs may work in areas such as emergency, intensive care, medicine and surgery, or oncology. Which kind of area interests you most, and how would you get ready to work on a unit that is new to you?",
+      "tips": [
+        "Give an honest reason for your interest, linked to an experience or goal.",
+        "Show you are open to the unit you are matched to.",
+        "Explain how you would learn the unit's routines, such as asking questions and watching first.",
+        "Mention that you would only do tasks you have been trained for, under supervision."
+      ],
+      "from": {
+        "source": "extern",
+        "note": "the specialty areas named on UHN's Clinical Externs page"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "UHN describes its nursing care as centred on patients and their families. Tell us about a time you included a family member or caregiver in someone's care.",
+      "tips": [
+        "Describe how you listened to what the family knew about the person.",
+        "Show that you respected the patient's wishes and privacy about what was shared.",
+        "Say how you passed family concerns on to the right person, such as the RN.",
+        "Keep the story within your role.",
+        "End with how it helped the patient or family."
+      ],
+      "from": {
+        "source": "nursing",
+        "note": "UHN's patient-centred approach on its nursing page"
+      },
+      "free": false
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "id": "womens-college-hospital-hospital",
+  "scope": "hospital",
+  "hospitalId": "womens-college-hospital",
+  "title": "Women's College Hospital, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "wch-values",
+      "url": "https://www.womenscollegehospital.ca/who-we-are/vision-mission-and-values/",
+      "title": "Vision, Mission, and Values | Women's College Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "Women's College Hospital's vision, mission and values page"
+    },
+    {
+      "id": "wch-careers",
+      "url": "https://www.womenscollegehospital.ca/careers/",
+      "title": "Careers | Women's College Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "Women's College Hospital's careers page"
+    },
+    {
+      "id": "wch-home",
+      "url": "https://www.womenscollegehospital.ca/",
+      "title": "Women's College Hospital | Revolutionizing Healthcare",
+      "fetched_on": "2026-12-03",
+      "label": "the Women's College Hospital homepage"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Women's College Hospital's mission is to transform healthcare for women and gender diverse people. Why does that mission matter to you, and how would it shape your work as an extern?",
+      "tips": [
+        "Say in your own words what the mission means to you.",
+        "Share a personal or placement experience that connects to it, if you have one.",
+        "Link it to how you would treat each patient you help.",
+        "Keep it specific and genuine. Avoid general praise."
+      ],
+      "from": { "source": "wch-values", "note": "Women's College Hospital's mission" },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Equity is one of Women's College Hospital's values. Tell us about a time you noticed someone was having a harder time getting what they needed than others. What did you do?",
+      "tips": [
+        "Pick a real example from a placement, job, school or volunteering.",
+        "Describe the barrier you noticed, such as language, cost, disability or feeling unwelcome.",
+        "Explain what you did within your role and who you brought in.",
+        "End with the result and what it taught you about fair care."
+      ],
+      "from": { "source": "wch-values", "note": "Women's College Hospital's values (Equity)" },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Women's College Hospital describes an ambulatory model of care that aims to keep people out of hospital. A patient getting ready to go home after a procedure tells you they suddenly feel dizzy. What do you do?",
+      "tips": [
+        "Help the patient sit or lie down safely right away, and stay with them.",
+        "Use the call bell or call out to bring the RN now.",
+        "Do not help them leave until the RN has checked them.",
+        "Tell the RN exactly what the patient said and when it started.",
+        "If they look very unwell, use the hospital's emergency process."
+      ],
+      "from": { "source": "wch-careers", "note": "Women's College Hospital's careers page (its ambulatory model of care)" },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are helping in a busy area where patients get ready to go home after a procedure. One patient asks for help to the washroom, a partner in the waiting room asks when their spouse will be out, and the RN asks you to get a stretcher ready for the next patient. What do you do first, and why?",
+      "tips": [
+        "Help the patient to the washroom first. They may be unsteady after a procedure and could fall.",
+        "Tell the RN what you are doing so they know the stretcher will take a few minutes.",
+        "Tell the partner kindly that the RN can give updates about the patient, and let the RN know they asked.",
+        "Set up the stretcher as soon as the patient is safe.",
+        "If two tasks feel equally urgent, ask the RN which comes first."
+      ],
+      "from": { "source": "wch-careers", "note": "Women's College Hospital's careers page (its ambulatory model of care)" },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Courage is one of Women's College Hospital's values, and the hospital links it to being open about what went wrong as well as what went right. Tell us about a time you spoke up or shared a mistake openly.",
+      "tips": [
+        "Choose a real moment, such as owning a mistake or raising a concern.",
+        "Explain why it felt hard and why you spoke up anyway.",
+        "Describe who you told and how you said it respectfully.",
+        "End with what changed and what you learned."
+      ],
+      "from": { "source": "wch-values", "note": "Women's College Hospital's values (Courage)" },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Curiosity is one of Women's College Hospital's values. Tell us about a time a question you asked helped you or your team learn something or do something better.",
+      "tips": [
+        "Pick a real question you asked, such as why a step is done a certain way.",
+        "Show that you asked at a good time and in a respectful way.",
+        "Explain what you learned and how you used it.",
+        "Connect it to how you would keep learning on a new unit."
+      ],
+      "from": { "source": "wch-values", "note": "Women's College Hospital's values (Curiosity)" },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "open",
+      "prompt": "Women's College Hospital's mission includes care for gender diverse people. How would you make sure every patient you help feels respected, for example when you are not sure of the name or pronouns they use?",
+      "tips": [
+        "Use the name the patient gives you, and ask politely if you are not sure.",
+        "If you make a mistake, apologize briefly, correct yourself and move on.",
+        "Do not ask personal questions that are not needed for their care.",
+        "Keep their information private and treat every patient with the same kindness.",
+        "If you see someone being disrespectful, tell the RN or your supervisor."
+      ],
+      "from": { "source": "wch-values", "note": "Women's College Hospital's mission (women and gender diverse people)" },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Women's College Hospital has a Sexual Assault / Domestic Violence Care Centre. While you are helping a patient, they quietly tell you they do not feel safe going home. What do you do?",
+      "tips": [
+        "Stay calm, listen and thank them for telling you. Do not judge or ask for details.",
+        "Do not promise to keep it a secret. Explain kindly that you need to tell their nurse so they can get help.",
+        "Tell the RN right away, in private.",
+        "Keep the conversation away from visitors and other patients.",
+        "Let the RN and the team decide the next steps and supports."
+      ],
+      "from": { "source": "wch-home", "note": "the Women's College Hospital homepage (Sexual Assault / Domestic Violence Care Centre)" },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Women's College Hospital has a centre focused on Indigenous health. An Indigenous patient tells you past hospital visits made them feel judged, and they are nervous today. What do you do?",
+      "tips": [
+        "Listen, thank them for sharing and acknowledge how they feel.",
+        "Ask what would help them feel more comfortable, and do what is within your role.",
+        "Explain what you are doing before you do it, and ask permission.",
+        "Tell the RN about their concerns so the team can offer the supports the hospital has."
+      ],
+      "from": { "source": "wch-home", "note": "the Women's College Hospital homepage (Ganawishkadawe Centre for Wise Practices in Indigenous health)" },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Women's College Hospital uses an ambulatory model of care. Why do you want to be an extern in this kind of hospital, and what do you hope to learn?",
+      "tips": [
+        "Show that you know what ambulatory care means: helping people get treatment and go home, rather than stay in hospital.",
+        "Name a program or value of the hospital that interests you, and say why.",
+        "Link it to your own goals as a nursing student.",
+        "Say what you would bring to the team, such as being organized, kind or a quick learner."
+      ],
+      "from": { "source": "wch-careers", "note": "Women's College Hospital's careers page (its ambulatory model of care)" },
+      "free": false
+    }
+  ]
+}

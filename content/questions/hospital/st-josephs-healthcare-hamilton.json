@@ -1,0 +1,211 @@
+{
+  "id": "st-josephs-healthcare-hamilton-hospital",
+  "scope": "hospital",
+  "hospitalId": "st-josephs-healthcare-hamilton",
+  "title": "St. Joe's Hamilton, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "mvv",
+      "url": "https://www.stjoes.ca/about/get-to-know-st.-joe-s/our-mission-vision-values",
+      "title": "Our Mission, Vision, Values - St. Joseph's Healthcare Hamilton",
+      "fetched_on": "2026-12-03",
+      "label": "St. Joe's mission, vision and values page"
+    },
+    {
+      "id": "nursing",
+      "url": "https://www.stjoes.ca/about/nursing",
+      "title": "Nursing - St. Joseph's Healthcare Hamilton",
+      "fetched_on": "2026-12-03",
+      "label": "Nursing at St. Joe's on stjoes.ca"
+    },
+    {
+      "id": "services",
+      "url": "https://www.stjoes.ca/health-services",
+      "title": "Health Services - St. Joseph's Healthcare Hamilton",
+      "fetched_on": "2026-12-03",
+      "label": "St. Joe's Health Services page"
+    },
+    {
+      "id": "charlton",
+      "url": "https://www.stjoes.ca/about/our-locations/charlton-campus",
+      "title": "Charlton Campus - St. Joseph's Healthcare Hamilton",
+      "fetched_on": "2026-12-03",
+      "label": "the Charlton Campus page on stjoes.ca"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "St. Joe's is a Catholic health care organization that puts compassion at the centre of its mission and serves all people. Why do you want to be an extern at St. Joseph's Healthcare Hamilton?",
+      "tips": [
+        "Name something specific about St. Joe's that draws you, such as a program you read about.",
+        "Say what compassion looks like to you in day-to-day care.",
+        "You do not need to share your own beliefs. Focus on caring for every patient with respect.",
+        "Show you know the extern role is a paid job under supervision, separate from your school placement."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "St. Joe's mission and vision"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Dignity is one of St. Joe's values. Tell us about a time you protected someone's dignity or privacy.",
+      "tips": [
+        "Pick a specific moment, such as helping with personal care or a private conversation.",
+        "Describe the small actions you took, such as closing a curtain or lowering your voice.",
+        "Explain why it mattered to the person.",
+        "End with what you learned and how you do this now."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "St. Joe's values (Dignity)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "St. Joe's offers mental health and addiction services. A patient on your unit is pacing, speaking loudly and seems very distressed. What do you do?",
+      "tips": [
+        "Keep yourself and others safe. Give the patient space and keep a clear path to the door.",
+        "Speak calmly and simply. Do not argue or rush them.",
+        "Get the RN or the team right away. If anyone is in danger, use the hospital's emergency process.",
+        "Do not try to hold or restrain the patient.",
+        "Afterward, tell the RN exactly what you saw and heard."
+      ],
+      "from": {
+        "source": "services",
+        "note": "Mental Health & Addiction Services on St. Joe's Health Services page"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Respect is one of St. Joe's values. Tell us about a time you disagreed with someone and still kept things respectful.",
+      "tips": [
+        "Describe the disagreement briefly and fairly.",
+        "Show how you listened to the other person's view.",
+        "Explain how you spoke up and found a way forward.",
+        "End with the result and what you learned."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "St. Joe's values (Respect)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Nursing at St. Joe's makes room for faith, hope and spirituality in care. A patient tells you they are frightened and asks to talk with someone about their faith. What do you do?",
+      "tips": [
+        "Listen kindly and take the request seriously.",
+        "Respect the patient's beliefs. You do not need to share your own.",
+        "Tell the RN about the request so the team can connect them with the right support.",
+        "Stay with the patient for a moment if you can, and check on them again later."
+      ],
+      "from": {
+        "source": "nursing",
+        "note": "the beliefs about spirituality on St. Joe's nursing page"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Service is one of St. Joe's values. Describe a time you went out of your way to help someone while staying within your role.",
+      "tips": [
+        "Pick a small, concrete act. It does not need to be dramatic.",
+        "Explain what you noticed that made you act.",
+        "Show that you stayed within your role and asked when you were unsure.",
+        "Share how the person responded."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "St. Joe's values (Service)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Justice is one of St. Joe's values. Tell us about a time you made sure someone was treated fairly.",
+      "tips": [
+        "Describe what seemed unfair and how you noticed it.",
+        "Explain what you did and who you involved.",
+        "Show that you stayed respectful to everyone involved.",
+        "End with the result and what you learned."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "St. Joe's values (Justice)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are helping on a surgical unit at the Charlton Campus. A patient back from surgery wants to get up to the washroom, another patient says they are having trouble breathing, and the RN asks you to fill a water jug. What order do you do these in, and why?",
+      "tips": [
+        "Trouble breathing comes first. Call the RN right away and stay with that patient.",
+        "Ask the patient who just had surgery to wait and use the call bell. Do not help them up alone if you are not sure it is safe.",
+        "The water jug can wait. Tell the RN or a teammate it is delayed.",
+        "Explain that you rank tasks by safety and urgency."
+      ],
+      "from": {
+        "source": "charlton",
+        "note": "the Surgical Centre at St. Joe's Charlton Campus"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Discovery is one of St. Joe's values. How do you stay curious and keep learning, and how would you bring that to an extern role?",
+      "tips": [
+        "Give an example of something you looked into on your own after a class or shift.",
+        "Show that you ask questions when you do not know something.",
+        "Explain how you would check what you learn with your RN before acting on it.",
+        "Link it to the nurse you want to become."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "St. Joe's values (Discovery)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Nurses at St. Joe's act as preceptors for nursing students. Tell us about a time a preceptor or instructor gave you feedback, and what you did with it.",
+      "tips": [
+        "Choose real feedback about a skill or habit.",
+        "Show that you listened and thanked the person, even if it was hard to hear.",
+        "Explain the specific change you made.",
+        "Say how you checked that the change worked."
+      ],
+      "from": {
+        "source": "nursing",
+        "note": "nurses as preceptors on St. Joe's nursing page"
+      },
+      "free": false
+    }
+  ]
+}

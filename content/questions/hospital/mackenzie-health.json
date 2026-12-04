@@ -1,0 +1,213 @@
+{
+  "id": "mackenzie-health-hospital",
+  "scope": "hospital",
+  "hospitalId": "mackenzie-health",
+  "title": "Mackenzie Health, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "mvv",
+      "url": "https://www.mackenziehealth.ca/about-us/mission-vision-and-values",
+      "title": "Mission, Vision and Values - Mackenzie Health",
+      "fetched_on": "2026-12-03",
+      "label": "Mackenzie Health's mission, vision and values page"
+    },
+    {
+      "id": "nursing",
+      "url": "https://www.mackenziehealth.ca/careers/nursing",
+      "title": "Nursing - Mackenzie Health",
+      "fetched_on": "2026-12-03",
+      "label": "Mackenzie Health's nursing careers page"
+    },
+    {
+      "id": "practice",
+      "url": "https://www.mackenziehealth.ca/staff-physicians/professional-practice-and-education",
+      "title": "Professional Practice and Education - Mackenzie Health",
+      "fetched_on": "2026-12-03",
+      "label": "Mackenzie Health's Professional Practice and Education page"
+    },
+    {
+      "id": "about",
+      "url": "https://www.mackenziehealth.ca/about-us",
+      "title": "About Us - Mackenzie Health",
+      "fetched_on": "2026-12-03",
+      "label": "Mackenzie Health's About Us page"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Empathy is one of Mackenzie Health's values. Tell us about a time you put yourself in someone else's shoes to understand what they needed.",
+      "tips": [
+        "Pick one real example with a patient, family member, client or classmate.",
+        "Describe what you noticed about how the person was feeling.",
+        "Explain what you said or did because of what you understood.",
+        "End with how the person responded and what you learned."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "Mackenzie Health's values (Empathy)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Safety is one of Mackenzie Health's guiding principles. Tell us about a time you noticed something unsafe and spoke up.",
+      "tips": [
+        "Describe what you noticed and why it worried you.",
+        "Say who you told and how you made your concern clear.",
+        "Show that you spoke up in time, even if it felt awkward.",
+        "End with the result and what you learned about speaking up."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "Mackenzie Health's guiding principles (Safety)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Mackenzie Health runs a Clinical Extern Program as part of its nursing careers. Why do you want to be an extern at Mackenzie Health?",
+      "tips": [
+        "Show you know Mackenzie Health is a regional provider serving York Region and beyond.",
+        "Name what draws you, such as its culture of collaboration or support for learning.",
+        "Say what you hope to learn as an extern.",
+        "Connect the role to your goals as a future nurse."
+      ],
+      "from": {
+        "source": "nursing",
+        "note": "Mackenzie Health's nursing page (Clinical Extern Program)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You are helping a patient on a stroke unit with their lunch when they start coughing hard after each sip of water. What do you do?",
+      "tips": [
+        "Stop giving food or drink right away.",
+        "Stay with the patient and keep them sitting upright.",
+        "Use the call bell to get the RN. If the patient cannot breathe or speak, use the hospital's emergency process.",
+        "Tell the RN exactly what happened and when.",
+        "Do not restart the meal until the RN or care team says it is safe."
+      ],
+      "from": {
+        "source": "about",
+        "note": "Mackenzie Health's About Us page (District Stroke Centre)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Mackenzie Health's Professional Practice Model includes a theme called Working Together. Tell us about a time you worked closely with others to give someone better care or service.",
+      "tips": [
+        "Name who was involved and what each person did.",
+        "Focus on your own part, such as sharing information or offering help.",
+        "Show that you respected what others knew.",
+        "End with the result for the person you were helping."
+      ],
+      "from": {
+        "source": "practice",
+        "note": "Mackenzie Health's Professional Practice Model (Working Together)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Leadership is one of Mackenzie Health's values. Tell us about a time you showed leadership without having a formal title.",
+      "tips": [
+        "Pick a small, real example, such as organizing a group or helping a new person.",
+        "Explain what you noticed needed doing.",
+        "Describe the steps you took and how you brought others along.",
+        "End with the result and what you learned about leading."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "Mackenzie Health's values (Leadership)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are on your way to restock a supply room when a patient tells you they feel dizzy. At the same time, the RN asks you to take a specimen to the lab, and a family member asks when the doctor is coming. What do you do first, and why?",
+      "tips": [
+        "Stay with the dizzy patient and help them sit or lie down safely. Use the call bell to get the RN.",
+        "Tell the RN you are with a patient who feels unwell, so the specimen can wait or go with someone else.",
+        "Tell the family member kindly that you will pass their question to the nurse.",
+        "Explain that you ranked the tasks by patient safety first.",
+        "Give the RN a short report on what the patient said and when it started."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "Mackenzie Health's guiding principles (Safety)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "open",
+      "prompt": "Mackenzie Health's nursing page describes continuous learning, mentorship and simulation. How do you like to learn a new skill, and how do you use feedback from a mentor?",
+      "tips": [
+        "Describe how you prepare, such as reading ahead and asking questions.",
+        "Explain how you practise with supervision before doing a task on your own.",
+        "Give one example of feedback you acted on and what changed.",
+        "Show that you know when to ask before doing something new."
+      ],
+      "from": {
+        "source": "nursing",
+        "note": "Mackenzie Health's nursing page (continuous learning and mentorship)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Mackenzie Health describes person-centred care. A patient on a rehabilitation unit refuses to get up for their planned walk and says they just want to be left alone. What do you do?",
+      "tips": [
+        "Listen and ask gently why they do not want to walk. They may be in pain, tired or worried.",
+        "Do not force or pressure the patient.",
+        "Tell the RN what the patient said so the team can help.",
+        "Respect the patient's choice while keeping them safe and comfortable.",
+        "Show that the patient's own goals matter in their care."
+      ],
+      "from": {
+        "source": "nursing",
+        "note": "Mackenzie Health's nursing page (person-centred care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Mackenzie Health's mission is about always improving care. Tell us about a time you aimed for excellence in your work, even when no one was checking.",
+      "tips": [
+        "Pick a task where doing it well mattered to someone's safety or comfort.",
+        "Explain the standard you held yourself to and why.",
+        "Describe what you did to get it right, such as double-checking.",
+        "End with the result and what it says about how you work."
+      ],
+      "from": {
+        "source": "mvv",
+        "note": "Mackenzie Health's mission and values (Excellence)"
+      },
+      "free": false
+    }
+  ]
+}

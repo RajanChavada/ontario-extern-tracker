@@ -1,0 +1,177 @@
+{
+  "id": "michael-garron-hospital-hospital",
+  "scope": "hospital",
+  "hospitalId": "michael-garron-hospital",
+  "title": "Michael Garron Hospital, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "mgh-plan",
+      "url": "https://www.tehn.ca/about-us/our-strategic-plan",
+      "title": "Our Strategic Plan",
+      "fetched_on": "2026-12-03",
+      "label": "Michael Garron Hospital's strategic plan page on tehn.ca"
+    },
+    {
+      "id": "mgh-learners",
+      "url": "https://www.tehn.ca/education-research/learners-mgh",
+      "title": "Learners at MGH | Toronto East Health Network - Michael Garron Hospital (TEHN/MGH)",
+      "fetched_on": "2026-12-03",
+      "label": "the Learners at MGH page on tehn.ca"
+    },
+    {
+      "id": "mgh-home",
+      "url": "https://www.tehn.ca/",
+      "title": "Toronto East Health Network - Michael Garron Hospital (TEHN/MGH)",
+      "fetched_on": "2026-12-03",
+      "label": "the Michael Garron Hospital homepage"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Michael Garron Hospital's values are Compassion, Respect, Integrity, Inclusion and Courage. Pick one and tell us how it shows up in the way you work with people.",
+      "tips": [
+        "Pick one value and explain it in your own words.",
+        "Give one short, real example of when you showed it.",
+        "Connect it to how you would treat patients and teammates as an extern.",
+        "One clear story is better than listing all five values."
+      ],
+      "from": { "source": "mgh-plan", "note": "Michael Garron Hospital's values" },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Courage is one of Michael Garron Hospital's values, and the hospital links it to doing what is right even when it is hard. Tell us about a time you did the right thing even though it was uncomfortable.",
+      "tips": [
+        "Choose a real moment, such as speaking up about safety or admitting a mistake.",
+        "Explain what made it hard.",
+        "Describe what you did and who you told.",
+        "End with the result and what it taught you."
+      ],
+      "from": { "source": "mgh-plan", "note": "Michael Garron Hospital's values (Courage)" },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Michael Garron Hospital serves a diverse community, and its learners page mentions immigrant health. A patient who speaks little English looks worried and does not seem to understand what is happening. What do you do?",
+      "tips": [
+        "Stay calm, smile and speak slowly and simply. Use gestures where they help.",
+        "Do not guess what the patient needs or wants.",
+        "Tell the RN, who can arrange interpretation the way the hospital does it.",
+        "Do not ask a child or visitor to interpret health information. Leave that to the RN and the hospital's process.",
+        "Check back once help is arranged to see how the patient is feeling."
+      ],
+      "from": { "source": "mgh-learners", "note": "the Learners at MGH page (a diverse patient population)" },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "Michael Garron Hospital's learners page describes team-based care. On a busy shift, a patient at risk of falling is trying to stand up alone, a visitor asks you for an extra blanket, and a teammate asks you to help turn a patient in a few minutes. What do you do first, and why?",
+      "tips": [
+        "Go to the patient trying to stand first. Preventing a fall is the most urgent need.",
+        "Call for help if you cannot keep the patient safe on your own.",
+        "Tell the visitor kindly that you will bring the blanket shortly.",
+        "Let your teammate know you are with a patient, so they can find someone else if it cannot wait.",
+        "Tell the RN that the patient tried to get up alone."
+      ],
+      "from": { "source": "mgh-learners", "note": "the Learners at MGH page (team-based care)" },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Inclusion is one of Michael Garron Hospital's values. Tell us about a time you helped someone feel welcome or part of a group.",
+      "tips": [
+        "Pick a real example from school, work, a placement or your community.",
+        "Describe what you noticed that made you act.",
+        "Explain what you said or did to include them.",
+        "End with how they responded and why belonging matters in patient care."
+      ],
+      "from": { "source": "mgh-plan", "note": "Michael Garron Hospital's values (Inclusion)" },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Respect is one of Michael Garron Hospital's values, and the hospital links it to listening to each person's point of view. Tell us about a time you disagreed with someone. How did you handle it?",
+      "tips": [
+        "Choose a real disagreement with a classmate, coworker or team member.",
+        "Show that you listened fully before you responded.",
+        "Explain how you kept the conversation calm and focused on the shared goal.",
+        "If it was about safety, say who you brought in.",
+        "End with the result and what you learned."
+      ],
+      "from": { "source": "mgh-plan", "note": "Michael Garron Hospital's values (Respect)" },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Michael Garron Hospital's strategic plan includes a commitment to health equity and to people who are underserved. A patient tells you they are worried about going home because they are not sure they can afford food or their medicine. What do you do?",
+      "tips": [
+        "Listen without judging and thank them for trusting you.",
+        "Do not promise solutions you cannot give.",
+        "Tell the RN, so the team can connect the patient with the right supports.",
+        "Keep what they shared private.",
+        "If you can, check in with the patient again before your shift ends."
+      ],
+      "from": { "source": "mgh-plan", "note": "Michael Garron Hospital's strategic plan (health equity)" },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Michael Garron Hospital's learners page describes hands-on teaching from preceptors. Tell us about a time a preceptor or teacher corrected you or showed you a better way. What did you do with it?",
+      "tips": [
+        "Pick a real moment from a placement, lab or job.",
+        "Show that you listened and thanked them.",
+        "Explain the change you made afterwards.",
+        "Say how you checked that you were now doing it correctly."
+      ],
+      "from": { "source": "mgh-learners", "note": "the Learners at MGH page (teaching from preceptors)" },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Michael Garron Hospital's learners page describes an interprofessional model of care. A physiotherapist asks you to help get a patient up to walk, but earlier the RN told you this patient must stay in bed until they are checked again. What do you do?",
+      "tips": [
+        "Do not get the patient up. Follow the RN's instruction until it changes.",
+        "Tell the physiotherapist politely what the RN told you.",
+        "Bring the RN and the physiotherapist together so they can decide.",
+        "Help once the plan is clear, safe and within your role."
+      ],
+      "from": { "source": "mgh-learners", "note": "the Learners at MGH page (interprofessional care)" },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Michael Garron Hospital describes itself as a community teaching hospital serving East Toronto. Why do you want to be an extern here, and what do you hope to learn?",
+      "tips": [
+        "Name one or two specific things about the hospital or the community it serves.",
+        "Link them to your goals as a nursing student.",
+        "Say what you would bring to the team.",
+        "Keep it short and genuine."
+      ],
+      "from": { "source": "mgh-home", "note": "the Michael Garron Hospital homepage (a community teaching hospital)" },
+      "free": false
+    }
+  ]
+}

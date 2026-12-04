@@ -1,0 +1,212 @@
+{
+  "id": "william-osler-health-system-hospital",
+  "scope": "hospital",
+  "hospitalId": "william-osler-health-system",
+  "title": "Osler, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "who",
+      "url": "https://www.williamoslerhs.ca/who-we-are/",
+      "title": "Who We Are | William Osler Health System",
+      "fetched_on": "2026-12-03",
+      "label": "Who We Are on williamoslerhs.ca"
+    },
+    {
+      "id": "education",
+      "url": "https://www.williamoslerhs.ca/research-and-outreach/education/",
+      "title": "Education | William Osler Health System",
+      "fetched_on": "2026-12-03",
+      "label": "Osler's Education page"
+    },
+    {
+      "id": "emergency",
+      "url": "https://www.williamoslerhs.ca/areas-of-care/emergency-and-urgent-care/",
+      "title": "Emergency and Urgent Care | William Osler Health System",
+      "fetched_on": "2026-12-03",
+      "label": "Osler's Emergency and Urgent Care page"
+    },
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Osler is a community teaching hospital system serving Brampton, North Etobicoke, Caledon and nearby areas. Why do you want to be an extern here?",
+      "tips": [
+        "Name something specific about Osler, such as one of its hospitals or the communities it serves.",
+        "Share a personal link if you have one, such as living in or caring about these communities.",
+        "Link it to what you want to learn at this point in your nursing program.",
+        "Show you know the extern role is a paid job under supervision, separate from your school placement."
+      ],
+      "from": {
+        "source": "who",
+        "note": "Osler's description of itself and its communities"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Respect is one of Osler's values. Tell us about a time you showed respect to someone whose background or point of view was different from yours.",
+      "tips": [
+        "Pick one clear example from a placement, a job, school or volunteering.",
+        "Describe how you listened and tried to understand the person.",
+        "Show how you kept your words and actions respectful, even if you disagreed.",
+        "End with the result and what you learned."
+      ],
+      "from": {
+        "source": "who",
+        "note": "Osler's values (Respect)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Osler serves very diverse communities. A patient who speaks little English seems worried, and you cannot tell what they need. What do you do?",
+      "tips": [
+        "Stay calm and kind. Use simple words, gestures or pictures to check urgent needs like pain or the washroom.",
+        "If the patient looks unwell, call for help right away.",
+        "Tell the RN, so the team can arrange an interpreter the way the hospital's policy says.",
+        "Do not guess about anything to do with their care.",
+        "Show respect for the patient's language and culture throughout."
+      ],
+      "from": {
+        "source": "who",
+        "note": "the diverse communities Osler serves"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Collaboration is one of Osler's values. Tell us about a time you worked with people in different roles to solve a problem.",
+      "tips": [
+        "Name the people involved and their roles.",
+        "Spend most of your answer on what you did, not on what the team did.",
+        "Explain how you shared information and asked for help.",
+        "End with the result and what you learned about working across roles."
+      ],
+      "from": {
+        "source": "who",
+        "note": "Osler's values (Collaboration)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Compassion is one of Osler's values. Tell us about a time you comforted someone who was scared or upset.",
+      "tips": [
+        "This can be a patient, a family member, a customer or a classmate.",
+        "Describe how you listened before you responded.",
+        "Show how you protected the person's privacy and dignity.",
+        "If the concern was beyond your role, say who you brought in.",
+        "End with how the person was doing afterwards."
+      ],
+      "from": {
+        "source": "who",
+        "note": "Osler's values (Compassion)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Service is one of Osler's values. Describe a time you went out of your way to help someone while staying within your role.",
+      "tips": [
+        "Pick a small, concrete act. It does not need to be dramatic.",
+        "Explain what you noticed that made you act.",
+        "Show that you stayed within your role and asked when you were unsure.",
+        "Share how the person responded."
+      ],
+      "from": {
+        "source": "who",
+        "note": "Osler's values (Service)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "On a busy shift, a patient tells you they feel faint, a family member asks you how long the wait will be, and a nurse asks you to restock a supply cart. What do you do first, and why?",
+      "tips": [
+        "Start with the patient who feels faint. Help them sit or lie down safely and call for the RN.",
+        "Tell the family member kindly that you will come back, or point them to someone who can help.",
+        "Let the nurse know the restocking will wait a few minutes and why.",
+        "Explain that you rank tasks by safety first, the same way the sickest patients are seen first."
+      ],
+      "from": {
+        "source": "emergency",
+        "note": "how Osler explains that the sickest patients are seen first"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Osler is a Best Practice Spotlight Organization that uses evidence-based guidelines. Tell us about a time you followed a procedure carefully even when a shortcut looked faster.",
+      "tips": [
+        "Name the procedure and the shortcut you were tempted to take.",
+        "Explain why the proper steps mattered for safety.",
+        "Say how you handled pressure from time or other people.",
+        "End with the result and how you apply this now."
+      ],
+      "from": {
+        "source": "who",
+        "note": "Osler's Best Practice Spotlight Organization designation"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Osler welcomes students from many health disciplines each year. How do you learn best in a busy hospital, and how would you use feedback from the nurses you work with?",
+      "tips": [
+        "Describe how you learn, such as watching first, asking questions and practising under supervision.",
+        "Give a short example of feedback you used well.",
+        "Show that you check your understanding before doing a task on your own.",
+        "Mention how you would learn a new unit's routines quickly."
+      ],
+      "from": {
+        "source": "education",
+        "note": "Osler's Education page (student placements)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient tells you they do not want your help with washing today. What do you do?",
+      "tips": [
+        "Respect their choice. Do not pressure them.",
+        "Ask kindly if something is wrong, such as pain, tiredness or wanting privacy.",
+        "Offer another time or another option if one is allowed.",
+        "Tell the RN, especially if the patient seems unwell or keeps refusing care."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct for nurses"
+      },
+      "free": false
+    }
+  ]
+}

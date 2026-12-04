@@ -1,0 +1,213 @@
+{
+  "id": "london-health-sciences-centre-hospital",
+  "scope": "hospital",
+  "hospitalId": "london-health-sciences-centre",
+  "title": "LHSC, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "lhsc-about",
+      "url": "https://www.lhsc.on.ca/about-lhsc",
+      "title": "About LHSC | LHSC",
+      "fetched_on": "2026-12-03",
+      "label": "the About LHSC page on lhsc.on.ca"
+    },
+    {
+      "id": "lhsc-values",
+      "url": "https://www.lhsc.on.ca/about-lhsc/vision-purpose-and-values",
+      "title": "Vision, Purpose and Values | LHSC",
+      "fetched_on": "2026-12-03",
+      "label": "LHSC's vision, purpose and values page"
+    },
+    {
+      "id": "lhsc-nursing",
+      "url": "https://www.lhsc.on.ca/nursing",
+      "title": "Welcome To Nursing At LHSC | LHSC",
+      "fetched_on": "2026-12-03",
+      "label": "the Nursing at LHSC page"
+    },
+    {
+      "id": "lhsc-programs",
+      "url": "https://www.lhsc.on.ca/programs-services",
+      "title": "Programs & Services | LHSC",
+      "fetched_on": "2026-12-03",
+      "label": "LHSC's Programs & Services page"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "LHSC is an acute-care teaching hospital that cares for adults and children across several sites. Why do you want to be an extern here?",
+      "tips": [
+        "Show that you know what kind of hospital LHSC is and who it serves.",
+        "Link your answer to what you hope to learn as an extern.",
+        "Mention an LHSC program that interests you, only if it is true for you.",
+        "Avoid a general answer that would fit any hospital."
+      ],
+      "from": {
+        "source": "lhsc-about",
+        "note": "About LHSC (an acute-care teaching hospital)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Curiosity is one of LHSC's values. Tell us about a time you asked a question or looked something up that changed how you helped someone.",
+      "tips": [
+        "Pick a moment where you did not just accept the first answer.",
+        "Explain how you found out more, such as asking a nurse, reading a policy or checking a trusted source.",
+        "Say what changed because of what you learned.",
+        "Show that you checked with the right person before changing anything in patient care."
+      ],
+      "from": {
+        "source": "lhsc-values",
+        "note": "LHSC's values (Curiosity)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "LHSC Nursing puts patient-centred care first. A patient refuses help with their morning wash and says they are too tired. What do you do?",
+      "tips": [
+        "Respect the patient's choice and ask what would help them.",
+        "Offer options, such as trying later or doing only part of the wash now.",
+        "Ask if the tiredness is new. A sudden change can be a sign the patient is getting worse.",
+        "Tell the RN about the refusal and anything new you noticed."
+      ],
+      "from": {
+        "source": "lhsc-nursing",
+        "note": "Nursing at LHSC (patient-centred care)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "Near the end of your shift, your RN asks you to help turn a patient, another patient asks you to call their family, and you have not yet recorded a set of vital signs you took. How do you order these?",
+      "tips": [
+        "If any vital sign was outside the normal range, tell the RN first.",
+        "Then help with the turn. It needs two people and protects the patient's skin.",
+        "Tell the patient when you can help with the call, or find someone who can.",
+        "Record your vital signs before you leave, and hand over anything not done.",
+        "Explain how teamwork and accountability shaped your order."
+      ],
+      "from": {
+        "source": "lhsc-values",
+        "note": "LHSC's values (Teamwork and Accountability)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Accountability is one of LHSC's values. Tell us about a time you followed through on something you said you would do, even when it would have been easier to let it slide.",
+      "tips": [
+        "Describe what you promised and who was counting on you.",
+        "Explain what made it hard to follow through.",
+        "Show the steps you took, including telling someone early if you needed help.",
+        "Share the result and what it showed you about being dependable."
+      ],
+      "from": {
+        "source": "lhsc-values",
+        "note": "LHSC's values (Accountability)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "LHSC has mental health care programs for adults and for children and teens. While you are helping a patient, they tell you they feel hopeless and do not see the point anymore. What do you do?",
+      "tips": [
+        "Take it seriously. Stay calm and listen without judging.",
+        "Do not promise to keep it a secret. Explain that you need to share it to keep them safe.",
+        "Tell the RN right away, and do not leave the patient alone if you are worried about their safety.",
+        "Follow the unit's safety process and let the team lead the next steps."
+      ],
+      "from": {
+        "source": "lhsc-programs",
+        "note": "LHSC Programs & Services (mental health care programs)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "LHSC commits to advancing truth and reconciliation. What does that mean to you as a future nurse, and how could you act on it in your daily work?",
+      "tips": [
+        "Show that you know the basics, such as the harm Indigenous peoples have faced in health care.",
+        "Give concrete actions, such as listening, asking about cultural or spiritual needs and including family as the patient wishes.",
+        "Mention bringing in the hospital's Indigenous health supports when they are available and the patient wants them.",
+        "Be honest about what you are still learning, and avoid stereotypes."
+      ],
+      "from": {
+        "source": "lhsc-values",
+        "note": "LHSC's Fundamental Commitments (truth and reconciliation)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "LHSC Nursing values lifelong learning and supports new nurses through preceptorship. Tell us about a time you learned from a preceptor or mentor. How did you use their teaching?",
+      "tips": [
+        "Name what they taught you, such as a skill, a habit or a way of talking with patients.",
+        "Show how you asked for feedback and acted on it.",
+        "Describe how you practised until you were confident, with supervision where needed.",
+        "Say how it shapes the way you work now."
+      ],
+      "from": {
+        "source": "lhsc-nursing",
+        "note": "Nursing at LHSC (lifelong learning and preceptorship)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "LHSC is home to a Regional Stroke Centre. You are helping a patient eat lunch when they suddenly have trouble speaking and one side of their face looks droopy. What do you do?",
+      "tips": [
+        "Treat it as an emergency. Call for help right away and use the unit's emergency process.",
+        "Stop feeding the patient, since they may not be able to swallow safely.",
+        "Note the time the signs started. The team needs it to plan care.",
+        "Stay with the patient and keep them safe until the RN or team arrives.",
+        "Tell the RN exactly what you saw and when."
+      ],
+      "from": {
+        "source": "lhsc-programs",
+        "note": "LHSC Programs & Services (Regional Stroke Centre)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "LHSC Nursing describes nurses as part of a collaborative practice team. Tell us about a time you disagreed with a team member. How did you work it out?",
+      "tips": [
+        "Pick a real disagreement about how to do something, not a personal conflict.",
+        "Show that you listened to their view before sharing yours.",
+        "Explain how you kept the patient or the shared goal at the centre.",
+        "Mention when you would bring in a charge nurse or instructor.",
+        "Share the outcome and how you worked together afterwards."
+      ],
+      "from": {
+        "source": "lhsc-nursing",
+        "note": "Nursing at LHSC (collaborative practice)"
+      },
+      "free": false
+    }
+  ]
+}

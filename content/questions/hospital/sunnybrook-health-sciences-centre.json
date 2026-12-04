@@ -1,0 +1,221 @@
+{
+  "id": "sunnybrook-health-sciences-centre-hospital",
+  "scope": "hospital",
+  "hospitalId": "sunnybrook-health-sciences-centre",
+  "title": "Sunnybrook, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "about",
+      "url": "https://sunnybrook.ca/about-sunnybrook/about-us/",
+      "title": "About Us - Sunnybrook Health Sciences Centre",
+      "fetched_on": "2026-12-03",
+      "label": "Sunnybrook's About Us page (mission, vision and values)"
+    },
+    {
+      "id": "careers",
+      "url": "https://sunnybrook.ca/join-our-team/",
+      "title": "Careers - Sunnybrook Health Sciences Centre",
+      "fetched_on": "2026-12-03",
+      "label": "Sunnybrook's careers page"
+    },
+    {
+      "id": "learning",
+      "url": "https://sunnybrook.ca/education-training/learning-at-sunnybrook/",
+      "title": "Learning at Sunnybrook - Sunnybrook Education & Training",
+      "fetched_on": "2026-12-03",
+      "label": "Sunnybrook's Learning at Sunnybrook page"
+    },
+    {
+      "id": "trauma",
+      "url": "https://sunnybrook.ca/programs/tory-trauma-program/",
+      "title": "Tory Trauma Program - Sunnybrook Health Sciences Centre",
+      "fetched_on": "2026-12-03",
+      "label": "Sunnybrook's Tory Trauma Program page"
+    },
+    {
+      "id": "home",
+      "url": "https://sunnybrook.ca/",
+      "title": "Sunnybrook Health Sciences Centre",
+      "fetched_on": "2026-12-03",
+      "label": "Sunnybrook's home page (care programs)"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Collaboration is one of Sunnybrook's values. Tell us about a time you worked with people in different roles to help someone.",
+      "tips": [
+        "Pick one clear example from a placement, a job, school or volunteering.",
+        "Name the roles involved and what each person brought.",
+        "Focus on your own part, such as sharing information or asking for help.",
+        "End with the result for the person you were helping."
+      ],
+      "from": {
+        "source": "about",
+        "note": "Sunnybrook's values (collaboration)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Accountability is one of Sunnybrook's values. Tell us about a time you made a mistake and owned it.",
+      "tips": [
+        "Choose a real mistake you can talk about calmly, ideally one where no one was harmed.",
+        "Say that you told the right person right away.",
+        "Do not blame others. Own your part clearly.",
+        "Explain what you changed so it would not happen again."
+      ],
+      "from": {
+        "source": "about",
+        "note": "Sunnybrook's values (accountability)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Sunnybrook is a teaching hospital affiliated with the University of Toronto. Why do you want to be an extern at Sunnybrook, and what do you hope to learn here?",
+      "tips": [
+        "Show you know Sunnybrook is an academic health sciences centre with many care programs.",
+        "Name one or two programs that interest you, such as trauma, cancer, rehabilitation or veterans care.",
+        "Say what you hope to learn in a teaching setting.",
+        "Connect the extern role to your goals as a future nurse."
+      ],
+      "from": {
+        "source": "careers",
+        "note": "Sunnybrook's careers page (academic health sciences centre)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Sunnybrook's Tory Trauma Program cares for people with serious injuries. You are helping on a trauma unit when a patient's family member, very upset, asks you what is going on with their loved one. What do you do?",
+      "tips": [
+        "Stay calm and kind. Acknowledge how hard this is for them.",
+        "Do not share health information or guess. That is not your role, and privacy rules apply.",
+        "Tell them you will get the nurse who can talk with them, and do it right away.",
+        "Offer simple comfort within your role, such as a quiet place to sit.",
+        "Tell the RN what the family member asked."
+      ],
+      "from": {
+        "source": "trauma",
+        "note": "Sunnybrook's Tory Trauma Program (trauma and critical care)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Respect is one of Sunnybrook's values. Tell us about a time you treated someone with respect even when the situation was tense.",
+      "tips": [
+        "Describe the tense situation briefly.",
+        "Explain how you stayed calm and listened.",
+        "Show how you protected the person's dignity and privacy.",
+        "End with how things turned out."
+      ],
+      "from": {
+        "source": "about",
+        "note": "Sunnybrook's values (respect)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Sunnybrook began as a hospital for Canadian veterans and still has a Veterans Program. An older veteran you are helping says they do not want to be rushed and wants to tell you about their day. You have other tasks waiting. What do you do?",
+      "tips": [
+        "Show respect and give the person your full attention for a moment.",
+        "Be honest about your other tasks and say when you will come back.",
+        "Keep your promise and come back when you said you would.",
+        "Tell the RN if the patient says anything that suggests pain, worry or a change.",
+        "Show that dignity and listening are part of good care."
+      ],
+      "from": {
+        "source": "about",
+        "note": "Sunnybrook's About Us page (its history caring for veterans)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "On a busy unit, a patient tells you they feel short of breath. At the same time, the RN asks you to restock gloves, and another patient asks for help opening a snack. What do you do first, and why?",
+      "tips": [
+        "Stay with the patient who is short of breath and use the call bell to get the RN now.",
+        "If the patient looks very unwell, use the hospital's emergency process.",
+        "Let the other patient know you will help soon, or ask a teammate.",
+        "Explain that you ranked the tasks by patient safety first.",
+        "Give the RN a short report: what the patient said, when it started and what you saw."
+      ],
+      "from": {
+        "source": "careers",
+        "note": "Sunnybrook's careers page (collaborative, patient-centred care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Excellence is one of Sunnybrook's values. Tell us about a time you held yourself to a high standard on a task that mattered.",
+      "tips": [
+        "Pick a task where doing it well mattered to someone's safety or comfort.",
+        "Explain the standard you set and why.",
+        "Describe what you did to get it right, such as asking questions or double-checking.",
+        "End with the result and what you learned."
+      ],
+      "from": {
+        "source": "about",
+        "note": "Sunnybrook's values (excellence)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "behavioural",
+      "format": "open",
+      "prompt": "Sunnybrook describes many kinds of learners, with student services and a simulation centre. How do you like to learn in a busy teaching hospital, and how do you look after yourself while you do?",
+      "tips": [
+        "Describe how you prepare, such as reading ahead and asking questions.",
+        "Explain how you practise new skills with supervision before doing them alone.",
+        "Mention a healthy habit that helps you manage stress.",
+        "Show that you know when to ask for help or support."
+      ],
+      "from": {
+        "source": "learning",
+        "note": "Sunnybrook's Learning at Sunnybrook page (learner support and simulation)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Sunnybrook has a St. John's Rehab Program. A patient in rehab is trying hard to do things alone, but you see them reach for something and lose their balance. What do you do?",
+      "tips": [
+        "Act right away to keep the patient safe and call for help using the call bell.",
+        "Do not lift the patient yourself if they fall. Stay with them and wait for the team.",
+        "Speak calmly and encourage their independence once they are safe.",
+        "Tell the RN exactly what you saw.",
+        "Follow the hospital's process for reporting a fall or near fall."
+      ],
+      "from": {
+        "source": "home",
+        "note": "Sunnybrook's care programs (St. John's Rehab Program)"
+      },
+      "free": false
+    }
+  ]
+}

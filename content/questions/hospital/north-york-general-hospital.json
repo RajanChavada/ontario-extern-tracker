@@ -1,0 +1,184 @@
+{
+  "id": "north-york-general-hospital-hospital",
+  "scope": "hospital",
+  "hospitalId": "north-york-general-hospital",
+  "title": "North York General, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "nygh-values",
+      "url": "https://www.nygh.on.ca/values/",
+      "title": "Values - North York General Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "North York General's values page on nygh.on.ca"
+    },
+    {
+      "id": "nygh-pcc",
+      "url": "https://www.nygh.on.ca/about-us/our-strategy/people-centred-care-strategy/",
+      "title": "People-Centred Care Strategy - North York General Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "North York General's People-Centred Care Strategy page"
+    },
+    {
+      "id": "nygh-nursing",
+      "url": "https://www.nygh.on.ca/careers-and-volunteers/career-opportunities/nursing-at-nygh/",
+      "title": "Nursing at NYGH - North York General Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "the Nursing at NYGH page on nygh.on.ca"
+    },
+    {
+      "id": "nygh-home",
+      "url": "https://www.nygh.on.ca/",
+      "title": "Here for life | North York General Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "the North York General homepage"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "North York General describes its values as I CARE: Integrity, Compassion, Acceptance, Respect and Excellence. Which value means the most to you, and how have you shown it?",
+      "tips": [
+        "Pick one value and say in your own words what it means to you.",
+        "Back it up with one short, real example from a placement, job or volunteering.",
+        "Connect the value to how you would act with patients and the team as an extern.",
+        "A small, specific example is better than a big, vague one."
+      ],
+      "from": { "source": "nygh-values", "note": "North York General's I CARE values" },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "North York General's values page says the way patients are made to feel stays with them long after they go home. Tell us about a time you made someone feel truly cared for.",
+      "tips": [
+        "Choose a moment with a patient, family member, client or customer.",
+        "Describe what you noticed about how the person was feeling.",
+        "Explain the small things you said or did, such as listening, using their name or explaining what was happening.",
+        "Share how they responded and what you learned about compassion."
+      ],
+      "from": { "source": "nygh-values", "note": "North York General's I CARE values (Compassion)" },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "North York General's People-Centred Care Strategy talks about seeing each person's values, beliefs and way of life. A patient tells you they will not eat the meal on their tray because of their beliefs. What do you do?",
+      "tips": [
+        "Listen without judging and thank the patient for telling you.",
+        "Do not pressure them to eat, and do not guess what they need.",
+        "Tell the RN soon so the team can arrange a meal that fits, the way the hospital does it.",
+        "Follow up so the patient is not left without food for long.",
+        "Keep the conversation private and respectful."
+      ],
+      "from": { "source": "nygh-pcc", "note": "North York General's People-Centred Care Strategy" },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are helping on a unit with many older patients. A patient who needs help to walk is trying to get out of bed alone, a family member at the desk asks how their father is doing, and a nurse asks you to restock a supply cart. What do you do first, and why?",
+      "tips": [
+        "Go to the patient trying to get up first. A fall is the biggest risk to safety.",
+        "Use the call bell or call out for help if the patient needs more support than you can safely give.",
+        "Tell the family member kindly that you will be right with them, and that the RN can answer questions about their father's condition.",
+        "Let the nurse know the restocking will wait a few minutes and why.",
+        "Tell the RN that the patient tried to get up alone."
+      ],
+      "from": { "source": "nygh-home", "note": "the North York General homepage (Seniors' Health Centre)" },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Acceptance is one of North York General's I CARE values. Tell us about a time you worked with or helped someone whose background or beliefs were different from yours.",
+      "tips": [
+        "Pick a real example and describe the person respectfully.",
+        "Show that you listened and asked what mattered to them instead of assuming.",
+        "Explain anything you changed in how you communicated or helped.",
+        "Say what the experience taught you about caring for people from many backgrounds."
+      ],
+      "from": { "source": "nygh-values", "note": "North York General's I CARE values (Acceptance)" },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Integrity is one of North York General's I CARE values. Tell us about a time you did the right thing even though no one would have known if you had not.",
+      "tips": [
+        "Choose a real example, such as owning a mistake, finishing a task properly or speaking up.",
+        "Explain why doing the right thing mattered to you.",
+        "Describe what you did and who you told.",
+        "End with the result and how it shapes the way you would work as an extern."
+      ],
+      "from": { "source": "nygh-values", "note": "North York General's I CARE values (Integrity)" },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "North York General's nursing page talks about nurses learning and working together with other professions. Tell us about a time you worked with people in different roles to help someone.",
+      "tips": [
+        "Name the roles involved, such as a nurse, a physiotherapist, a dietitian or a supervisor.",
+        "Explain your part and how you shared information with the others.",
+        "Show that you respected what each person knew.",
+        "End with how the person you were helping benefited."
+      ],
+      "from": { "source": "nygh-nursing", "note": "the Nursing at NYGH page (interprofessional collaboration)" },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "North York General's nursing page describes a care team of RNs and RPNs working together. A busy nurse asks you to do a task you have not been trained to do as an extern. What do you do?",
+      "tips": [
+        "Do not do the task. Safety comes before being helpful.",
+        "Tell the nurse politely that it is outside your role or training.",
+        "Offer help that is within your role, such as getting supplies or staying with the patient.",
+        "If you are unsure what your role allows, ask the RN in charge or your supervisor.",
+        "Saying no here protects the patient and you."
+      ],
+      "from": { "source": "nygh-nursing", "note": "the Nursing at NYGH page (the RN and RPN team)" },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Palliative care is one of the programs on North York General's homepage. You are helping a patient who is near the end of life, and their family at the bedside is very upset. What do you do?",
+      "tips": [
+        "Stay calm and speak gently. A quiet, kind presence can help.",
+        "Ask if there is anything you can do for their comfort, such as a chair, water or privacy.",
+        "Do not give medical information or guess what will happen. Bring the RN for those questions.",
+        "Tell the RN how the family is doing so the team can support them.",
+        "Respect the family's wishes, culture and privacy."
+      ],
+      "from": { "source": "nygh-home", "note": "the North York General homepage (Freeman Centre for the Advancement of Palliative Care)" },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Why do you want to be an extern at North York General? Connect your answer to something specific you know about the hospital, such as its teaching role, its programs or its People-Centred Care Strategy.",
+      "tips": [
+        "Name one or two specific things about the hospital, not general praise.",
+        "Link them to your own goals as a nursing student.",
+        "Say what you hope to learn and what you would bring to the team.",
+        "Keep it short and genuine."
+      ],
+      "from": { "source": "nygh-home", "note": "the North York General homepage (programs and teaching role)" },
+      "free": false
+    }
+  ]
+}
