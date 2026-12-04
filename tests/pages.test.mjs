@@ -1,7 +1,7 @@
 // The built pages: what a preview ships, how each page is put together, and what a main build leaves out.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSite, builtFiles } from './helpers/builds.mjs';
 import { tokenProblems } from '../scripts/site-pages.mjs';
@@ -181,9 +181,12 @@ test('red is a border and dot colour only, never a text colour (D-024)', () => {
   assert.match(css, /\.badge\.soon \{ border-color: var\(--red\); \}/);
 });
 
-test('analytics: the six pass events are allowed and carry nothing but "from"', () => {
+test('analytics: the web pass events are allowed and carry nothing but "from"; purchase_cancelled is the app\'s only', () => {
   const js = readFileSync(root + 'assets/analytics.js', 'utf8');
-  for (const name of contract.analytics.events) assert.match(js, new RegExp(`\\b${name}: \\[(?:'from')?\\]`), name);
+  // The web cannot tell a cancelled checkout from a slow webhook, so it never sends purchase_cancelled (R5).
+  for (const name of contract.analytics.events.filter((n) => n !== 'purchase_cancelled')) assert.match(js, new RegExp(`\\b${name}: \\[(?:'from')?\\]`), name);
+  assert.ok(contract.analytics.events.includes('purchase_cancelled'), 'the iPhone app still sends it');
+  for (const file of readdirSync(root + 'assets').filter((f) => f.endsWith('.js'))) assert.doesNotMatch(readFileSync(root + 'assets/' + file, 'utf8'), /'purchase_cancelled'/, `${file} sends purchase_cancelled`);
   for (const file of ['site.js', 'pass.js', 'signin.js', 'practice.js', 'email.js', 'questions.js', 'home.js', 'posting.js']) {
     const src = readFileSync(root + 'assets/' + file, 'utf8');
     assert.doesNotMatch(src, /track\([^)]*\b(email|address|code|token)\b/, `${file}: nothing personal goes to analytics`);

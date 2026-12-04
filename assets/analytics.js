@@ -57,7 +57,7 @@ const ALLOWED = {
   pass_viewed: ['from'],
   purchase_started: ['from'],
   purchase_completed: [],
-  purchase_cancelled: [],
+  // purchase_cancelled is the iPhone app's (StoreKit reports a real cancel). The web cannot tell one from a slow webhook.
   purchase_failed: [],
   purchase_restored: [],
 };

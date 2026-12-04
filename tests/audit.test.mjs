@@ -6,6 +6,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync, rmSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import vm from 'node:vm';
 import { buildSite, builtFiles } from './helpers/builds.mjs';
 import { viewRows, fill, dateLong } from '../assets/render.js';
 import { ZONES } from '../assets/analytics.js';
@@ -310,10 +311,83 @@ row('F52 heatmap: off by default; with the flag on it loads lazily, cookie-free,
 });
 
 row('F54 /privacy names every browser storage key; heatmap words only with the flag on', () => {
-  const keys = [...new Set(readdirSync(root + 'assets').filter((f) => f.endsWith('.js')).flatMap((f) => readFileSync(root + 'assets/' + f, 'utf8').match(/\be[it]_[a-z0-9_]+/g) || []))];
+  const keysIn = (files) => [...new Set(files.flatMap((f) => readFileSync(root + 'assets/' + f, 'utf8').match(/\be[it]_[a-z0-9_]+/g) || []))];
+  const js = readdirSync(root + 'assets').filter((f) => f.endsWith('.js'));
+  const keys = keysIn(js.filter((f) => f !== 'heatmap.js'));
   assert.ok(keys.includes('et_saved_v1') && keys.includes('et_practice_v1'), keys.join(', '));
   const text = plain(read('privacy.html'));
   assert.deepEqual(keys.filter((k) => !text.includes(k)), [], 'storage keys /privacy does not name');
   assert.doesNotMatch(text, /heatmap|posthog/i, 'no heatmap words without the flag');
-  assert.match(plain(read('privacy.html', heat)), /heatmap/i, 'the heatmap is named with the flag on');
+  const heatText = plain(read('privacy.html', heat));
+  assert.match(heatText, /heatmap/i, 'the heatmap is named with the flag on');
+  // heatmap.js ships only with the flag, so its keys are named only then
+  assert.deepEqual([...keys, ...keysIn(['heatmap.js'])].filter((k) => !heatText.includes(k)), [], 'storage keys the heatmap build does not name');
+});
+
+/** Runs the built heatmap.js with a stand-in browser. Returns the scripts it added and each posthog.init call. */
+function runHeatmap({ stored = null, dnt = 'unspecified', hostname = 'ontarioexterns.ca', button = null } = {}) {
+  const store = new Map(stored ? [['et_no_heatmap', stored]] : []);
+  const added = [];
+  const inits = [];
+  const window = { requestIdleCallback: (fn) => fn() };
+  vm.runInNewContext(read('assets/heatmap.js', heat), {
+    window, navigator: { doNotTrack: dnt }, location: { hostname },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
+    document: { getElementById: (id) => (id === 'heatmap-optout' ? button : null), createElement: () => ({}), head: { appendChild: (el) => added.push(el) } },
+  });
+  // JSON: objects made inside the vm have its prototypes, which deepEqual would count as a difference
+  for (const el of added) { window.posthog = { init: (key, options) => inits.push(JSON.parse(JSON.stringify({ key, options }))) }; el.onload(); }
+  return { added, inits, store };
+}
+
+row('R1 heatmap: PostHog collects heatmaps only (no autocapture, text and attributes masked, no recording, nothing stored)', () => {
+  const { added, inits } = runHeatmap();
+  assert.equal(added.length, 1, 'the home page loads PostHog once');
+  assert.match(added[0].src, /^https:\/\/us-assets\.i\.posthog\.com\/static\/array\.js$/);
+  assert.deepEqual(inits, [{ key: 'phc_audit_test', options: {
+    api_host: 'https://us.i.posthog.com', persistence: 'memory', capture_heatmaps: true, autocapture: false, rageclick: false,
+    capture_dead_clicks: false, mask_all_text: true, mask_all_element_attributes: true, disable_session_recording: true,
+  } }]);
+  assert.equal(runHeatmap({ dnt: '1' }).added.length, 0, 'Do Not Track');
+  assert.equal(runHeatmap({ hostname: 'extern.pages.dev' }).added.length, 0, 'off the real domain');
+});
+
+row('R2 heatmap opt-out: a button on /privacy (flag on only) sets et_no_heatmap, which stops the load; pressing again undoes it', () => {
+  assert.equal(runHeatmap({ stored: '1' }).added.length, 0, 'opted out: PostHog never loads');
+  const listeners = [];
+  const attrs = {};
+  const button = { hidden: true, setAttribute: (k, v) => { attrs[k] = v; }, addEventListener: (type, fn) => listeners.push(fn) };
+  const { added, store } = runHeatmap({ button });
+  assert.equal(added.length, 0, 'the page with the button never loads PostHog');
+  assert.equal(button.hidden, false, 'the script shows the button');
+  assert.equal(attrs['aria-pressed'], 'false');
+  listeners.forEach((fn) => fn());
+  assert.equal(store.get('et_no_heatmap'), '1', 'pressed: opted out');
+  assert.equal(attrs['aria-pressed'], 'true');
+  listeners.forEach((fn) => fn());
+  assert.equal(store.has('et_no_heatmap'), false, 'pressed again: heatmaps back on');
+  assert.equal(attrs['aria-pressed'], 'false');
+  const tag = read('privacy.html', heat).match(/<button\b[^>]*id="heatmap-optout"[^>]*>/)?.[0];
+  assert.ok(tag && /\shidden[\s>]/.test(tag), 'the button is in the page, hidden until heatmap.js shows it');
+  assert.match(read('privacy.html', heat), /<script type="module" src="\/assets\/heatmap\.js"><\/script>/, '/privacy loads heatmap.js to run it');
+  assert.doesNotMatch(read('privacy.html'), /heatmap-optout/, 'no button without the flag');
+  assert.match(plain(read('privacy.html', heat)), /PostHog your IP address/, 'says PostHog receives the IP address');
+});
+
+row('R3 /privacy: every analytics event is described, and nothing says stored values never reach Umami', () => {
+  const block = readFileSync(root + 'assets/analytics.js', 'utf8').match(/const ALLOWED = \{([\s\S]*?)\n\};/)[1];
+  const events = [...block.matchAll(/^\s*(\w+):/gm)].map((m) => m[1]);
+  // event -> the words on /privacy that describe it. A new event needs a line here and a sentence there.
+  const SAID = {
+    filter_used: 'use a filter on the list', posting_click: "open a hospital's posting or apply link", ui_click: 'which area a link or button was clicked in',
+    zone_view: 'when an area comes into view', zone_dwell: 'how long it stayed on screen', scroll_depth: 'how far down the page you scrolled',
+    rage_click: 'quick repeated clicks in one spot', signup_step: 'use a signup form', practice_step: 'step through a practice set',
+    saved_toggle: 'save a posting or mark it applied', calendar_add: 'add a closing date to your calendar', guide_click: 'open a guide',
+    return_visit_estimate: 'visited the site on an earlier day', pass_viewed: 'view the pass page', purchase_started: 'start, finish or fail a purchase',
+    purchase_completed: 'start, finish or fail a purchase', purchase_failed: 'start, finish or fail a purchase', purchase_restored: 'sign in to a pass you already have',
+  };
+  assert.deepEqual(events.filter((e) => !SAID[e]), [], 'events with no line in SAID');
+  const text = plain(read('privacy.html'));
+  assert.deepEqual(events.filter((e) => !text.includes(SAID[e])), [], 'events /privacy does not describe');
+  assert.doesNotMatch(text, /never (send|sent)[^.]*Umami|stay on your device/i, 'a claim the events contradict');
 });

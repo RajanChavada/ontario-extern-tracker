@@ -528,7 +528,7 @@ function legalPage(kind, { contract: c, flags, heatmap }) {
     const body = `<div class="w-page prose">
     <h1 class="w-h1">${esc(c.web.privacyTitle)}</h1>
     <p class="muted">Last updated ${esc(PRIVACY_UPDATED)}</p>
-    ${privacySections({ contract: c, flags, heatmap }).map(([h, ps]) => `<h2>${esc(h)}</h2>\n    ${ps.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}`).join('\n    ')}
+    ${privacySections({ contract: c, flags, heatmap }).map(([h, ps, extra = '']) => `<h2>${esc(h)}</h2>\n    ${ps.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}${extra}`).join('\n    ')}
   </div>`;
     return layout({ title: `${c.web.privacyTitle}: Extern Insider`, description: `${c.web.privacyTitle} for Extern Insider, the independent tracker of Ontario nursing extern postings.`, body, flags });
   }
