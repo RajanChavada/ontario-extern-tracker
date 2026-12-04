@@ -63,3 +63,19 @@ export function readEnv(env) {
     appleProductId: contract.pass.appleProductId,
   };
 }
+
+/**
+ * The mail settings, read by createMailer (server/ports/mailer.js) and never by a handler. Nothing here is logged.
+ * @param {Record<string, unknown>} env
+ */
+export function readMailEnv(env) {
+  const provider = text(env.MAIL_PROVIDER).toLowerCase() || 'resend';
+  return {
+    provider,
+    // Another provider reads its own key here.
+    apiKey: provider === 'resend' ? text(env.RESEND_API_KEY) : '',
+    from: text(env.MAIL_FROM) || 'Extern Insider <alerts@ontarioexterns.ca>',
+    replyTo: text(env.MAIL_REPLY_TO) || contract.brand.contactEmail,
+    mailingAddress: text(env.MAILING_ADDRESS),
+  };
+}

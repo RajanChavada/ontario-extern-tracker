@@ -1,8 +1,8 @@
 // The email list: sign up, confirm by emailed link, unsubscribe. Separate from accounts and from the pass.
 import { HttpError, json, readJson } from '../http.js';
 import { base64Url, keyedHash, normalizeEmail, tokenHash } from '../domain/auth.js';
-import { consentRecord, isoTime } from '../domain/consent.js';
-import { clientIp, limit } from '../steps.js';
+import { CONFIRM_LINK_DAYS, consentRecord, isoTime } from '../domain/consent.js';
+import { clientIp, limit, sendMail } from '../steps.js';
 
 /**
  * The token in every unsubscribe link for an address. It is a keyed hash of the address, not a stored
@@ -10,6 +10,17 @@ import { clientIp, limit } from '../steps.js';
  */
 export async function manageToken(email, config) {
   return base64Url(await keyedHash(config.authSecret, 'manage:' + email));
+}
+
+/**
+ * The two unsubscribe links every list email carries: the page a reader clicks, and the URL a mail app
+ * POSTs to for one-click unsubscribe (the List-Unsubscribe header). Both take the same token.
+ * @param {string} email
+ * @param {{ siteUrl: string, authSecret: string }} config
+ */
+export async function unsubscribeLinks(email, config) {
+  const token = await manageToken(email, config);
+  return { unsubscribeUrl: `${config.siteUrl}/email/unsubscribe?t=${token}`, oneClickUrl: `${config.siteUrl}/api/unsubscribe?t=${token}` };
 }
 
 /**
@@ -68,39 +79,50 @@ export async function signup(request, config, ports) {
     },
   ]);
   if (results[0].length > 0) {
-    await ports.mailer.send({
+    await sendMail(ports, {
       to: email,
       template: 'confirm-signup',
-      data: {
-        confirmUrl: `${config.siteUrl}/email/confirmed?t=${confirmToken}`,
-        unsubscribeUrl: `${config.siteUrl}/email/unsubscribe?t=${unsubscribeToken}`,
-      },
+      data: { confirmUrl: `${config.siteUrl}/email/confirmed?t=${confirmToken}`, ...await unsubscribeLinks(email, config) },
     });
   }
   return json(200, { ok: true });
 }
 
-/** POST /api/signup/confirm { token }. Only the emailed token confirms. Opening the same link twice is fine. */
+/**
+ * POST /api/signup/confirm { token }. Only the emailed token confirms, within CONFIRM_LINK_DAYS of the signup.
+ * Opening the same link again after confirming is fine. The first confirm sends one short welcome email.
+ */
 export async function confirmSignup(request, config, ports) {
   const body = await readJson(request);
   if (typeof body.token !== 'string' || body.token === '') throw new HttpError(400, 'invalid_token');
   const hash = await tokenHash(body.token);
-  const at = isoTime(ports.clock.now());
+  const now = ports.clock.now();
+  const at = isoTime(now);
+  const oldest = isoTime(now - CONFIRM_LINK_DAYS * 86400);
   const results = await ports.store.batch([
     {
       sql: `UPDATE consent_records SET confirmed_at = ?2
-            WHERE id = ?1 AND confirmed_at IS NULL AND withdrawn_at IS NULL
-              AND EXISTS (SELECT 1 FROM subscribers WHERE confirm_token_hash = ?1 AND status = 'pending')`,
-      params: [hash, at],
+            WHERE id = ?1 AND confirmed_at IS NULL AND withdrawn_at IS NULL AND granted_at > ?3
+              AND EXISTS (SELECT 1 FROM subscribers WHERE confirm_token_hash = ?1 AND status = 'pending')
+            RETURNING id`,
+      params: [hash, at, oldest],
     },
     {
       sql: `UPDATE subscribers SET status = 'confirmed', confirmed_at = COALESCE(confirmed_at, ?2)
-            WHERE confirm_token_hash = ?1 AND status IN ('pending', 'confirmed') RETURNING email`,
-      params: [hash, at],
+            WHERE confirm_token_hash = ?1
+              AND (status = 'confirmed' OR (status = 'pending' AND EXISTS (SELECT 1 FROM consent_records WHERE id = ?1 AND granted_at > ?3)))
+            RETURNING email`,
+      params: [hash, at, oldest],
     },
   ]);
   if (results[1].length === 0) throw new HttpError(400, 'invalid_token');
-  return json(200, { ok: true, email: results[1][0].email });
+  const email = results[1][0].email;
+  // Only the first confirm changed the consent record. A welcome that cannot be sent is logged, and the confirm stands.
+  if (results[0].length > 0) {
+    await sendMail(ports, { to: email, template: 'welcome', data: { trackerUrl: config.siteUrl, ...await unsubscribeLinks(email, config) } })
+      .catch(() => {});
+  }
+  return json(200, { ok: true, email });
 }
 
 /**

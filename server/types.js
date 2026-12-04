@@ -26,10 +26,10 @@
 /**
  * @typedef {Object} MailMessage
  * @property {string} to
- * @property {'confirm-signup'|'sign-in-code'|'roundup'} template
+ * @property {'confirm-signup'|'sign-in-code'|'welcome'|'roundup'} template
  * @property {Record<string, any>} data
  */
-/** @typedef {{ send(message: MailMessage): Promise<void> }} Mailer */
+/** @typedef {{ send(message: MailMessage): Promise<void> }} Mailer  rejects with a MailerError (server/ports/mailer.js) when nothing was sent */
 /** @typedef {{ subject: string, text: string, html: string, headers: Record<string, string> }} RenderedMail */
 
 /** @typedef {{ now(): number }} Clock  unix seconds */

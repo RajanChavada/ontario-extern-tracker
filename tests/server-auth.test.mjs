@@ -195,9 +195,9 @@ serverTest('the mailed message contains the code and no log line does', async ()
     await verify(h, wrongCodeFor(code));
     const done = await verify(h, code);
     await h.call('GET', '/api/entitlement', { cookie: done.cookie });
-    // Force the unexpected-error path too, which is the one place the router logs.
+    // Force a mail failure too, which is the one place this flow logs.
     h.ports.mailer.send = async () => { throw new Error(`could not mail ${code} to ${EMAIL}`); };
-    assert.equal((await requestCode(h)).status, 500);
+    assert.equal((await requestCode(h)).status, 503);
     await h.call('POST', '/api/auth/sign-out', { cookie: done.cookie, body: {} });
   });
   const message = h.mailer.messages.find((m) => m.template === 'sign-in-code');

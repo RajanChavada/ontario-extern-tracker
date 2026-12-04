@@ -3,6 +3,7 @@ import { HttpError, sessionToken } from './http.js';
 import { ipBucket, rateKey, tokenHash } from './domain/auth.js';
 import { appleExternalId, appleProblem } from './domain/appleEvents.js';
 import { SELECT_BY_ACCOUNT, SELECT_BY_PURCHASE, deviceHolds, hasPass, toEntitlement } from './domain/entitlement.js';
+import { MailerError } from './ports/mailer.js';
 
 /** The header the app uses to send Apple's signed transaction as proof of purchase. */
 export const APPLE_HEADER = 'X-EI-Apple-Transaction';
@@ -61,6 +62,19 @@ export async function resolveAccess(request, config, ports) {
     deviceOnly: !accountHolds && device?.holds === true,
     externalId: device?.externalId ?? null,
   };
+}
+
+/**
+ * Sends one email. When it cannot go out, the reply is 503 `email_not_sent`, so no page says an email is on its way.
+ * The log names the template and the reason code (for example mailer_not_configured), never the address or the data.
+ */
+export async function sendMail(ports, message) {
+  try {
+    await ports.mailer.send(message);
+  } catch (err) {
+    console.error(`mail not sent ${message.template} ${err instanceof MailerError ? err.message : err?.name ?? 'Error'}`);
+    throw new HttpError(503, 'email_not_sent');
+  }
 }
 
 /** The caller's IP as a rate-limit subject. Only ever used inside a keyed hash. */

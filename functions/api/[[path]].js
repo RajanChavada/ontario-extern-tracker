@@ -4,25 +4,18 @@ import { handleRequest } from '../../server/router.js';
 import { APPLE_ROOT_CA_G3 } from '../../server/ports/appleRoot.js';
 import { createAppleVerifier } from '../../server/ports/appleVerifier.js';
 import { d1Store } from '../../server/ports/d1Store.js';
+import { createMailer } from '../../server/ports/mailer.js';
 import { createStripe } from '../../server/ports/stripe.js';
 import { systemClock, systemRandom } from '../../server/ports/system.js';
 
 /**
- * No email provider is chosen yet, so this mailer sends nothing and says so by failing.
- * A route that needs to send mail answers 500 until a real mailer replaces it.
- * @type {import('../../server/types.js').Mailer}
+ * @param {Record<string, any>} env  the Pages bindings: the D1 database `DB` and the variables in .dev.vars.example.
+ *   With RESEND_API_KEY set, mail goes through Resend. Without it, a route that sends mail answers 503 email_not_sent.
  */
-export const unconfiguredMailer = {
-  async send() {
-    throw new Error('unconfiguredMailer: no email provider is set up, nothing was sent');
-  },
-};
-
-/** @param {Record<string, any>} env  the Pages bindings: the D1 database `DB` and the variables in .dev.vars.example */
 export function buildPorts(env) {
   return {
     store: d1Store(env.DB),
-    mailer: unconfiguredMailer,
+    mailer: createMailer(env, { fetch: (input, init) => fetch(input, init) }),
     clock: systemClock,
     random: systemRandom,
     stripe: createStripe({
