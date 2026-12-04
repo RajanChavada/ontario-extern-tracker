@@ -22,7 +22,8 @@ const root = new URL('../', import.meta.url).pathname;
 const C = JSON.parse(readFileSync(root + 'shared/contract.json', 'utf8'));
 const site = buildSite({ mode: 'launch' });
 const heat = buildSite({ mode: 'launch', extraEnv: { EI_HEATMAP: '1', POSTHOG_KEY: 'phc_audit_test' } });
-after(() => { for (const b of [site, heat]) rmSync(b.out, { recursive: true, force: true }); });
+const umami = buildSite({ mode: 'launch', extraEnv: { UMAMI_WEBSITE_ID: '00000000-0000-4000-8000-000000000000' } });
+after(() => { for (const b of [site, heat, umami]) rmSync(b.out, { recursive: true, force: true }); });
 assert.equal(site.code, 0, site.stderr);
 
 const read = (f, b = site) => readFileSync(join(b.out, f), 'utf8');
@@ -390,4 +391,24 @@ row('R3 /privacy: every analytics event is described, and nothing says stored va
   const text = plain(read('privacy.html'));
   assert.deepEqual(events.filter((e) => !text.includes(SAID[e])), [], 'events /privacy does not describe');
   assert.doesNotMatch(text, /never (send|sent)[^.]*Umami|stay on your device/i, 'a claim the events contradict');
+});
+
+row('R4 no page with a token in its address sends the query string to Umami or in the next referrer; others keep it (UTM)', () => {
+  assert.equal(umami.code, 0, umami.stderr);
+  // the pages our emails link to with ?t=<token>, read from the server code that writes the links
+  const server = readFileSync(root + 'server/handlers/signup.js', 'utf8');
+  const tokenPages = [...new Set([...server.matchAll(/siteUrl\}(\/[\w/-]+)\?t=/g)].map((m) => m[1]).filter((p) => !p.startsWith('/api/')))];
+  assert.deepEqual(tokenPages.sort(), ['/email/confirmed', '/email/unsubscribe']);
+  const tag = (f) => read(f, umami).match(/<script\b[^>]*data-website-id=[^>]*>/)?.[0] ?? '';
+  for (const path of tokenPages) {
+    assert.match(tag(`${path.slice(1)}.html`), /\sdata-exclude-search="true"/, `${path}: Umami gets no query string`);
+    assert.match(read(`${path.slice(1)}.html`, umami), /<meta name="referrer" content="no-referrer">/, `${path}: no referrer to the next page`);
+  }
+  for (const f of ['index.html', 'email.html', 'p/sunnybrook.html', 'pass.html']) {
+    assert.ok(tag(f), `${f}: the Umami tag`);
+    assert.doesNotMatch(tag(f), /exclude-search/, `${f}: keeps its query string`);
+  }
+  // 404.html has no static tag; analytics.js adds one there, without the query string
+  assert.equal(tag('404.html'), '');
+  assert.match(readFileSync(root + 'assets/analytics.js', 'utf8'), /s\.dataset\.excludeSearch = 'true'/);
 });

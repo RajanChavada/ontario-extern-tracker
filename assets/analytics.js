@@ -23,6 +23,8 @@ export function initAnalytics() {
   s.src = CONFIG.UMAMI_SRC;
   s.dataset.websiteId = CONFIG.UMAMI_WEBSITE_ID;
   s.dataset.doNotTrack = 'true';             // respect browser Do Not Track
+  // In a production build only 404.html gets here, and its address can be any mistyped link, a token included.
+  s.dataset.excludeSearch = 'true';
   if (CONFIG.UMAMI_DOMAINS) s.dataset.domains = CONFIG.UMAMI_DOMAINS; // only count on the real domain
   document.head.appendChild(s);
 }

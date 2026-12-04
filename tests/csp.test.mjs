@@ -100,6 +100,22 @@ test('_headers: the heatmap flag adds only the PostHog hosts, never on a preview
     .replace("script-src 'self' https://cloud.umami.is", '$& https://eu-assets.i.posthog.com')
     .replace("connect-src 'self' https://gateway.umami.is https://cloud.umami.is", '$& https://eu.i.posthog.com https://eu-assets.i.posthog.com')
     .replace("frame-ancestors 'none'", 'frame-ancestors https://eu.posthog.com'));
+  // R20: PostHog may frame only the pages that load the heatmap. Cloudflare applies the rules in order: a rule that
+  // matches sets its headers, a "! Name" line drops one set by an earlier rule, and a header set twice is joined.
+  const cspFor = (path) => {
+    let csp = null;
+    for (const [, pattern, body] of readFileSync(join(heat.out, '_headers'), 'utf8').matchAll(/^(\/\S*)\n((?: {2}.*\n?)*)/gm)) {
+      if (!new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`).test(path)) continue;
+      for (const line of body.split('\n')) {
+        if (line.trim() === '! Content-Security-Policy') csp = null;
+        const set = line.match(/^ {2}Content-Security-Policy: (.*)$/);
+        if (set) csp = csp ? `${csp}, ${set[1]}` : set[1];
+      }
+    }
+    return csp;
+  };
+  for (const path of ['/', '/p/sunnybrook', '/privacy', '/questions']) assert.match(cspFor(path), /frame-ancestors https:\/\/eu\.posthog\.com$/, path);
+  for (const path of ['/sign-in', '/pass', '/pass/active', '/email', '/email/confirmed', '/email/unsubscribe']) assert.equal(cspFor(path), PINNED_CSP, path);
   const js = readFileSync(join(heat.out, 'assets/heatmap.js'), 'utf8');
   for (const value of ['"phc_csp_test"', '"https://eu.i.posthog.com"', '"ontarioexterns.ca,www.ontarioexterns.ca"']) assert.ok(js.includes(value), `heatmap.js gets ${value}`);
   const preview = build({ mode: 'preview', extraEnv: HEAT });

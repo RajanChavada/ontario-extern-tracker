@@ -217,8 +217,12 @@ if (heatmap) {
 }
 
 // 5. Head tags: canonical, Open Graph, analytics tag, Search Console verification
-const umamiTag = umamiId
-  ? `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${umamiId}" data-domains="${umamiDomains}" data-do-not-track="true"></script>` : '';
+// The links in our emails open these pages with a sign-up token in ?t=. Umami never gets their query string, and
+// the next page's referrer never carries it either. Every other page keeps its query string (UTM tags).
+const TOKEN_PAGE = /^\/email\/(confirmed|unsubscribe)$/;
+const umamiTag = (path) => (umamiId
+  ? `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${umamiId}" data-domains="${umamiDomains}" data-do-not-track="true"${TOKEN_PAGE.test(path) ? ' data-exclude-search="true"' : ''}></script>` : '')
+  + (TOKEN_PAGE.test(path) ? '\n  <meta name="referrer" content="no-referrer">' : '');
 const gscTag = gsc ? `\n  <meta name="google-site-verification" content="${gsc}">` : '';
 // The share image (og.png, 1200x630): every page, the 404 page included.
 const ogImage = `<meta property="og:image" content="${site}/og.png">
@@ -227,8 +231,10 @@ const ogImage = `<meta property="og:image" content="${site}/og.png">
   <meta property="og:image:alt" content="The Extern Insider mascot beside the line: Nursing extern postings at Ontario hospitals, before they close.">
   <meta name="twitter:card" content="summary_large_image">`;
 writeFileSync(dist + '404.html', readFileSync(dist + '404.html', 'utf8').replace('<link rel="stylesheet"', `${ogImage}\n  <link rel="stylesheet"`));
-// Never on sign-in, the pass or the email pages: they hold an address or a payment step.
-const heatmapTag = (path) => (heatmap && !/^\/(sign-in|pass|email)(\/|$)/.test(path) ? '\n  <script type="module" src="/assets/heatmap.js"></script>' : '');
+// Never on sign-in, the pass or the email pages: they hold an address or a payment step. _headers (step 6) keeps
+// PostHog from framing them too.
+const HEATMAP_FREE = ['sign-in', 'pass', 'email'];
+const heatmapTag = (path) => (heatmap && !new RegExp(`^/(${HEATMAP_FREE.join('|')})(/|$)`).test(path) ? '\n  <script type="module" src="/assets/heatmap.js"></script>' : '');
 const pages = [
   { file: 'index.html', path: '/', lastmod: data.dataset_checked, type: 'website' },
   { ...GUIDE_PAGE, lastmod: guideModified, type: 'article' }, // Pages serves .html files at the extensionless URL (308 from .html)
@@ -253,7 +259,7 @@ for (const p of pages) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
   <meta property="og:url" content="${site}${p.path}">
-  ${ogImage}${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag}${heatmapTag(p.path)}`;
+  ${ogImage}${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag(p.path)}${heatmapTag(p.path)}`;
   html = html.replace('<link rel="stylesheet"', tags.trimStart() + '\n  <link rel="stylesheet"');
   // Link straight to the final URLs so clicks don't go through a redirect.
   html = html.replaceAll('href="what-is-a-clinical-extern-ontario.html"', 'href="/what-is-a-clinical-extern-ontario"').replaceAll('href="./"', 'href="/"');
@@ -268,22 +274,29 @@ ${pages.filter(p => !p.noindex).map(p => `  <url><loc>${site}${p.path}</loc><las
 </urlset>
 `);
 // With the heatmap on, PostHog's hosts are added, and its app may frame the site to draw the heatmap over it.
-const csp = [
+const policy = (heat) => [
   "default-src 'self'",
-  `script-src 'self' https://cloud.umami.is${heatmap ? ` ${posthogAssets}` : ''}`,
-  `connect-src 'self' https://gateway.umami.is https://cloud.umami.is${heatmap ? ` ${posthogHost} ${posthogAssets}` : ''}`,
+  `script-src 'self' https://cloud.umami.is${heat ? ` ${posthogAssets}` : ''}`,
+  `connect-src 'self' https://gateway.umami.is https://cloud.umami.is${heat ? ` ${posthogHost} ${posthogAssets}` : ''}`,
   "img-src 'self' data:",
   "style-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
-  `frame-ancestors ${heatmap ? posthogApp : "'none'"}`,
+  `frame-ancestors ${heat ? posthogApp : "'none'"}`,
 ].join('; ');
+// The pages that never load the heatmap keep the policy without it. Cloudflare applies rules in file order and
+// joins a header set twice, so each rule first drops the one from /* ("! Name").
+const heatmapFree = heatmap ? HEATMAP_FREE.flatMap((name) => [`/${name}`, `/${name}/*`]).map((path) => `
+${path}
+  ! Content-Security-Policy
+  Content-Security-Policy: ${policy(false)}
+`).join('') : '';
 writeFileSync(dist + '_headers', `/*
-  Content-Security-Policy: ${csp}
+  Content-Security-Policy: ${policy(heatmap)}
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
-
+${heatmapFree}
 # Only the real domain is indexed. The project's pages.dev address and its preview
 # deployments (<hash>.<project>.pages.dev) serve the same files, so they are noindex.
 https://:project.pages.dev/*
