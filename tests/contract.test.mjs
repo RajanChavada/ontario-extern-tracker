@@ -40,7 +40,7 @@ test('the postal address is filled in, with no placeholder text', () => {
   assert.ok(text(contract.address.postal));
 });
 
-test('the legal pages are marked as drafts with a boolean, and the draft banner says so', () => {
+test('the legal draft flag is a boolean, and the draft banner text still says DRAFT', () => {
   assert.equal(typeof contract.legal.draft, 'boolean');
   assert.match(contract.legal.draftBanner, /^DRAFT/);
 });

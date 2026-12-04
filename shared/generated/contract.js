@@ -17,7 +17,7 @@ export default {
   "pending": false
  },
  "legal": {
-  "draft": true,
+  "draft": false,
   "draftBanner": "DRAFT, owner and a lawyer must review"
  },
  "apple": {

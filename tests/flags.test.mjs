@@ -68,7 +68,7 @@ const LAUNCH = { mode: 'main', flags: ON };
 const only = (flag) => ({ mode: 'main', flags: { ...OFF, [flag]: true } });
 
 test('releaseProblems: a preview and a main build with the flags off are never stopped', () => {
-  assert.deepEqual([contract.address.pending, contract.legal.draft], [false, true], 'the address is filled in; the legal pages are still drafts');
+  assert.deepEqual([contract.address.pending, contract.legal.draft], [false, false], 'the address is filled in and the owner took the legal pages out of draft (4 Dec 2026)');
   assert.deepEqual(releaseProblems({ mode: 'preview', flags: ON }, contract, [{ id: 's', sample: true }]), []);
   assert.deepEqual(releaseProblems(MAIN, contract, []), []);
   assert.deepEqual(releaseProblems(LAUNCH, READY, [{ id: 'real' }]), []);
@@ -89,12 +89,13 @@ test('releaseProblems: signup on main needs the postal address, and the message 
 
 test('releaseProblems: any flag on main needs the legal pages out of draft', () => {
   for (const flag of ['pass', 'questions', 'signup']) {
-    const problems = releaseProblems(only(flag), { ...READY, legal: contract.legal });
+    const problems = releaseProblems(only(flag), { ...READY, legal: { ...contract.legal, draft: true } });
     assert.equal(problems.length, 1, flag);
     assert.match(problems[0], /privacy and terms pages are still drafts.*set legal\.draft to false in shared\/contract\.json/, flag);
   }
   assert.equal(releaseProblems(only('pass'), { ...READY, legal: undefined }).length, 1);
-  assert.equal(releaseProblems(LAUNCH, contract).length, 1, 'the legal pages only, now that the address is filled in');
+  assert.deepEqual(releaseProblems(LAUNCH, contract), [], 'the committed contract may launch');
+  assert.equal(releaseProblems(LAUNCH, { ...contract, legal: { ...contract.legal, draft: true } }).length, 1, 'a draft flag still stops it');
 });
 
 test('releaseProblems: a sample set in a main build is named, with or without flags', () => {
@@ -156,24 +157,14 @@ test('a preview build has the feed and the questions index, with the sample sets
   assert.deepEqual(extra.filter((f) => !/^(questions|email|pass|practice|privacy|terms|sign-in|guide)([./]|$)|^assets\/(site|email|pass|signin|practice|questions|guide)\.js$/.test(f)), []);
 });
 
-test('a main launch build of the committed contract still fails while the legal pages are drafts', () => {
+test('a main launch build of the committed contract succeeds now that the address is in and the legal pages are out of draft', () => {
   for (const options of [{ mode: 'launch' }, { mode: 'main', extraEnv: { EI_LAUNCH: '1' } }]) {
     const { out, code, stderr } = buildSite(options);
-    assert.equal(code, 1, JSON.stringify(options));
-    assert.match(stderr, /BUILD FAILED: the privacy and terms pages are still drafts.*set legal\.draft to false/);
-    assert.doesNotMatch(stderr, /postal address/);
-    assert.deepEqual(builtFiles(out), [], 'a stopped build writes nothing');
+    assert.equal(code, 0, `${JSON.stringify(options)} ${stderr}`);
+    assert.equal(existsSync(join(out, 'terms.html')), true);
+    assert.equal(read(out, 'terms.html').includes(contract.legal.draftBanner), false, 'no draft banner on the terms page');
     rmSync(out, { recursive: true, force: true });
   }
-});
-
-test('a main launch build with the address in still fails while the legal pages are drafts', () => {
-  const { out, code, stderr } = buildSite({ mode: 'launch', extraEnv: { ET_CONTRACT: join(tmp, 'address-only.json') } });
-  assert.equal(code, 1);
-  assert.match(stderr, /BUILD FAILED: the privacy and terms pages are still drafts.*set legal\.draft to false/);
-  assert.doesNotMatch(stderr, /postal address/);
-  assert.equal(existsSync(join(out, 'index.html')), false);
-  rmSync(out, { recursive: true, force: true });
 });
 
 test('a main build never contains a sample set, launched or not', () => {

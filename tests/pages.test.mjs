@@ -36,7 +36,7 @@ const PAGES = {
   'pass/active.html': [contract.pass.activeTitleWeb, webRefund, contract.pass.buttons.openQuestions, contract.email.roundupCheckbox],
   'sign-in.html': [contract.auth.signInTitleWeb, contract.web.signInCodeSent, contract.auth.signInOnlyEmail],
   'privacy.html': [contract.web.privacyTitle, 'Brampton, Ontario, Canada', contract.brand.contactEmail, 'Last updated'],
-  'terms.html': [contract.legal.draftBanner, webRefund],
+  'terms.html': [webRefund],
 };
 const FLAGGED = Object.keys(PAGES).filter((f) => !['index.html', 'p/sunnybrook.html', 'hospitals.html', 'privacy.html'].includes(f));
 
