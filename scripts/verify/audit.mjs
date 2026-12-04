@@ -274,6 +274,8 @@ try {
     for (const [path, link, r] of clicks) {
       await go(path);
       const got = since();
+      // F28 folds the rows that are not open into one closed "Not open right now" list at every width: open it as a reader would.
+      if (r.group === 'unconfirmed') await page.locator('details.notopen > summary').click();
       await page.locator(link).first().click();
       await page.waitForTimeout(200);
       const want = { name: 'posting_click', props: { hospital: r.h.id, posting: r.p.id, type: typeOf(r) } };

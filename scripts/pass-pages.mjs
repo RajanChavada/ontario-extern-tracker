@@ -5,7 +5,7 @@
 import { privacySections, PRIVACY_UPDATED } from './privacy-page.mjs';
 import { esc, layout, logo, marked, senderLine, signupForm } from './site-pages.mjs';
 import { fill, icon, smp, dateLong } from '../assets/render.js';
-import { questionCounts } from './questions.mjs';
+import { questionCounts, loadQuestionSets, setsForBuild, questionsIndex, loadGuide, guideOutline } from './questions.mjs';
 
 const anyFlag = (flags) => Object.values(flags).some(Boolean);
 const price = (c) => c.pass.priceDisplay;
@@ -22,16 +22,30 @@ const lockedLine = (locked) => locked.map((r) => `${r.count} ${COUNT_WORDS[r.cat
 const lockedTotal = (set) => sum(set.locked, (r) => r.count);
 const mergeLocked = (sets) => Object.keys(COUNT_WORDS).map((category) => ({ category, count: sum(sets, (s) => sum(s.locked.filter((r) => r.category === category), (r) => r.count)) })).filter((r) => r.count);
 
-/** The quiet card that says what stays free before it says what is paid. `from` names the place for analytics. */
+// ponytail: build-dist renders the home pass card and the posting cards without the build's counts or guide, so the
+// pass copy reads the same published sets and guide file the build reads. Hand them in if build-dist ever does.
+let numbers = null;
+/** What the pass opens: { sets, total, free, locked, freeEach, parts }, from the published sets and the guide. */
+const passNumbers = () => (numbers ??= { ...questionCounts(questionsIndex(setsForBuild(loadQuestionSets(), 'main')).sets), parts: guideOutline(loadGuide()).sections.length });
+/** "The pass opens all 138 locked questions ... the 9-part interview guide." Hidden in pages the iPhone app opened. */
+const opensAll = (c, cls = '') => { const n = passNumbers(); return `<p class="disc${cls}" data-pass-cta>${esc(fill(c.pass.opensAll, { locked: n.locked, n: n.parts }))}</p>`; };
+/** The posting card's pass button: white, because Apply or the follow form is the yellow one. */
+const unlockButton = (c, count, set = '') => `<a class="btn wrap" href="/pass?from=posting_card" data-pass-cta${set ? ` data-set="${esc(set)}"` : ''}>${esc(fill(c.pass.buttons.unlockPosting, { count, price: price(c) }))}</a>`;
+
+/**
+ * The quiet pass card: what the pass opens, counted from the data, then what stays free (`lead`).
+ * `from` names the place for analytics. The whole card is hidden in pages the iPhone app opened.
+ */
 export function passCard(c, lead, from, cls = '') {
   const B = c.pass.buttons;
-  return `<div class="w-card passcard passrow${cls}">
+  const n = passNumbers();
+  return `<div class="w-card passcard passrow${cls}" data-zone="pass" data-pass-cta>
       <div>
         <div class="row gap8 mb10"><span class="badge pass">${esc(c.web.passBadges.pass)}</span><span class="badge">${esc(c.web.passBadges.optional)}</span></div>
-        <h2>${esc(c.pass.title)}</h2>
-        <p data-price>${esc(lead)} ${esc(fill(c.pass.cardBody, { price: price(c) }))} <b>${esc(c.pass.cardKeep)}</b> ${esc(c.pass.cardTail)}</p>
+        <h2>${esc(fill(c.pass.cardTitle, { locked: n.locked }))}</h2>
+        <p data-price>${esc(fill(c.pass.cardCounts, { free: n.free, locked: n.locked, n: n.parts, price: price(c) }))} ${esc(lead)}</p>
       </div>
-      <div class="center"><a class="btn fit" href="/pass?from=${from}">${esc(B.see)}</a><a class="tlink" href="/sign-in">${esc(B.haveOne)}</a></div>
+      <div class="center"><a class="btn fit" href="/pass?from=${from}">${esc(B.seeInside)}</a><a class="tlink" href="/sign-in">${esc(B.haveOne)}</a></div>
     </div>`;
 }
 
@@ -101,7 +115,9 @@ function practiceCard(h, mine, { contract: c, questions, flags }, from) {
   const n = questionCounts(general);
   const own = mine.length ? (() => { const k = questionCounts(mine); return `<a class="btn mt14" href="/questions/${esc(h.id)}">${esc(fill(W.hospitalSetLine, { hospital: h.short_name, total: k.total, free: k.free }))}</a>`; })() : '';
   const list = general.length ? `<p class="disc mt14">${esc(fill(W.practiceFallbackBody, { sets: n.sets, free: n.free }))}</p>${generalList(general, c)}` : '';
-  return `<div class="w-card passcard" data-question-set="${esc(mine[0]?.id || '')}"><h3>${esc(W.practiceFallbackTitle)}</h3><p class="disc">${esc(c.questions.label)}</p>${own}${list}${flags.pass ? getPassButton(c, from, 'btn mt14') : ''}</div>`;
+  // "for this interview": the hospital's own locked questions, else the general sets'.
+  const pass = flags.pass ? `${opensAll(c, ' mt14')}${unlockButton(c, questionCounts(mine.length ? mine : general).locked)}` : '';
+  return `<div class="w-card passcard" data-zone="practice" data-question-set="${esc(mine[0]?.id || '')}"><h3>${esc(W.practiceFallbackTitle)}</h3><p class="disc">${esc(c.questions.label)}</p>${own}${list}${pass}</div>`;
 }
 
 /** The practice-questions card on a posting page: the full card for desktop and the short one for a phone. */
@@ -110,12 +126,12 @@ export function postingQuestionsCard(p, h, ctx) {
   const Q = c.questions;
   const W = c.web;
   const set = questions.sets.find((s) => s.scope === 'posting' && s.postingId === p.id);
-  if (!set) return practiceCard(h, questions.sets.filter((s) => s.hospitalId === h.id), ctx, 'posting_block');
+  if (!set) return practiceCard(h, questions.sets.filter((s) => s.hospitalId === h.id), ctx);
   const free = set.free.length;
   const locked = lockedTotal(set);
   const made = dateLong(set.generatedOn);
-  const pass = flags.pass ? getPassButton(c, 'posting_block', 'btn', set.id) : '';
-  return `<div class="w-card passcard qfull" data-question-set="${esc(set.id)}">
+  const pass = flags.pass ? `${opensAll(c, ' mt10')}${unlockButton(c, locked, set.id)}` : '';
+  return `<div class="w-card passcard qfull" data-zone="practice" data-question-set="${esc(set.id)}">
           <div class="between mb10"><h3>${esc(W.nav.questions)}</h3><span class="badge">${esc(fill(W.freeOf, { free, total: set.total }))}</span></div>
           <div class="plabel">${esc(Q.label)}<small>${esc(fill(W.generatedOn, { date: made }))} ${esc(fill(W.setSummaryPosting, { total: set.total, free, locked }))}</small></div>
           ${sourcesLine(set.sources, c, set.sample === true, ' mt10')}
@@ -128,15 +144,16 @@ export function postingQuestionsCard(p, h, ctx) {
           ${pass}
           <p class="tiny muted center mt10">${esc(c.pass.keepLine)} ${esc(c.pass.cardTail)} <a class="link" href="/questions/${esc(h.id)}">${esc(fill(W.allQuestionsFor, { hospital: h.short_name }))}</a></p>
         </div>
-        <div class="card passcard qmini">
+        <div class="card passcard qmini" data-zone="practice">
           <a class="qmini-top" href="/practice?set=${esc(set.id)}">
             <span class="between"><b class="rd qmini-title">${esc(Q.freeSample)} · ${free} of ${set.total}</b><span class="badge">${esc(Q.categories[set.free[0].category].type.toUpperCase())}</span></span>
             <span class="qmini-sub">${esc(Q.label)}<br>${esc(fill(W.sourcedPublic, { date: made }))}</span>
             <span class="qmini-q">${esc(set.free[0].prompt)}</span>
             <span class="link qmini-more">${esc(fill(W.seeAllFree, { free }))}</span>
           </a>
-          <a class="row qmini-lock" href="${flags.pass ? '/pass?from=locked_row' : `/questions/${esc(h.id)}`}"><span class="lk">${icon('lock')}</span><span class="t"><b>${esc(fill(W.moreWithPass, { count: locked, price: price(c) }))}</b><br>${esc(lockedLine(set.locked))}</span><span class="badge pass">${esc(W.passBadges.pass)}</span></a>
+          <a class="row qmini-lock" href="/questions/${esc(h.id)}"><span class="lk">${icon('lock')}</span><span class="t"><b>${esc(fill(W.lockedHere, { count: locked }))}</b><br>${esc(lockedLine(set.locked))}</span><span class="badge pass">${esc(W.passBadges.pass)}</span></a>
           ${generalOf(questions).length ? `<a class="link qmini-more" href="/questions#general-sets">${esc(fill(W.generalSetsLink, { sets: generalOf(questions).length }))}</a>` : ''}
+          ${pass}
         </div>`;
 }
 
@@ -220,10 +237,10 @@ const guideBlocks = (blocks) => blocks.map((b) => (b.list ? `<ul class="w-list">
 function guidePage({ contract: c, flags, guide }) {
   const W = c.web;
   const free = guide.sections.find((s) => s.blocks);
-  const body = `<div class="w-page" id="guide" data-state="loading">
+  const body = `<div class="w-page" id="guide" data-zone="guide" data-state="loading">
     <h1 class="w-h1">${esc(W.guidePageTitle)}</h1>
     <p class="notice mt12" id="guide-msg" role="status">${esc(W.guideLoading)}</p>
-    <p class="row gap12 mt12" id="guide-locked" hidden><a class="btn primary fit" href="/pass?from=guide">${esc(fill(c.pass.buttons.seeWeb, { price: price(c) }))}</a><a class="btn fit" href="/sign-in?next=/guide">${esc(W.nav.signIn)}</a></p>
+    <p class="row gap12 mt12" id="guide-locked" hidden><a class="btn primary fit" href="/pass?from=guide_locked">${esc(fill(c.pass.buttons.seeWeb, { price: price(c) }))}</a><a class="btn fit" href="/sign-in?next=/guide">${esc(W.nav.signIn)}</a></p>
     <div id="guide-outline">
       <ol class="w-list guide-toc mt16">${guide.sections.map((s) => `<li><span>${esc(s.heading)}</span> <span class="badge${s.blocks ? ' new' : ''}">${esc(s.blocks ? W.guideFreeBadge : W.guideLockedPart)}</span></li>`).join('')}</ol>
       <h2 class="grp-h" id="guide-free">${esc(free.heading)}</h2>${guideBlocks(free.blocks)}
@@ -309,18 +326,20 @@ function lookInside(c, questions, guide, n) {
           <p>${esc(fill(W.lookInsideCounts, { sets: n.sets, total: n.total, n: guide.sections.length, free: n.free }))}</p>
           ${sample ? `<div class="lab"><span>${esc(W.lookInsideQuestion)}</span></div><div class="fqs">${freeRow(sample.q, sample.s, c)}</div><p class="disc">${esc(c.questions.label)}</p>` : ''}
           <div class="lab"><span>${esc(W.lookInsideGuide)}</span></div>
-          <ol class="w-list guide-toc">${guide.sections.map((s) => `<li>${esc(s.heading)}</li>`).join('')}</ol>
+          <ol class="w-list guide-toc">${guide.sections.map((s) => `<li>${s.blocks ? `<a class="tlink" href="/guide#guide-free">${esc(s.heading)}</a> <span class="badge new">${esc(W.guideFreeBadge)}</span>` : esc(s.heading)}</li>`).join('')}</ol>
         </div>`;
 }
 
 function passPage({ contract: c, flags, questions, guide }) {
   const W = c.web;
   const n = questionCounts(questions.sets);
+  const real = questions.sets.filter((s) => s.sample !== true); // the counts leave sample sets out, so this line does too
   const trust = questions.generated_on ? `<p class="tiny muted mt10">${esc(fill(W.passTrust, { date: dateLong(questions.generated_on) }))}</p>` : '';
-  const body = `<div class="w-page" id="pass-page">
-    <div class="row gap8 mb12"><span class="badge pass">${esc(W.passBadges.pass)}</span><span class="badge">${esc(W.passBadges.oneTime)}</span></div>
-    <h1 class="w-h1">${marked(c.pass.webTitle, c.pass.keepLine)}</h1>
-    <p class="lede" data-price>${esc(fill(c.pass.webLede, { price: price(c) }))}</p>
+  const body = `<div class="w-page" id="pass-page" data-zone="pass">
+    <div class="row gap8 mb12"><span class="badge pass">${esc(W.passBadges.pass)}</span></div>
+    <h1 class="w-h1">${marked(c.pass.outcomeTitle, 'ready.')}</h1>
+    <p class="lede">${esc(fill(c.pass.ledeCounts, { free: n.free, locked: n.locked, sets: n.sets, n: guide.sections.length }))}</p>
+    <p class="small muted pass-locked">${esc(fill(W.passLockedBy, { text: lockedLine(mergeLocked(real)) }))}</p>
     <p class="notice mb16" id="pass-msg" role="status" hidden></p>
     <div class="w-grid">
       <div>
@@ -328,7 +347,7 @@ function passPage({ contract: c, flags, questions, guide }) {
         ${lookInside(c, questions, guide, n)}
         ${cantAndFree(c, false)}
       </div>
-      <form class="w-card passcard" id="buy-form" data-price novalidate>
+      <form class="w-card passcard" id="buy-form" data-zone="buy" data-price novalidate>
         <p class="small muted">${esc(c.pass.priceLabel)}</p>
         <div class="rd price-amt">${esc(price(c))}</div>
         <p class="mb16"><b>${esc(c.pass.keepLine)}</b> ${esc(W.passPriceLine)}</p>
@@ -336,7 +355,8 @@ function passPage({ contract: c, flags, questions, guide }) {
         <label class="field" for="pass-email">${esc(W.passEmailLabel)}</label>
         <input class="input lg" id="pass-email" name="email" type="email" autocomplete="email" required placeholder="${esc(c.email.placeholder)}">
         <button class="btn primary mt16" type="submit" id="buy">${esc(fill(c.pass.buttons.buyWeb, { price: price(c) }))}</button>
-        <p class="tiny muted mt12">${esc(W.passStripeNote)}</p>
+        <p class="small next-step mt12">${esc(W.passNextStep)}</p>
+        <p class="tiny muted mt6">${esc(W.passStripeNote)}</p>
         <p class="tiny muted mt10 sepline"><span data-refund>${esc(refundLine(c))}</span> <a class="link" href="/terms">${esc(W.termsLink)}</a> · <a class="link" href="/privacy">${esc(W.privacyLink)}</a></p>
         ${placesLine(c, 'mt14')}
         <p class="center mt6"><a class="tlink" href="/sign-in">${esc(c.pass.buttons.haveOne)}</a></p>
@@ -417,15 +437,18 @@ function signInPage({ contract: c, flags }) {
 
 // ---------------------------------------------------------------- the email list
 const sentBy = (c) => `${esc(c.web.sentBy)} ${senderLine(c)}. ${esc(c.web.notSentByHospital)} <a class="link" href="/email">${esc(c.email.consentPageTitle)}</a>`;
+const whatYoullGet = (W) => `<ul class="w-list">${W.whatYoullGet.map((t) => `<li>${icon('check', 's')}<span>${esc(t)}</span></li>`).join('')}</ul>`;
 
 function emailPage({ contract: c, flags }) {
   const E = c.email;
   const text = (t) => esc(fill(t, { postal: c.address.postal, contactEmail: c.brand.contactEmail }));
   const [last, ...firstFour] = [...E.consentPageCards].reverse();
-  // The signup form comes first, so the "Email alerts" link lands on it. The explainer follows.
-  const body = `<div class="w-page">
+  // The signup form comes first, so the "Email alerts" link lands on it. What you get, then the explainer.
+  const body = `<div class="w-page" data-zone="email">
     <h1 class="w-h1">${esc(E.cardTitle)}</h1>
     ${signupForm(c, 'web-email')}
+    <h2 class="grp-h mt20">${esc(c.web.whatYoullGetTitle)}</h2>
+    ${whatYoullGet(c.web)}
     <h2 class="grp-h mt20">${esc(E.consentPageTitle)}</h2>
     <p class="lede tight">${esc(E.consentPageIntro)}</p>
     <div class="grid2 g20">${firstFour.reverse().map((card) => `<div class="w-card"><h3>${esc(card.title)}</h3><p>${text(card.body)}</p></div>`).join('')}</div>
@@ -443,7 +466,7 @@ function emailPage({ contract: c, flags }) {
 function emailSentPage({ contract: c, flags }) {
   const E = c.email;
   const W = c.web;
-  const body = `<div class="w-page sent fill">
+  const body = `<div class="w-page sent fill" data-zone="email">
     <div class="hero-c">
       ${logo(88)}
       <h1>${marked(E.sentTitleWeb, 'your inbox.')}</h1>
@@ -464,7 +487,7 @@ function emailSentPage({ contract: c, flags }) {
 function emailConfirmedPage({ contract: c, flags }) {
   const E = c.email;
   const W = c.web;
-  const body = `<div class="w-page" id="confirm" data-state="pending">
+  const body = `<div class="w-page" id="confirm" data-zone="email" data-state="pending">
     <div class="w-grid mid">
       <div>
         ${logo(96, 'logo confirm-logo')}
@@ -475,11 +498,11 @@ function emailConfirmedPage({ contract: c, flags }) {
       </div>
       <div class="w-card">
         <h3>${esc(W.whatYoullGetTitle)}</h3>
-        <ul class="w-list">${W.whatYoullGet.map((t) => `<li>${icon('check', 's')}<span>${esc(t)}</span></li>`).join('')}</ul>
+        ${whatYoullGet(W)}
         <p class="small muted mt12">${sentBy(c)}</p>
       </div>
     </div>
-    ${flags.pass ? passCard(c, c.pass.cardLeadConfirmed, 'home_card', ' after-grid') : ''}
+    ${flags.pass ? passCard(c, c.pass.cardLeadConfirmed, 'email_confirmed', ' after-grid') : ''}
   </div>`;
   return layout({ title: E.confirmedTitle, description: E.consentText, nav: 'email', body, scripts: ['email.js'], flags, noindex: true });
 }

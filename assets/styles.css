@@ -511,7 +511,59 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 
 
 /* ===== B: home, posting, pass, signup (agent B only) ===== */
-
+/* A filter chip with nothing to show is disabled. */
+.chip[disabled] { color: var(--muted); border-color: var(--line); background: var(--paper); cursor: default; }
+/* "New since your last visit" (home.js). */
+.since-line { font-weight: 700; margin: 6px 0 8px; }
+.badge.since { background: var(--tint); }
+.mrow .badge.since { margin-top: 3px; }
+/* Save and Applied: this browser only. */
+.marks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mark { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--navy); border-radius: 12px; background: #fff; font-size: 14.5px; font-weight: 700; }
+.mark[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.mark[aria-pressed="true"]::before { content: "\2713"; }
+.w-table .marks { gap: 6px; margin-top: 8px; }
+.w-table .mark { min-height: 30px; padding: 0 10px; border-radius: 10px; font-size: 12.5px; }
+/* "Not open right now": the closed and unconfirmed postings in one fold, one line per note. */
+.notopen > summary { display: list-item; min-height: 44px; padding: 10px 2px; cursor: pointer; }
+.notopen td.note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notopen-alert { margin: 10px 2px 4px; font-size: 14px; }
+/* Signup forms with a title, the apply panel and the follow form on a closed posting. */
+.signup-h { display: block; font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.apply-panel, .pfollow { margin: 12px 0; padding: 14px; background: var(--tint); border: 1.5px solid var(--navy); border-radius: 16px; }
+.apply-practice { margin-top: 10px; font-size: 15px; }
+.apply-row > td { padding-top: 0; }
+.pfollow { order: 1; }
+.prelated { order: 5; margin-top: 18px; }
+.prelated .tlink, .guide-toc .tlink { padding-left: 0; }
+/* The posting card's long pass button wraps inside its border. */
+.btn.wrap { height: auto; min-height: 54px; padding: 8px 16px; text-align: center; }
+@media (max-width: 860px) {
+  /* On a phone these forms stack: the email field gets the full width, the button goes under it. */
+  .pfollow .w-form, .apply-panel .w-form { flex-wrap: wrap; }
+  .pfollow .w-form .input, .apply-panel .w-form .input { flex-basis: 100%; }
+  .pfollow .w-form .btn, .apply-panel .w-form .btn { flex-grow: 1; }
+}
+/* /pass: the buy box comes right under the lede on a phone. */
+.pass-locked { margin: -6px 0 14px; }
+.next-step { font-weight: 700; }
+#buy-form { order: -1; margin-bottom: 16px; }
+@media (min-width: 861px) {
+  /* The first open posting starts on the first screen at 1280x800. */
+  .w-hero { padding-top: 32px; padding-bottom: 28px; }
+  .w-hero .lead { margin-bottom: 18px; }
+  .end-signup { margin-top: 40px; padding: 24px 32px; background: var(--tint); border: 1.5px solid var(--navy); border-radius: 18px; box-shadow: 0 3px 0 var(--navy); }
+  .notopen { margin-top: 10px; }
+  .w-table .mark { min-height: 32px; }
+  .apply-panel, .pfollow { padding: 18px 20px; }
+  /* Posting page: the left column stacks, the practice card spans it, and no gap opens under a tall card. */
+  .pgrid { grid-template-rows: repeat(4, auto) 1fr; row-gap: 0; }
+  .pgrid > * { grid-column: 1; }
+  .pgrid > .qside { grid-column: 2; grid-row: 1 / -1; }
+  .pfollow { margin-top: 18px; }
+  .prelated { margin-top: 26px; }
+  #buy-form { order: 0; margin-bottom: 0; }
+}
 /* ===== end B ===== */
 
 

@@ -5,6 +5,7 @@ import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSite, builtFiles } from './helpers/builds.mjs';
 import { tokenProblems } from '../scripts/site-pages.mjs';
+import { SURFACES } from '../server/domain/consent.js';
 
 const root = new URL('../', import.meta.url).pathname;
 const contract = JSON.parse(readFileSync(root + 'shared/contract.json', 'utf8'));
@@ -21,7 +22,7 @@ const webRefund = contract.pass.webRefundText.replace('{contactEmail}', contract
 
 // architecture 10.1: page, and the words that must be on it
 const PAGES = {
-  'index.html': ['before they close.', contract.web.openingsTitle, contract.email.buttons.web, contract.pass.title, contract.pass.buttons.see],
+  'index.html': ['before they close.', contract.web.openingsTitle, contract.email.buttons.web, contract.pass.title, contract.pass.buttons.seeInside],
   'p/sunnybrook.html': ['Last checked', contract.feed.labels.finalWord, contract.questions.label, contract.questions.sourcedFromLead],
   'hospitals.html': ['hospitals we check'],
   'email.html': [contract.email.cardTitle, contract.email.consentPageTitle, contract.email.unsubscribeButton, contract.address.postal],
@@ -84,7 +85,8 @@ test('every page: header, nav, main, footer, one h1, no inline style or script, 
     assert.doesNotMatch(html, /<style[\s>]/, `${file}: no style element`);
     for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) assert.ok(/\ssrc="\/assets\/[a-z]+\.js"/.test(tag) || tag.includes('type="application/ld+json"'), `${file}: inline script ${tag}`);
     assert.doesNotMatch(html, /\son[a-z]+="/, `${file}: no inline event handler`);
-    for (const [tag] of html.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
+    // A hidden input is not a control (and may not carry a label), so it is left out.
+    for (const [tag] of html.matchAll(/<(input|select|textarea)\b(?![^>]*\stype="hidden")[^>]*>/g)) {
       const id = (tag.match(/\sid="([^"]+)"/) || [])[1];
       assert.ok(/\saria-label="[^"]+"/.test(tag) || (id && html.includes(`for="${id}"`)), `${file}: no label for ${tag}`);
     }
@@ -93,20 +95,21 @@ test('every page: header, nav, main, footer, one h1, no inline style or script, 
 });
 
 test('signup forms: no checkbox, and the sender, purpose, unsubscribe, contact and postal address follow each one', () => {
-  let forms = 0;
+  const forms = new Map(); // page -> the surfaces of its forms, in page order
   for (const file of htmlFiles(preview)) {
     const html = read(preview, file);
     for (const m of html.matchAll(/<form\b[^>]*data-signup="([a-z-]+)"[\s\S]*?<\/form>/g)) {
-      forms += 1;
+      forms.set(file, [...(forms.get(file) || []), m[1]]);
       assert.doesNotMatch(m[0], /type="checkbox"/, `${file}: a signup form has a checkbox`);
-      assert.ok(['web-home', 'web-mobile', 'web-email'].includes(m[1]), m[1]);
+      assert.ok(m[1].startsWith('web-') && SURFACES.includes(m[1]), `${file}: ${m[1]} is not a surface the server records`);
       const after = plain(html.slice(m.index + m[0].length, m.index + m[0].length + 1500));
       for (const need of [contract.email.consentText, 'Unsubscribe any time', contract.brand.sender, contract.address.postal, contract.brand.contactEmail, contract.web.privacyLink]) {
         assert.ok(after.includes(need), `${file} (${m[1]}): "${need}" does not follow the form`);
       }
     }
   }
-  assert.equal(forms, 3, 'the home page has the desktop form and the phone form, and /email has one at the top');
+  assert.deepEqual(forms.get('index.html'), ['web-home', 'web-mobile', 'web-home-end', 'web-after-apply'], 'the home page: the desktop form, the phone form, the form after the list and the apply panel');
+  assert.deepEqual(forms.get('email.html'), ['web-email'], '/email has one at the top');
 });
 
 test('the roundup checkbox is on /pass/active (after paying), starts empty, and no page ticks a box for the reader', () => {

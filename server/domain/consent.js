@@ -3,7 +3,7 @@ import { contract } from '../contract.js';
 
 /** The forms that can sign someone up. A consent record names the one that was used. */
 export const SURFACES = [
-  'web-home', 'web-mobile', 'web-email', 'web-pass-checkbox',
+  'web-home', 'web-mobile', 'web-email', 'web-pass-checkbox', 'web-posting', 'web-after-apply', 'web-guide', 'web-home-end',
   'ios-first-open', 'ios-priming', 'ios-alerts-off', 'ios-add-email-checkbox',
 ];
 
