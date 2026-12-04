@@ -102,11 +102,11 @@ const FOLLOWS = `SELECT f.email, f.hospital_id FROM follows f JOIN roundup_sends
 /**
  * One firing. Returns counts only.
  * @param {{ store: import('../../server/types.js').Store, mailer: import('../../server/types.js').Mailer, fetch: typeof fetch,
- *   now: number, siteUrl: string, authSecret: string, maxSends: number, dryRun?: boolean, sleep?: (ms: number) => Promise<void> }} options
+ *   now: number, siteUrl: string, authSecret: string, maxSends: number, dryRun?: boolean, sleep?: (ms: number) => Promise<void>,
+ *   cadence?: 'daily'|'weekly', follow?: boolean }} options
  *   `maxSends` caps sends per firing (Workers limit outside requests per run); a later firing the same morning finishes the run.
  *   `cadence` (ROUNDUP_DAILY): 'daily' is today's run for daily readers, 'weekly' the week's run for everyone else.
  *   Without it, the week's run for every reader. `follow` (FOLLOW_HOSPITAL) puts each reader's followed hospitals first.
- * @param {{ cadence?: 'daily'|'weekly', follow?: boolean }} flags
  */
 export async function runRoundup({ store, mailer, fetch, now, siteUrl, authSecret, maxSends, dryRun = false, sleep = wait, cadence, follow = false }) {
   const runKey = cadence === 'daily' ? dayOf(now) : weekOf(now);
