@@ -144,7 +144,7 @@ for (const file of [GUIDE_PAGE.file, '404.html']) writeFileSync(dist + file, fil
 const guideHtml = readFileSync(dist + GUIDE_PAGE.file, 'utf8');
 const guideModified = (guideHtml.match(/<meta name="dcterms\.modified" content="(\d{4}-\d{2}-\d{2})">/) || [])[1];
 if (!guideModified) fail(`${GUIDE_PAGE.file} needs <meta name="dcterms.modified" content="YYYY-MM-DD">`);
-const standaloneGuides = [{ title: 'What is a clinical extern in Ontario? Extern vs placement vs NGG', description: 'How Ontario nursing externships work, how they differ from placements and the NGG, when hospitals recruit, and typical criteria.', href: GUIDE_PAGE.path, date: guideModified }];
+const standaloneGuides = [{ title: 'What is an extern in a hospital? Clinical externs in Ontario', description: 'What an extern is, what Ontario clinical externs do on a shift, pay on open postings, whether the job is permanent, year rules, and extern vs intern vs placement vs NGG.', href: GUIDE_PAGE.path, date: guideModified }];
 mkdirSync(dist + 'guides', { recursive: true });
 const generated = [];
 for (const p of posts) {

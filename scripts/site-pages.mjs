@@ -446,7 +446,7 @@ Data: last full check ${data.dataset_checked}. ${data.entries.length} listings a
 
 ## Main pages
 - [Ontario extern postings: what's open, closing dates and criteria](${site}/): the tracker, with per-listing status, closing date, the date of the last check and a link to the hospital's own posting
-- [What is a clinical extern in Ontario?](${site}/what-is-a-clinical-extern-ontario): extern vs clinical placement vs Nursing Graduate Guarantee, recruiting windows, typical requirements
+- [What is an extern in a hospital? Clinical externs in Ontario](${site}/what-is-a-clinical-extern-ontario): what externs do on a shift, pay on open postings, whether the job is permanent, year rules, recruiting windows, and extern vs intern vs clinical placement vs Nursing Graduate Guarantee
 - [Extern Insider for iPhone](${site}/app): the free iPhone tracker of Ontario nursing extern postings, with an optional CA$9.99 one-time pass for practice questions and an interview guide${practice}
 - [Guides](${site}${GUIDES_PATH}): short sourced answers for nursing students
 
