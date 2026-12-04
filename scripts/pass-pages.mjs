@@ -30,7 +30,7 @@ const passNumbers = () => (numbers ??= { ...questionCounts(questionsIndex(setsFo
 /** "The pass opens all 138 locked questions ... the 9-part interview guide." Hidden in pages the iPhone app opened. */
 const opensAll = (c, cls = '') => { const n = passNumbers(); return `<p class="disc${cls}" data-pass-cta>${esc(fill(c.pass.opensAll, { locked: n.locked, n: n.parts }))}</p>`; };
 /** The posting card's pass button: white, because Apply or the follow form is the yellow one. */
-const unlockButton = (c, count, set = '') => `<a class="btn" href="/pass?from=posting_card" data-pass-cta${set ? ` data-set="${esc(set)}"` : ''}>${esc(fill(c.pass.buttons.unlockPosting, { count, price: price(c) }))}</a>`;
+const unlockButton = (c, count, set = '') => `<a class="btn wrap" href="/pass?from=posting_card" data-pass-cta${set ? ` data-set="${esc(set)}"` : ''}>${esc(fill(c.pass.buttons.unlockPosting, { count, price: price(c) }))}</a>`;
 
 /**
  * The quiet pass card: what the pass opens, counted from the data, then what stays free (`lead`).
@@ -69,7 +69,7 @@ function practiceCard(h, mine, { contract: c, questions, flags }, from) {
   const list = general.length ? `<p class="disc mt14">${esc(fill(W.practiceFallbackBody, { sets: n.sets, free: n.free }))}</p>${generalList(general, c)}` : '';
   // "for this interview": the hospital's own locked questions, else the general sets'.
   const pass = flags.pass ? `${opensAll(c, ' mt14')}${unlockButton(c, questionCounts(mine.length ? mine : general).locked)}` : '';
-  return `<div class="w-card passcard pcard" data-zone="practice" data-question-set="${esc(mine[0]?.id || '')}"><h3>${esc(W.practiceFallbackTitle)}</h3><p class="disc">${esc(c.questions.label)}</p>${own}${list}${pass}</div>`;
+  return `<div class="w-card passcard" data-zone="practice" data-question-set="${esc(mine[0]?.id || '')}"><h3>${esc(W.practiceFallbackTitle)}</h3><p class="disc">${esc(c.questions.label)}</p>${own}${list}${pass}</div>`;
 }
 
 /** The practice-questions card on a posting page: the full card for desktop and the short one for a phone. */
@@ -83,7 +83,7 @@ export function postingQuestionsCard(p, h, ctx) {
   const locked = lockedTotal(set);
   const made = dateLong(set.generatedOn);
   const pass = flags.pass ? `${opensAll(c, ' mt10')}${unlockButton(c, locked, set.id)}` : '';
-  return `<div class="w-card passcard qfull pcard" data-zone="practice" data-question-set="${esc(set.id)}">
+  return `<div class="w-card passcard qfull" data-zone="practice" data-question-set="${esc(set.id)}">
           <div class="between mb10"><h3>${esc(W.nav.questions)}</h3><span class="badge">${esc(fill(W.freeOf, { free, total: set.total }))}</span></div>
           <div class="plabel">${esc(Q.label)}<small>${esc(fill(W.generatedOn, { date: made }))} ${esc(fill(W.setSummaryPosting, { total: set.total, free, locked }))}</small></div>
           ${sourcesLine(set.sources, c, set.sample === true, ' mt10')}
@@ -96,7 +96,7 @@ export function postingQuestionsCard(p, h, ctx) {
           ${pass}
           <p class="tiny muted center mt10">${esc(c.pass.keepLine)} ${esc(c.pass.cardTail)} <a class="link" href="/questions/${esc(h.id)}">${esc(fill(W.allQuestionsFor, { hospital: h.short_name }))}</a></p>
         </div>
-        <div class="card passcard qmini pcard" data-zone="practice">
+        <div class="card passcard qmini" data-zone="practice">
           <a class="qmini-top" href="/practice?set=${esc(set.id)}">
             <span class="between"><b class="rd qmini-title">${esc(Q.freeSample)} · ${free} of ${set.total}</b><span class="badge">${esc(Q.categories[set.free[0].category].type.toUpperCase())}</span></span>
             <span class="qmini-sub">${esc(Q.label)}<br>${esc(fill(W.sourcedPublic, { date: made }))}</span>

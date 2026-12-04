@@ -482,8 +482,16 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .apply-row > td { padding-top: 0; }
 .pfollow { order: 1; }
 .prelated { order: 5; margin-top: 18px; }
-/* /pass: the buy box comes right under the lede on a phone. */
 .prelated .tlink, .guide-toc .tlink { padding-left: 0; }
+/* The posting card's long pass button wraps inside its border. */
+.btn.wrap { height: auto; min-height: 54px; padding: 8px 16px; text-align: center; }
+@media (max-width: 860px) {
+  /* On a phone these forms stack: the email field gets the full width, the button goes under it. */
+  .pfollow .w-form, .apply-panel .w-form { flex-wrap: wrap; }
+  .pfollow .w-form .input, .apply-panel .w-form .input { flex-basis: 100%; }
+  .pfollow .w-form .btn, .apply-panel .w-form .btn { flex-grow: 1; }
+}
+/* /pass: the buy box comes right under the lede on a phone. */
 .pass-locked { margin: -6px 0 14px; }
 .next-step { font-weight: 700; }
 #buy-form { order: -1; margin-bottom: 16px; }
