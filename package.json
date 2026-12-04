@@ -1,1 +1,1 @@
-{"type":"module","private":true,"scripts":{"test":"node --test --test-reporter=spec tests/*.test.mjs"},"devDependencies":{"puppeteer-core":"^24.43.1"}}
+{"type":"module","private":true,"scripts":{"test":"node --test --test-reporter=spec tests/*.test.mjs","audit":"node scripts/verify/audit.mjs"},"devDependencies":{"puppeteer-core":"^24.43.1"}}
