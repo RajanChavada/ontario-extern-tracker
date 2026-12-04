@@ -88,8 +88,9 @@ const dist = (opt('--out') ? new URL(opt('--out').replace(/\/?$/, '/'), 'file://
 rmSync(dist, { recursive: true, force: true });
 const PUBLIC = [
   'index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg',
+  'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'og.png',
   'assets/appmode.js', 'assets/home.js', 'assets/posting.js', 'assets/render.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/styles.css',
-  'assets/brand/logo.png',
+  'assets/brand/logo.png', 'assets/brand/logo-84.png',
   ...readdirSync(root + 'assets/app').filter(f => f.endsWith('.webp')).map(f => 'assets/app/' + f),
   // Browser modules for the flagged features. A build with the flag off does not ship them.
   ...(build.flags.pass || build.flags.signup ? ['assets/site.js'] : []),
@@ -199,6 +200,13 @@ export const CONFIG = {
 const umamiTag = umamiId
   ? `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${umamiId}" data-domains="${umamiDomains}" data-do-not-track="true"></script>` : '';
 const gscTag = gsc ? `\n  <meta name="google-site-verification" content="${gsc}">` : '';
+// The share image (og.png, 1200x630): every page, the 404 page included.
+const ogImage = `<meta property="og:image" content="${site}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Extern Insider mascot beside the line: Nursing extern postings at Ontario hospitals, before they close.">
+  <meta name="twitter:card" content="summary_large_image">`;
+writeFileSync(dist + '404.html', readFileSync(dist + '404.html', 'utf8').replace('<link rel="stylesheet"', `${ogImage}\n  <link rel="stylesheet"`));
 const pages = [
   { file: 'index.html', path: '/', lastmod: data.dataset_checked, type: 'website' },
   { ...GUIDE_PAGE, lastmod: guideModified, type: 'article' }, // Pages serves .html files at the extensionless URL (308 from .html)
@@ -223,7 +231,7 @@ for (const p of pages) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
   <meta property="og:url" content="${site}${p.path}">
-  <meta name="twitter:card" content="summary">${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag}`;
+  ${ogImage}${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag}`;
   html = html.replace('<link rel="stylesheet"', tags.trimStart() + '\n  <link rel="stylesheet"');
   // Link straight to the final URLs so clicks don't go through a redirect.
   html = html.replaceAll('href="what-is-a-clinical-extern-ontario.html"', 'href="/what-is-a-clinical-extern-ontario"').replaceAll('href="./"', 'href="/"');

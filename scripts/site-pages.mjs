@@ -170,7 +170,8 @@ const anyFlag = (flags) => Object.values(flags || {}).some(Boolean);
 export const senderLine = (c) => `${esc(c.brand.sender)}, ${esc(c.address.postal)} · ${esc(c.brand.contactEmail)}`;
 /** Wraps one phrase of a title in <mark>, the yellow highlight. */
 export const marked = (text, phrase) => esc(text).replace(esc(phrase), `<mark>${esc(phrase)}</mark>`);
-export const logo = (size, cls = 'logo') => `<img class="${cls}" src="/assets/brand/logo.png" alt="" width="${size}" height="${size}">`;
+// The header draws the logo at 28 to 42px, so it gets an 84px copy (6 KB, not the 66 KB original).
+export const logo = (size, cls = 'logo') => `<img class="${cls}" src="/assets/brand/${size <= 42 ? 'logo-84' : 'logo'}.png" alt="" width="${size}" height="${size}">`;
 
 const NAV = [['openings', '/', null], ['hospitals', '/hospitals', null], ['questions', '/questions', 'questions'], ['pass', '/pass', 'pass'], ['email', '/email', 'signup'], ['signIn', '/sign-in', 'pass']];
 const navLinks = (nav, flags, cls = '') => NAV.filter(([, , flag]) => !flag || flags[flag])
@@ -222,7 +223,10 @@ export function layout({ title, description, nav = '', body, scripts = [], flags
   <meta name="theme-color" content="${SITE.contract.tokens.paper}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/assets/styles.css">
   ${scriptTags([baseScript(flags), ...scripts])}${head ? '\n  ' + head : ''}
 </head>
