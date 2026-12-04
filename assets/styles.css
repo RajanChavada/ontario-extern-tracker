@@ -490,7 +490,7 @@ body { max-width: 1280px; min-height: 100vh; margin: 0 auto; }
 /* A folded section shows a chevron that turns when it opens. */
 summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 6px 4px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 6px 4px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 120ms ease; }
 details[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
 
 /* Phones: the /email form stacks, so the address field keeps its width. A wide table breaks long words. */
@@ -500,6 +500,21 @@ details[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg)
 }
 .article :is(th, td) { overflow-wrap: anywhere; }
 
+/* Motion: short, CSS only, nothing on the postings data. The yellow button lifts on hover and presses down on its
+   flat shadow; white buttons and chips take the tint. Rows take the tint at once, without a transition. */
+.btn, .chip, .input { transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease; }
+.btn.primary:not([disabled]):hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--navy); }
+.btn.primary:not([disabled]):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+.btn:not(.primary, [disabled]):hover, .chip:not(.on):hover, .mrow:hover, .peek-row:hover, .w-table tbody tr:hover td { background-color: var(--tint); }
+.input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--yellow); }
+/* The hero highlight sweeps in once. assets/mascot.js blinks the mascot's eyes. */
+@keyframes sweep { from { background-size: 0 100%; } }
+.w-hero h1 mark { background-size: 100% 100%; background-repeat: no-repeat; animation: sweep 700ms cubic-bezier(.3, .7, .3, 1) 250ms both; }
+.mascot .eye { transform-box: fill-box; transform-origin: center; }
+/* Reduced motion: no animation and no transition anywhere, whichever section declared it. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
 /* ===== end C ===== */
 
 

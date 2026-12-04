@@ -90,7 +90,7 @@ const PUBLIC = [
   'index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg',
   'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'og.png',
   'assets/appmode.js', 'assets/home.js', 'assets/posting.js', 'assets/render.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/styles.css',
-  'assets/brand/logo.png', 'assets/brand/logo-84.png',
+  'assets/mascot.js', 'assets/brand/logo.png', 'assets/brand/logo-84.png',
   ...readdirSync(root + 'assets/app').filter(f => f.endsWith('.webp')).map(f => 'assets/app/' + f),
   // Browser modules for the flagged features. A build with the flag off does not ship them.
   ...(build.flags.pass || build.flags.signup ? ['assets/site.js'] : []),

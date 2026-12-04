@@ -172,6 +172,12 @@ export const senderLine = (c) => `${esc(c.brand.sender)}, ${esc(c.address.postal
 export const marked = (text, phrase) => esc(text).replace(esc(phrase), `<mark>${esc(phrase)}</mark>`);
 // The header draws the logo at 28 to 42px, so it gets an 84px copy (6 KB, not the 66 KB original).
 export const logo = (size, cls = 'logo') => `<img class="${cls}" src="/assets/brand/${size <= 42 ? 'logo-84' : 'logo'}.png" alt="" width="${size}" height="${size}">`;
+const eye = (id, cx, cy) => {
+  const shape = `cx="${cx}" cy="${cy}" rx="12" ry="15.5" transform="rotate(-4 ${cx} ${cy})"`;
+  return `<g class="eye"><clipPath id="${id}"><ellipse ${shape}/></clipPath><ellipse ${shape} fill="#FFF"/><g clip-path="url(#${id})"><g class="pupil"><circle cx="${cx + 3.5}" cy="${cy - 4.5}" r="6.3" fill="#14213D"/><circle cx="${cx + 5.6}" cy="${cy - 6.9}" r="1.9" fill="#FFF"/></g></g><ellipse ${shape} fill="none" stroke="#14213D" stroke-width="4.6"/></g>`;
+};
+/** The logo drawn inline, so assets/mascot.js can blink its eyes and move its pupils. Decorative, like the image. */
+export const mascot = (size) => `<svg class="logo mascot" data-mascot viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" focusable="false"><defs><path id="mascot-body" d="M48.5 6A11.7 11.7 0 0 1 66.7 10.2A11.7 11.7 0 0 1 81.3 21.8A11.7 11.7 0 0 1 89.4 38.7A11.7 11.7 0 0 1 89.4 57.3A11.7 11.7 0 0 1 81.3 74.2A11.7 11.7 0 0 1 66.7 85.8A11.7 11.7 0 0 1 48.5 90A11.7 11.7 0 0 1 30.3 85.8A11.7 11.7 0 0 1 15.7 74.2A11.7 11.7 0 0 1 7.6 57.3A11.7 11.7 0 0 1 7.6 38.7A11.7 11.7 0 0 1 15.7 21.8A11.7 11.7 0 0 1 30.3 10.2A11.7 11.7 0 0 1 48.5 6Z"/></defs><use href="#mascot-body" x="3.5" y="4.5" fill="#14213D" stroke="#FBFAF7" stroke-width="3"/><use href="#mascot-body" fill="#FFD60A" stroke="#FBFAF7" stroke-width="3"/>${eye('mascot-l', 35.5, 50)}${eye('mascot-r', 62.5, 47.5)}</svg>`;
 
 const NAV = [['openings', '/', null], ['hospitals', '/hospitals', null], ['questions', '/questions', 'questions'], ['pass', '/pass', 'pass'], ['email', '/email', 'signup'], ['signIn', '/sign-in', 'pass']];
 const navLinks = (nav, flags, cls = '') => NAV.filter(([, , flag]) => !flag || flags[flag])
@@ -377,7 +383,7 @@ export function renderHomeMain({ feed, today, contract: c, flags, passCard = '',
       <p class="lead d-only">${esc(c.brand.heroLead)}</p>
       ${flags.signup ? signupForm(c, 'web-home') : ''}
     </div>
-    <div class="w-peek" id="peek">${logo(150)}${homePeek(feed, today, c)}</div>
+    <div class="w-peek" id="peek">${mascot(150)}${homePeek(feed, today, c)}</div>
   </div>
   <div class="w-sec">
     <div id="results" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide, flags, between: flags.signup ? signupForm(c, 'web-mobile') : '' })}
