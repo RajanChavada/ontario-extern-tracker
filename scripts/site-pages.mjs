@@ -7,7 +7,7 @@
 // Every entry a post uses must be listed in its front matter `facts`. Unknown entries or fields fail the build.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { status, formatDate, daysBetween, openSummary, countHospitals } from '../assets/logic.js';
-import { fill, icon, smp, homeLists, homePeek, checkLine, postingMain, viewRows, stampParts, checkedShort, monthDay } from '../assets/render.js';
+import { fill, icon, smp, homeLists, homePeek, checkLine, postingMain, postingWhen, viewRows, stampParts, checkedShort, monthDay } from '../assets/render.js';
 
 export const GUIDES_PATH = '/guides'; // hub URL; posts are GUIDES_PATH/<slug>. Change here only, before anything is indexed.
 export const ORG_NAME = 'Extern Insider';
@@ -291,10 +291,11 @@ export function renderPost(post, data, today, site) {
     ] },
     faqNode(url, faqs),
   ]);
-  return layout({ title: post.title, description: post.description, head: ld, body: `<article class="article">
+  return layout({ title: post.title, description: post.description, head: ld, body: `<article class="article" data-zone="article">
   ${crumbs}
   <h1>${esc(post.title)}</h1>
   <p class="answer"><strong>Short answer:</strong> ${answer}</p>
+  ${guideSignup()}
   <p class="src">Published ${longDate(post.date_published)}${post.date_modified !== post.date_published ? `, updated ${longDate(post.date_modified)}` : ''}. Hospital facts last checked ${longDate(checked)} on each hospital's own page (linked below). Not affiliated with any hospital or Ontario Health.</p>
   ${stale ? `<p class="notice">Some details here were last checked more than ${data.stale_after_days ?? 7} days ago. Confirm on the hospital's own posting before applying.</p>` : ''}
   <a class="btn cta" href="/">See which extern postings are open now →</a>
@@ -317,14 +318,18 @@ export function renderHub(posts, extraGuides, site) {
     { '@type': 'CollectionPage', '@id': `${url}#page`, url, name: 'Guides for Ontario nursing externs', isPartOf: { '@id': `${site}/#website` },
       hasPart: items.map((i) => ({ '@type': 'Article', headline: i.title, url: `${site}${i.href}`, dateModified: i.date })) },
   ]);
-  return layout({ title: 'Guides for Ontario nursing externs: pay, talent pools, deadlines', description: 'Short, sourced answers about nursing externships at Ontario hospitals: what externs are, talent pools vs real vacancies, closing dates and criteria. Facts come from hospitals\' own pages.', head: ld, body: `<article class="article">
+  return layout({ title: 'Guides for Ontario nursing externs: pay, talent pools, deadlines', description: 'Short, sourced answers about nursing externships at Ontario hospitals: what externs are, talent pools vs real vacancies, closing dates and criteria. Facts come from hospitals\' own pages.', head: ld, body: `<article class="article" data-zone="article">
   <p class="crumbs"><a href="/">${ORG_NAME}</a></p>
   <h1>Guides for Ontario nursing externs</h1>
   <p>Short answers to the questions students ask about extern postings. Every fact links to the hospital's own page and shows when we checked it.</p>
+  ${guideSignup()}
   <ul class="guide-list">${items.map((i) => `<li><a href="${esc(i.href)}"><strong>${esc(i.title)}</strong></a><br><span class="src">${esc(i.description)} Updated ${longDate(i.date)}.</span></li>`).join('')}</ul>
   <a class="btn cta" href="/">See which extern postings are open now →</a>
 </article>` });
 }
+
+/** The signup form on a guide page, under the short answer (flag signup). */
+const guideSignup = () => (SITE.flags.signup ? signupForm(SITE.contract, 'web-guide', { title: SITE.contract.email.cardTitle }) : '');
 
 // ---------------------------------------------------------------- home page, rendered at build time
 /** The same headline the page script writes, so crawlers and no-JS readers get it too. */
@@ -339,34 +344,48 @@ export function staticIntro(data, today) {
   return { standfirst, dateline };
 }
 
-/** A signup form. Pressing the button is the consent, so there is no checkbox. The sender line sits under it. */
-export function signupForm(c, surface) {
+/**
+ * A signup form. Pressing the button is the consent, so there is no checkbox. The sender line sits under it.
+ * options: title (a visible label above the form), follow (a hospital id, sent as "follow"; the server ignores it
+ * until following a hospital ships), primary (false: a white button, where another yellow one shares the screen).
+ */
+export function signupForm(c, surface, { title = '', follow = '', primary = true } = {}) {
   const id = `email-${surface}`;
   const input = (cls) => `<input class="input${cls}" id="${id}" name="email" type="email" autocomplete="email" required placeholder="${esc(c.email.placeholder)}">`;
   const casl = `${esc(c.email.consentText)} ${senderLine(c)} · <a class="link" href="/privacy">${esc(c.web.privacyLink)}</a>`;
   const msg = '<p class="msg" data-signup-msg role="alert" hidden></p>';
   if (surface === 'web-mobile') {
-    return `<div class="box m-signup m-only" id="signup"><label class="row" for="${id}">${icon('mail', 's')}${esc(c.web.signupTitleMobile)}</label><form class="row gap8" data-signup="${surface}" novalidate>${input('')}<button class="btn sm primary" type="submit">${esc(c.email.buttons.webMobile)}</button></form>${msg}<p class="tiny muted mt6" data-casl>${casl}</p></div>`;
+    return `<div class="box m-signup m-only" id="signup" data-zone="signup"><label class="row" for="${id}">${icon('mail', 's')}${esc(c.web.signupTitleMobile)}</label><form class="row gap8" data-signup="${surface}" novalidate>${input('')}<button class="btn sm primary" type="submit">${esc(c.email.buttons.webMobile)}</button></form>${msg}<p class="tiny muted mt6" data-casl>${casl}</p></div>`;
   }
   // The home hero's form is for the desktop layout (a phone gets web-mobile). Any other form shows at every width.
-  return `<div${surface === 'web-home' ? ' class="d-only"' : ' class="signup-any"'}><form class="w-form" data-signup="${surface}" novalidate><label class="sr" for="${id}">${esc(c.web.emailLabel)}</label>${input('')}<button class="btn primary" type="submit">${icon('mail')}${esc(c.email.buttons.web)}</button></form>${msg}<p class="casl" data-casl>${casl}</p></div>`;
+  const label = `<label class="${title ? 'signup-h rd' : 'sr'}" for="${id}">${esc(title || c.web.emailLabel)}</label>`;
+  const hidden = follow ? `<input type="hidden" name="follow" value="${esc(follow)}">` : '';
+  return `<div${surface === 'web-home' ? ' class="d-only"' : ' class="signup-any"'} data-zone="signup">${title ? label : ''}<form class="w-form" data-signup="${surface}" novalidate>${title ? '' : label}${hidden}${input('')}<button class="btn${primary ? ' primary' : ''}" type="submit">${icon('mail')}${esc(c.email.buttons.web)}</button></form>${msg}<p class="casl" data-casl>${casl}</p></div>`;
 }
 
 /** "Try free practice questions": above the pass card, so free practice comes before the paid pitch. counts from questionCounts(). */
 export function practiceBlock(c, counts) {
   const W = c.web;
-  return `<div class="w-card passrow practice-block">
+  return `<div class="w-card passrow practice-block" data-zone="practice">
       <div><h2>${esc(W.homePracticeTitle)}</h2><p>${esc(fill(W.homePracticeBody, { free: counts.free, sets: counts.sets }))} ${esc(c.questions.label)}</p></div>
       <div class="center"><a class="btn fit" href="/questions#general-sets">${esc(W.homePracticeButton)}</a></div>
     </div>`;
 }
+
+/**
+ * The panel that opens under Apply: an email signup and the hospital's free practice. Hidden until the click
+ * (home.js, posting.js). `practice` is the practice link, `follow` the hospital id for the form.
+ */
+const applyPanel = (c, flags, { practice = '', follow = '', primary = true }) => (flags.signup || practice
+  ? `<div class="apply-panel" data-zone="apply_panel" hidden>${flags.signup ? signupForm(c, 'web-after-apply', { title: c.web.applyPanelTitle, follow, primary }) : ''}${practice ? `<p class="apply-practice">${practice}</p>` : ''}</div>` : '');
+const practiceLink = (c, h) => `<a class="link strong" href="/questions${h ? `/${esc(h.id)}` : ''}" data-practice>${esc(h ? fill(c.web.applyPanelPractice, { hospital: h.short_name }) : c.web.nav.questions)}</a>`;
 
 /** The home page's <main>: headline, signup (flag signup), the lists, practice and the pass card (handed in). */
 export function renderHomeMain({ feed, today, contract: c, flags, passCard = '', appCard = '', practice = '', poolGuide = GUIDES_PATH }) {
   const count = feed.hospitals.length;
   const title = fill(c.brand.heroTitle, { count });
   const tail = title.slice(title.lastIndexOf(', ') + 2);
-  return `  <div class="w-hero">
+  return `  <div class="w-hero" data-zone="hero">
     <div>
       <h1>${marked(title, tail)}</h1>
       <p class="which"><a class="tlink" href="/hospitals">${esc(fill(c.web.whichHospitals, { count }))}</a><span class="muted m-only" id="check-line">· ${esc(checkLine(feed, today, c, true))}</span></p>
@@ -376,26 +395,45 @@ export function renderHomeMain({ feed, today, contract: c, flags, passCard = '',
     <div class="w-peek" id="peek">${logo(150)}${homePeek(feed, today, c)}</div>
   </div>
   <div class="w-sec">
-    <div id="results" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide, flags, between: flags.signup ? signupForm(c, 'web-mobile') : '' })}
+    <p class="since-line" id="since" role="status" hidden></p>
+    <div id="results" data-zone="openings" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide, flags, between: flags.signup ? signupForm(c, 'web-mobile') : '' })}
     </div>
+    ${flags.signup ? `<div class="d-only end-signup" id="signup-end">${signupForm(c, 'web-home-end', { title: c.email.cardTitle })}</div>` : ''}
+    ${applyPanel(c, flags, { practice: flags.questions ? practiceLink(c) : '', primary: false })}
     ${practice}
     ${passCard}
-    ${appCard}
+    ${appCard ? `<div data-zone="app">${appCard}</div>` : ''}
   </div>`;
 }
 
-/** /p/{id}: the posting on the left, the practice-questions card (handed in, flag questions) on the right. */
+/**
+ * /p/{id}: the posting on the left, the practice-questions card (handed in, flag questions) on the right.
+ * An open posting gets the apply panel; a closed or unconfirmed one gets "Get an email when {hospital} posts again"
+ * as its one yellow button. Both forms carry the hospital as "follow". Then up to 3 other open postings.
+ */
 export function renderPosting(p, { feed, today, contract: c, flags, questionsCard = '', cal = '' }) {
+  const W = c.web;
   const h = feed.hospitals.find((x) => x.id === p.hospital_id);
   const contact = anyFlag(flags) ? `mailto:${c.brand.contactEmail}` : '';
+  const v = viewRows(feed, today);
+  const live = [...v.open, ...v.pools];
+  const others = live.filter((r) => r.p.id !== p.id);
+  const next = live.some((r) => r.p.id === p.id)
+    ? applyPanel(c, flags, { practice: flags.questions ? practiceLink(c, h) : '', follow: h.id })
+    : flags.signup ? `<div class="pfollow">${signupForm(c, 'web-posting', { title: fill(W.followTitle, { hospital: h.short_name }), follow: h.id })}</div>` : '';
+  const related = others.length ? `<div class="prelated" data-zone="related"><h2 class="grp-h">${esc(fill(W.otherOpen, { count: others.length }))}</h2>
+        <div class="mlist plain">${others.slice(0, 3).map((r) => `<a class="mrow" href="/p/${esc(r.p.id)}"><span class="t">${esc(r.p.title)}<small>${esc(r.h.short_name)} · ${esc(postingWhen(r.p, c))}</small></span></a>`).join('')}</div>
+        <p class="mt8"><a class="tlink" href="/#openings">${esc(fill(W.otherOpenAll, { count: live.length }))}</a></p></div>` : '';
   const body = `<div class="w-page">
-    <p class="crumb"><a class="link" href="/">${esc(c.web.nav.openings)}</a> › ${esc(h.name)} › ${esc(p.title)}</p>
-    <div class="w-grid">
-      <div class="pcol" id="posting-main" data-posting="${esc(p.id)}" data-as-of="${today}" data-cal="${esc(cal)}" data-contact="${esc(contact)}">
+    <p class="crumb" data-zone="crumb"><a class="link" href="/">${esc(W.nav.openings)}</a> › <a class="link" href="/hospitals#${esc(h.id)}">${esc(h.name)}</a> › ${esc(p.title)}</p>
+    <div class="w-grid pgrid">
+      <div class="pcol" id="posting-main" data-zone="posting" data-posting="${esc(p.id)}" data-as-of="${today}" data-cal="${esc(cal)}" data-contact="${esc(contact)}">
           ${postingMain(p, h, feed, today, c, { cal, contact })}
       </div>
       ${questionsCard ? `<div class="qside">${questionsCard}</div>` : ''}
-      ${flags.signup ? `<p class="pemail">${icon('mail', 's')} <a class="tlink" href="/email">${esc(c.web.postingEmailLink)}</a></p>` : ''}
+      ${next}
+      ${flags.signup ? `<p class="pemail" data-zone="signup">${icon('mail', 's')} <a class="tlink" href="/email">${esc(W.postingEmailLink)}</a></p>` : ''}
+      ${related}
     </div>
   </div>`;
   return layout({
@@ -411,20 +449,25 @@ export function renderHospitals({ feed, today, contract: c, flags }) {
   const v = viewRows(feed, today);
   const rows = feed.hospitals.map((h) => {
     const mine = v.rows.filter((r) => r.h.id === h.id);
-    const open = mine.filter((r) => r.st.status === 'open').length;
+    const live = mine.filter((r) => r.st.status === 'open');
+    const open = live.length;
     const text = `${mine.length} listed, ${open} open`;
+    // The name and the open count go to the posting, or to the list when the hospital has several open.
+    const to = open > 1 ? '/#openings' : (live[0] || mine[0]) ? `/p/${(live[0] || mine[0]).p.id}` : '';
+    const name = to ? `<a class="link" href="${esc(to)}">${esc(h.name)}</a>` : esc(h.name);
+    const count = open ? `${mine.length} listed, <a class="link" href="${esc(to)}">${open} open</a>` : esc(text);
     const link = flags.questions ? `<a class="link" href="/questions/${esc(h.id)}">${esc(W.nav.questions)}</a>` : '';
     // A phone row goes to the hospital's practice page when it exists, else to its first listing. A hospital with
     // no listing at all gets a plain row.
     const href = flags.questions ? `/questions/${h.id}` : mine[0] ? `/p/${mine[0].p.id}` : '';
     const inner = `<span class="t">${esc(h.name)}<small>${esc(h.city || '')} · ${esc(text)} · checked ${esc(checkedShort(h.last_checked, today).toLowerCase())}</small></span>`;
     return {
-      tr: `<tr><td class="role">${esc(h.name)} ${smp(c, feed.sample === true)}</td><td>${esc(h.city || '')}</td><td>${esc(text)}</td><td class="muted">${esc(checkedShort(h.last_checked, today))}</td><td>${link}</td></tr>`,
+      tr: `<tr><td class="role" id="${esc(h.id)}">${name} ${smp(c, feed.sample === true)}</td><td>${esc(h.city || '')}</td><td>${count}</td><td class="muted">${esc(checkedShort(h.last_checked, today))}</td><td>${link}</td></tr>`,
       m: href ? `<a class="mrow" href="${esc(href)}">${inner}</a>` : `<div class="mrow">${inner}</div>`,
     };
   });
   const title = fill(W.hospitalsTitle, { count: feed.hospitals.length });
-  const body = `<div class="w-page">
+  const body = `<div class="w-page" data-zone="hospitals">
     <h1 class="w-h1">${esc(title)}</h1>
     <p class="lede tight">${esc(W.hospitalsLede)} ${esc(checkLine(feed, today, c))}</p>
     <table class="w-table hosp"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><thead><tr>${[...W.hospitalCols, ''].map((t) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => r.tr).join('')}</tbody></table>

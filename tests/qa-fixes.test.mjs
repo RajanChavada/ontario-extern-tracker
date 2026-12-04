@@ -92,7 +92,7 @@ test('every hospital page, every posting card and the index link all 7 general s
     const set = index().sets.find((s) => s.postingId === p.id);
     if (set) assert.ok(page.includes('href="/questions#general-sets"'), `${p.id}: the phone card links the general sets`);
     linksAll(`p/${p.id}.html`);
-    assert.ok(page.includes('href="/pass?from=posting_block"'), `${p.id}: Get the pass`);
+    assert.ok(page.includes('href="/pass?from=posting_card"'), `${p.id}: Get the pass`);
   }
   linksAll('questions.html');
   const q = read(preview, 'questions.html');
@@ -107,15 +107,17 @@ test('phones: the signup form comes right after the live lists, closed lists fol
   const form = results.indexOf('data-signup="web-mobile"');
   assert.ok(form > 0, 'the phone form is inside the lists');
   assert.ok(form > results.lastIndexOf('data-group="open"') && form > Math.max(results.indexOf('data-group="pools"'), 0), 'after Open postings and Talent pools');
+  // Audit F28: the closed and unconfirmed groups fold into one "Not open right now", at every width.
+  const fold = results.indexOf('<details class="notopen"');
   for (const key of ['closed', 'unconfirmed']) {
     const at = results.indexOf(`data-group="${key}"`);
     if (at < 0) continue;
-    assert.ok(form < at, `before ${key}`);
+    assert.ok(form < fold && fold < at, `${key}: folded, after the phone form`);
     const section = results.slice(at, results.indexOf('</section>', at));
-    assert.match(section, /<details class="mfold m-only"><summary class="grp-h">/, `${key}: folded on phones`);
-    assert.doesNotMatch(section, /<details[^>]*\sopen/, `${key}: closed by default`);
-    assert.match(section, /<table class="w-table quiet">/, `${key}: the desktop table is outside the fold`);
+    assert.doesNotMatch(section, /<details/, `${key}: no second fold`);
+    assert.match(section, /<table class="w-table quiet">/, `${key}: the desktop table is in the fold`);
   }
+  assert.doesNotMatch(results.slice(fold, results.indexOf('>', fold)), /\sopen/, 'closed by default');
   const css = readFileSync(root + 'assets/styles.css', 'utf8');
   const phoneCss = css.slice(0, css.indexOf('@media (min-width: 861px)'));
   assert.doesNotMatch(phoneCss, /[^-\w]\.grp-note[^{]*\{\s*display:\s*none/, 'the pool and not-confirmed notes show on phones');
