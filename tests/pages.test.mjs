@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSite, builtFiles } from './helpers/builds.mjs';
 import { tokenProblems } from '../scripts/site-pages.mjs';
+import { viewRows } from '../assets/render.js';
 import { SURFACES } from '../server/domain/consent.js';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -108,8 +109,20 @@ test('signup forms: no checkbox, and the sender, purpose, unsubscribe, contact a
       }
     }
   }
-  assert.deepEqual(forms.get('index.html'), ['web-home', 'web-mobile', 'web-home-end', 'web-after-apply'], 'the home page: the desktop form, the phone form, the form after the list and the apply panel');
-  assert.deepEqual(forms.get('email.html'), ['web-email'], '/email has one at the top');
+  // Every page with a form, pinned exactly (R21): a form added, lost or moved to another page fails here.
+  const feed = JSON.parse(read(preview, 'feed/v1/postings.json'));
+  const v = viewRows(feed, feed.as_of);
+  const guides = htmlFiles(preview).filter((f) => f === 'guides.html' || f.startsWith('guides/') || f === 'what-is-a-clinical-extern-ontario.html');
+  assert.ok(guides.length >= 3, guides.join(', '));
+  const want = {
+    'index.html': ['web-home', 'web-mobile', 'web-home-end', 'web-after-apply'], // desktop, phone, after the list, apply panel
+    'email.html': ['web-email'],
+    ...Object.fromEntries(guides.map((f) => [f, ['web-guide']])),
+    ...Object.fromEntries([...v.open, ...v.pools].map((r) => [`p/${r.p.id}.html`, ['web-after-apply']])),          // the apply panel
+    ...Object.fromEntries([...v.closed, ...v.unconfirmed].map((r) => [`p/${r.p.id}.html`, ['web-posting']])),      // the roundup form
+  };
+  const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  assert.deepEqual(sorted(Object.fromEntries(forms)), sorted(want));
 });
 
 test('the roundup checkbox is on /pass/active (after paying), starts empty, and no page ticks a box for the reader', () => {
