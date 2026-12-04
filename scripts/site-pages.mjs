@@ -170,7 +170,14 @@ const anyFlag = (flags) => Object.values(flags || {}).some(Boolean);
 export const senderLine = (c) => `${esc(c.brand.sender)}, ${esc(c.address.postal)} · ${esc(c.brand.contactEmail)}`;
 /** Wraps one phrase of a title in <mark>, the yellow highlight. */
 export const marked = (text, phrase) => esc(text).replace(esc(phrase), `<mark>${esc(phrase)}</mark>`);
-export const logo = (size, cls = 'logo') => `<img class="${cls}" src="/assets/brand/logo.png" alt="" width="${size}" height="${size}">`;
+// The header draws the logo at 28 to 42px, so it gets an 84px copy (6 KB, not the 66 KB original).
+export const logo = (size, cls = 'logo') => `<img class="${cls}" src="/assets/brand/${size <= 42 ? 'logo-84' : 'logo'}.png" alt="" width="${size}" height="${size}">`;
+const eye = (id, cx, cy) => {
+  const shape = `cx="${cx}" cy="${cy}" rx="12" ry="15.5" transform="rotate(-4 ${cx} ${cy})"`;
+  return `<g class="eye"><clipPath id="${id}"><ellipse ${shape}/></clipPath><ellipse ${shape} fill="#FFF"/><g clip-path="url(#${id})"><g class="pupil"><circle cx="${cx + 3.5}" cy="${cy - 4.5}" r="6.3" fill="#14213D"/><circle cx="${cx + 5.6}" cy="${cy - 6.9}" r="1.9" fill="#FFF"/></g></g><ellipse ${shape} fill="none" stroke="#14213D" stroke-width="4.6"/></g>`;
+};
+/** The logo drawn inline, so assets/mascot.js can blink its eyes and move its pupils. Decorative, like the image. */
+export const mascot = (size) => `<svg class="logo mascot" data-mascot viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" focusable="false"><defs><path id="mascot-body" d="M48.5 6A11.7 11.7 0 0 1 66.7 10.2A11.7 11.7 0 0 1 81.3 21.8A11.7 11.7 0 0 1 89.4 38.7A11.7 11.7 0 0 1 89.4 57.3A11.7 11.7 0 0 1 81.3 74.2A11.7 11.7 0 0 1 66.7 85.8A11.7 11.7 0 0 1 48.5 90A11.7 11.7 0 0 1 30.3 85.8A11.7 11.7 0 0 1 15.7 74.2A11.7 11.7 0 0 1 7.6 57.3A11.7 11.7 0 0 1 7.6 38.7A11.7 11.7 0 0 1 15.7 21.8A11.7 11.7 0 0 1 30.3 10.2A11.7 11.7 0 0 1 48.5 6Z"/></defs><use href="#mascot-body" x="3.5" y="4.5" fill="#14213D" stroke="#FBFAF7" stroke-width="3"/><use href="#mascot-body" fill="#FFD60A" stroke="#FBFAF7" stroke-width="3"/>${eye('mascot-l', 35.5, 50)}${eye('mascot-r', 62.5, 47.5)}</svg>`;
 
 const NAV = [['openings', '/', null], ['hospitals', '/hospitals', null], ['questions', '/questions', 'questions'], ['pass', '/pass', 'pass'], ['email', '/email', 'signup'], ['signIn', '/sign-in', 'pass']];
 const navLinks = (nav, flags, cls = '') => NAV.filter(([, , flag]) => !flag || flags[flag])
@@ -178,7 +185,7 @@ const navLinks = (nav, flags, cls = '') => NAV.filter(([, , flag]) => !flag || f
 
 export function header({ nav = '', flags = SITE.flags } = {}) {
   // On a phone the nav lives in the footer; "Menu" jumps there with no script.
-  return `<header class="site-head"><a class="brand" href="/">${logo(42)}<span class="wordmark rd">${esc(SITE.contract.brand.name)}</span></a><nav class="site-nav" aria-label="Site">${navLinks(nav, flags)}</nav><a class="tlink menu-link" href="#foot-nav">${esc(SITE.contract.web.nav.menu)}</a></header>`;
+  return `<header class="site-head" data-zone="nav"><a class="brand" href="/">${logo(42)}<span class="wordmark rd">${esc(SITE.contract.brand.name)}</span></a><nav class="site-nav" aria-label="Site">${navLinks(nav, flags)}</nav><a class="tlink menu-link" href="#foot-nav">${esc(SITE.contract.web.nav.menu)}</a></header>`;
 }
 
 export function footer({ nav = '', flags = SITE.flags } = {}) {
@@ -195,7 +202,7 @@ export function footer({ nav = '', flags = SITE.flags } = {}) {
     `<a class="link" href="${GUIDES_PATH}">${esc(W.guidesLink)}</a>`,
     `<a class="link" href="/what-is-a-clinical-extern-ontario">${esc(W.explainerLink)}</a>`,
   ].filter(Boolean).join(' · ');
-  return `<footer class="w-foot">
+  return `<footer class="w-foot" data-zone="footer">
   <nav class="foot-nav" id="foot-nav" aria-label="Site, on a phone">${navLinks(nav, flags, 'tlink')}</nav>
   <div class="foot-top"><span>${esc(fill(c.brand.independentLine, { count: SITE.feed.hospitals.length }))}</span><span class="nowrap">${esc(SITE.feed.sample ? W.sampleData : day ? fill(W.lastFullCheck, { date: monthDay(day) }) : '')}</span></div>
   <p class="foot-links">${links}${flags.pass ? ` <button type="button" class="tlink" data-sign-out hidden>${esc(W.nav.signOut)}</button>` : ''}</p>
@@ -222,7 +229,10 @@ export function layout({ title, description, nav = '', body, scripts = [], flags
   <meta name="theme-color" content="${SITE.contract.tokens.paper}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/assets/styles.css">
   ${scriptTags([baseScript(flags), ...scripts])}${head ? '\n  ' + head : ''}
 </head>
@@ -373,7 +383,7 @@ export function renderHomeMain({ feed, today, contract: c, flags, passCard = '',
       <p class="lead d-only">${esc(c.brand.heroLead)}</p>
       ${flags.signup ? signupForm(c, 'web-home') : ''}
     </div>
-    <div class="w-peek" id="peek">${logo(150)}${homePeek(feed, today, c)}</div>
+    <div class="w-peek" id="peek">${mascot(150)}${homePeek(feed, today, c)}</div>
   </div>
   <div class="w-sec">
     <div id="results" data-as-of="${today}" data-pool-guide="${esc(poolGuide)}">${homeLists(feed, today, c, { poolGuide, flags, between: flags.signup ? signupForm(c, 'web-mobile') : '' })}

@@ -134,7 +134,9 @@ try {
       overflowX: document.documentElement.scrollWidth - innerWidth,
       yellows: all('.btn.primary').map((b) => b.getBoundingClientRect().top + scrollY).sort((a, b) => a - b),
       btnOverflow: all('.btn').filter((b) => b.scrollWidth > b.clientWidth + 1).map(label),
-      fitWide: all('.btn.fit').filter((b) => b.getBoundingClientRect().width >= b.parentElement.clientWidth - parseFloat(getComputedStyle(b.parentElement).paddingLeft) - parseFloat(getComputedStyle(b.parentElement).paddingRight) - 1).map(label),
+      // A .fit button is stretched when it is wider than its label needs (max-content, capped by its max-width).
+      // Comparing it with its parent failed a button whose parent hugs it, such as an auto grid column.
+      fitWide: all('.btn.fit').filter((b) => { const w = b.getBoundingClientRect().width; b.style.width = 'max-content'; const need = b.getBoundingClientRect().width; b.style.width = ''; return w > need + 1; }).map(label),
       underlinedLoose: links.filter((a) => underlined(a) && !sentence(a)).length,
       sentenceBare: links.filter((a) => sentence(a) && !underlined(a)).map(label),
       smallTargets: interactive.filter((el) => el.getBoundingClientRect().height < 43.5).map((el) => `${label(el)} ${Math.round(el.getBoundingClientRect().height)}px`),
