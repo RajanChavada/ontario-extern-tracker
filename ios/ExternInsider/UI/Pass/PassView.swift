@@ -6,7 +6,6 @@ import SwiftUI
 struct PassView: View {
     @Environment(AppModel.self) private var app
     let entry: PassEntry
-    @State private var busy = false
 
     private let c = Copy.block("pass")
     private var pass: Contract.Pass { Contract.shared.pass }
@@ -90,7 +89,12 @@ struct PassView: View {
     private var offerFooter: some View {
         VStack(spacing: 0) {
             mainButton
-            TextLink(title: pass.buttons.restore) { Task { await app.restorePass() } }
+            if app.restoring {
+                BusyLine(text: c["restoring"]).frame(minHeight: Theme.minTap)
+            } else {
+                TextLink(title: pass.buttons.restore) { Task { await app.restorePass() } }
+                    .disabled(app.buying)
+            }
             Group {
                 Text(pass.appPaymentLine + " " + pass.refundText)
                 Text(pass.appleRefundLine).padding(.top, 4)
@@ -109,15 +113,18 @@ struct PassView: View {
         case .loading, .unknown, .unavailable:
             EmptyView()
         default:
-            if app.pass.displayPrice != nil {
+            if app.buying {
+                // The App Store sheet (or its sign-in prompt) is up. One tap only, and the person sees it is working.
+                Button {} label: { BusyLine(text: c["buying"]) }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(true)
+            } else if app.pass.displayPrice != nil {
                 PrimaryButton(title: pass.buttons.buyApp) {
-                    guard !busy else { return }
-                    busy = true
                     Task {
-                        defer { busy = false }
                         if await app.buyPass(from: entry) == .purchased { app.router.push(.purchaseSuccess) }
                     }
                 }
+                .disabled(app.restoring)
             }
         }
     }
@@ -203,6 +210,19 @@ struct PassView: View {
         .accessibilityElement(children: .combine)
         FieldLabel(text: c["nowOpen"])
         PassBenefits()
+    }
+}
+
+/// A spinner and a short line, for Buy and Restore Purchases while the App Store answers.
+struct BusyLine: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView().tint(Theme.navy)
+            Text(text)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

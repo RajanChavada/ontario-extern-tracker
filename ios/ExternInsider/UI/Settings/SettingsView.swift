@@ -20,10 +20,15 @@ struct SettingsView: View {
                     passRow
                     Button { Task { await app.restorePass() } } label: {
                         FrameKit.SetRow(title: pass.buttons.restore, detail: c["restoreDetail"]) {
-                            FrameKit.Go(title: c["restoreAction"])
+                            if app.restoring {
+                                ProgressView().tint(Theme.navy).accessibilityLabel(Copy.block("pass")["restoring"])
+                            } else {
+                                FrameKit.Go(title: c["restoreAction"])
+                            }
                         }
                     }
                     .buttonStyle(.plain)
+                    .disabled(app.restoring)
                     Button { app.router.push(.practiceSets) } label: {
                         FrameKit.SetRow(title: c["practiceRow"]) { FrameKit.Go(title: c["open"]) }
                     }

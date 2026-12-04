@@ -12,6 +12,7 @@ final class StoreKitPassStore: PassPurchasing {
 
     private(set) var state: StoreState = .loading
     private(set) var signedTransaction: String?
+    @ObservationIgnored var onEntitlementChange: (@MainActor () async -> Void)?
 
     var displayPrice: String? { product?.displayPrice }
 
@@ -21,10 +22,13 @@ final class StoreKitPassStore: PassPurchasing {
 
     func start() {
         guard updates == nil else { return }
+        // Purchases that finish outside buy(): Ask to Buy approvals, another device, refunds, and a purchase
+        // whose sheet was interrupted. Each one refreshes the pass and tells the app.
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result { await transaction.finish() }
                 await self?.transactionArrived()
+                await self?.onEntitlementChange?()
             }
         }
         Task { await reload() }
@@ -37,16 +41,17 @@ final class StoreKitPassStore: PassPurchasing {
     }
 
     func buy() async -> BuyOutcome {
-        guard let product else { return .failed }
+        if product == nil { await reload() }
+        guard let product else { return .failed(.productNotLoaded) }
         do {
             switch try await product.purchase() {
             case .success(.verified(let transaction)):
                 await transaction.finish()
                 await transactionArrived()
                 if case .ready(owned: true, _) = state { return .purchased }
-                return .failed
+                return .failed(.notActiveAfterPurchase)
             case .success(.unverified):
-                return .failed
+                return .failed(.unverified)
             case .pending:
                 waitingForApproval = true
                 await refresh()
@@ -54,17 +59,24 @@ final class StoreKitPassStore: PassPurchasing {
             case .userCancelled:
                 return .cancelled
             @unknown default:
-                return .failed
+                return .failed(.store("The App Store returned an answer this version does not know."))
             }
         } catch {
-            return .failed
+            return .failed(.store(Self.describe(error)))
         }
     }
 
+    /// Asks the App Store for this Apple account's purchases, then reads the current entitlements again.
     func restore() async -> RestoreOutcome {
-        try? await AppStore.sync()
+        var syncError: (any Error)?
+        do {
+            try await AppStore.sync()
+        } catch {
+            syncError = error
+        }
         await refresh()
         if case .ready(owned: true, _) = state { return .found }
+        if let syncError { return .failed(Self.describe(syncError)) }
         return .none
     }
 
@@ -99,5 +111,29 @@ final class StoreKitPassStore: PassPurchasing {
         } else {
             state = .ready(owned: false, revoked: revoked)
         }
+    }
+
+    /// A StoreKit error in plain words, with the error's own code so a screenshot is enough to tell them apart.
+    nonisolated static func describe(_ error: any Error) -> String {
+        let code = "(\((error as NSError).domain) \((error as NSError).code))"
+        if let error = error as? StoreKitError {
+            switch error {
+            case .userCancelled: return "The App Store sign-in was cancelled \(code)"
+            case .networkError: return "The App Store could not be reached. Check the connection \(code)"
+            case .notAvailableInStorefront: return "The pass is not offered in this Apple account's App Store country \(code)"
+            case .notEntitled: return "This Apple account is not allowed to make this purchase \(code)"
+            case .systemError(let inner): return "The App Store had a problem: \(inner.localizedDescription) \(code)"
+            case .unknown: return "The App Store did not say why \(code)"
+            @unknown default: return "\(error.localizedDescription) \(code)"
+            }
+        }
+        if let error = error as? Product.PurchaseError {
+            switch error {
+            case .purchaseNotAllowed: return "Purchases are turned off on this iPhone, for example by Screen Time \(code)"
+            case .productUnavailable: return "The App Store says the pass is not available right now \(code)"
+            default: return "\(error.localizedDescription) \(code)"
+            }
+        }
+        return "\(error.localizedDescription) \(code)"
     }
 }

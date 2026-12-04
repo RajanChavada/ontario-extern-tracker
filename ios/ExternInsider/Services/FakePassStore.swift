@@ -7,12 +7,15 @@ import Observation
 final class FakePassStore: PassPurchasing {
     nonisolated enum Kind: String, CaseIterable, Sendable {
         case loading, unavailable, pending, notPurchased, purchased, restoreNone, restoreFound, refunded
+        /// Buy answers with a store error, or as if the person cancelled the sheet. Restore cannot reach the store.
+        case buyFails, buyCancelled, restoreFails
     }
 
     let kind: Kind
     private(set) var state: StoreState
     private(set) var displayPrice: String?
     private(set) var signedTransaction: String?
+    @ObservationIgnored var onEntitlementChange: (@MainActor () async -> Void)?
 
     init(_ kind: Kind) {
         self.kind = kind
@@ -22,7 +25,8 @@ final class FakePassStore: PassPurchasing {
         case .pending: state = .pending
         case .purchased: state = .ready(owned: true, revoked: false)
         case .refunded: state = .ready(owned: false, revoked: true)
-        case .notPurchased, .restoreNone, .restoreFound: state = .ready(owned: false, revoked: false)
+        case .notPurchased, .restoreNone, .restoreFound, .buyFails, .buyCancelled, .restoreFails:
+            state = .ready(owned: false, revoked: false)
         }
         displayPrice = kind == .loading || kind == .unavailable ? nil : FakePassStore.price
         signedTransaction = kind == .purchased ? FakePassStore.sampleTransaction : nil
@@ -37,15 +41,20 @@ final class FakePassStore: PassPurchasing {
     /// Not a real signed record. The fake account accepts it and no server ever sees it.
     static let sampleTransaction = "sample.transaction.record"
 
+    /// The App Store's reason in the failing kinds.
+    static let storeError = "The App Store could not be reached. Check the connection (SKErrorDomain 2)"
+
     func start() {}
 
     func reload() async {}
 
     func buy() async -> BuyOutcome {
         switch kind {
-        case .loading, .unavailable: return .failed
+        case .loading, .unavailable: return .failed(.productNotLoaded)
         case .pending: return .pending
-        case .notPurchased, .purchased, .restoreNone, .restoreFound, .refunded:
+        case .buyFails: return .failed(.store(FakePassStore.storeError))
+        case .buyCancelled: return .cancelled
+        case .notPurchased, .purchased, .restoreNone, .restoreFound, .refunded, .restoreFails:
             own()
             return .purchased
         }
@@ -56,7 +65,8 @@ final class FakePassStore: PassPurchasing {
         case .purchased, .restoreFound:
             own()
             return .found
-        case .loading, .unavailable, .pending, .notPurchased, .restoreNone, .refunded:
+        case .restoreFails: return .failed(FakePassStore.storeError)
+        case .loading, .unavailable, .pending, .notPurchased, .restoreNone, .refunded, .buyFails, .buyCancelled:
             return .none
         }
     }

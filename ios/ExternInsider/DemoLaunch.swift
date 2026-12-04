@@ -132,7 +132,7 @@ enum DemoLaunch {
         let app = AppModel(services)
         app.router.open(frame.path, in: frame.tab)
         if frame.restore {
-            Task { await app.restorePass() }
+            Task { await app.restorePass(announce: false) }
         }
         return app
     }

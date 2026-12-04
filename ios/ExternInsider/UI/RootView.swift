@@ -24,7 +24,31 @@ struct RootView: View {
         .background(Theme.paper.ignoresSafeArea())
         .tint(Theme.ink)
         .task { await app.start() }
+        .purchaseFeedbackAlert()
     }
+}
+
+/// The one alert for Buy and Restore Purchases, wherever they were tapped (the pass screen or Settings).
+private struct PurchaseFeedbackAlert: ViewModifier {
+    @Environment(AppModel.self) private var app
+    private let c = Copy.block("pass")
+
+    func body(content: Content) -> some View {
+        let feedback = app.purchaseFeedback
+        content.alert(
+            feedback.map { c[$0.titleKey] } ?? "",
+            isPresented: Binding(get: { app.purchaseFeedback != nil }, set: { if !$0 { app.purchaseFeedback = nil } }),
+            presenting: feedback
+        ) { _ in
+            Button(c["ok"], role: .cancel) { app.purchaseFeedback = nil }
+        } message: { feedback in
+            Text(feedback.message({ c[$0] }, webAccounts: app.account.isAvailable))
+        }
+    }
+}
+
+extension View {
+    func purchaseFeedbackAlert() -> some View { modifier(PurchaseFeedbackAlert()) }
 }
 
 /// The one place a route becomes a view.

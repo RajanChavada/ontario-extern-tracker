@@ -49,6 +49,12 @@ final class AppModel {
     private(set) var fullSets: [QuestionSet] = []
     /// The answer to the last "Restore Purchases" on the pass screen.
     var lastRestore: RestoreOutcome?
+    /// True while the App Store purchase sheet is up. The Buy button shows progress and cannot be tapped twice.
+    private(set) var buying = false
+    /// True while Restore Purchases asks the App Store.
+    private(set) var restoring = false
+    /// The alert to show after Buy or Restore Purchases. The root view shows it and clears it.
+    var purchaseFeedback: PurchaseFeedback?
 
     init(_ services: Services) {
         pass = services.pass
@@ -113,6 +119,7 @@ final class AppModel {
         guard !started else { return }
         started = true
         saved.recordVisit(today: today)
+        pass.onEntitlementChange = { [weak self] in await self?.entitlementChanged() }
         pass.start()
         pushStatus = await push.status()
         await refreshFeed()
@@ -221,6 +228,9 @@ final class AppModel {
     }
 
     func buyPass(from entry: PassEntry?) async -> BuyOutcome {
+        guard !buying else { return .cancelled }
+        buying = true
+        defer { buying = false }
         analytics.track(.purchaseStarted, from: entry)
         let outcome = await pass.buy()
         switch outcome {
@@ -231,17 +241,29 @@ final class AppModel {
         case .failed: analytics.track(.purchaseFailed, from: entry)
         case .pending: break
         }
+        purchaseFeedback = PurchaseFeedback.after(outcome)
         return outcome
     }
 
+    /// Restore Purchases. `announce` shows the result as an alert; demo launches seed a frame without one.
     @discardableResult
-    func restorePass() async -> RestoreOutcome {
+    func restorePass(announce: Bool = true) async -> RestoreOutcome {
+        guard !restoring else { return lastRestore ?? .none }
+        restoring = true
+        defer { restoring = false }
         let outcome = await pass.restore()
         lastRestore = outcome
         if outcome == .found {
             analytics.track(.purchaseRestored, from: nil)
             await loadFullSets()
         }
+        if announce { purchaseFeedback = PurchaseFeedback.after(outcome) }
         return outcome
+    }
+
+    /// A purchase or refund that StoreKit reported outside Buy (Transaction.updates).
+    func entitlementChanged() async {
+        if hasPass { await loadFullSets() } else { fullSets = [] }
+        await refreshEntitlement()
     }
 }

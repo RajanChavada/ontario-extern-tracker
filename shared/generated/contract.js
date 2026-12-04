@@ -317,7 +317,22 @@ export default {
    "webBody": "Add an email, then sign in on ontarioexterns.ca with it. Optional.",
    "addEmail": "Add email",
    "receiptLine": "Apple emails your receipt.",
-   "restoreNoneApp": "We did not find a pass on this Apple account. Nothing was charged."
+   "restoreNoneApp": "We did not find a pass on this Apple account. Nothing was charged.",
+   "buying": "Waiting for the App Store",
+   "restoring": "Checking your Apple account",
+   "ok": "OK",
+   "buyFailedTitle": "The purchase did not go through",
+   "buyFailedBody": "Nothing was charged. {text} Try again, or tap Restore Purchases if you already bought the pass.",
+   "failNoProduct": "The App Store did not return the pass.",
+   "failUnverified": "Apple could not verify the purchase.",
+   "failNotActive": "The App Store finished, but the pass is not active yet. Tap Restore Purchases in a moment.",
+   "buyCancelledTitle": "Purchase cancelled",
+   "buyCancelledBody": "Nothing was charged. If you did not cancel, check that you are signed in to the App Store in Settings, then try again.",
+   "buyPendingTitle": "Waiting for approval",
+   "restoredAlertTitle": "Pass restored",
+   "restoreNoneTitle": "No previous purchase found on this Apple ID",
+   "restoreFailedTitle": "Could not check your purchases",
+   "restoreFailedBody": "{text} Nothing was charged. Try again in a moment."
   },
   "questions": {
    "title": "Practice questions",
