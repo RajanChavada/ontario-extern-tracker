@@ -53,15 +53,15 @@ img { display: block; }
 .wordmark { font-weight: 800; font-size: 17px; }
 .i { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .i.s { width: 16px; height: 16px; }
-.link { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
-.tlink { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.link { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
+.tlink { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--ink); }
 mark { background: linear-gradient(transparent 10%, var(--yellow) 10%, var(--yellow) 92%, transparent 92%); color: inherit; padding: 0 .14em; border-radius: 3px; }
-.btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 16px; border: 2px solid var(--navy); font-weight: 700; font-size: 17px; background: #fff; color: var(--navy); }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 6px 20px; text-align: center; border-radius: 16px; border: 2px solid var(--navy); font-weight: 700; font-size: 17px; background: #fff; color: var(--navy); }
 button.btn { width: 100%; }
 .btn.primary { background: var(--yellow); box-shadow: 0 4px 0 var(--navy); }
-.btn.sm { height: 44px; font-size: 14.5px; border-radius: 12px; }
-.btn.fit { width: auto; padding: 0 28px; }
-.btn.inline { display: inline-flex; width: auto; padding: 0 28px; }
+.btn.sm { min-height: 44px; font-size: 14.5px; border-radius: 12px; }
+.btn.fit { display: inline-flex; width: fit-content; max-width: 100%; padding-inline: 28px; }
+.btn.inline { display: inline-flex; width: auto; padding-inline: 28px; }
 .btn[disabled] { background: var(--disabled); border-color: transparent; color: var(--muted); box-shadow: none; cursor: default; }
 .card { background: #fff; border: 1.5px solid var(--navy); border-radius: 18px; box-shadow: 0 3px 0 var(--navy); }
 .box { background: var(--paper); border: 1.5px solid var(--navy); border-radius: 16px; }
@@ -188,14 +188,13 @@ button.link { border: 0; background: none; }
 .sec-head, .w-peek, .crumb { display: none; }
 .grp-note { margin: 6px 2px 0; }
 .menu-link { font-size: 14px; }
-.mfold summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .signup-any .w-form { display: flex; gap: 8px; }
 .signup-any .w-form .input { flex: 1; min-width: 0; }
 .signup-any .w-form .btn { width: auto; padding: 0 14px; white-space: nowrap; }
 .appline { margin-top: 18px; padding: 12px 16px; background: var(--tint); }
 .none-open { margin: 12px 0; }
 .guide-toc { list-style: decimal; padding-left: 22px; }
-.guide-toc li { padding: 3px 0; }
+.guide-toc li { display: list-item; padding: 3px 0; }
 /* Opened from the iPhone app (assets/appmode.js): no pass, sign-in or price link, so the app never leads to a
    purchase outside the App Store. */
 .from-app a[href^="/pass"], .from-app a[href^="/sign-in"], .from-app [data-nav="pass"], .from-app [data-nav="signIn"],
@@ -205,7 +204,7 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .grp-h .aside { font-weight: 400; font-family: var(--font-body); letter-spacing: 0; }
 .m-signup { padding: 10px 12px; margin-top: 12px; }
 .m-signup label { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-.m-signup .btn { width: auto; padding: 0 14px; height: 46px; box-shadow: none; flex: none; }
+.m-signup .btn { width: auto; padding: 0 14px; min-height: 46px; box-shadow: none; flex: none; }
 .passrow { margin-top: 12px; display: grid; gap: 12px; }
 .passrow h2 { font-size: 20px; margin-bottom: 8px; }
 .passrow .center .btn { padding: 0 28px; }
@@ -273,11 +272,11 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .article p, .article li { line-height: 1.6; }
 .article p + p, .article ul + p, .article ol + p, .article table + p { margin-top: 12px; }
 .article ul, .article ol { margin: 8px 0; padding-left: 22px; list-style: revert; }
-.article a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.article a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
 .article table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
 .article th, .article td { border-bottom: 1px solid var(--line); padding: 8px 8px 8px 0; text-align: left; vertical-align: top; }
 .article th { border-bottom-color: var(--navy); font-weight: 600; }
-.article a.btn { display: inline-flex; height: 44px; padding: 0 18px; font-size: 14.5px; border-radius: 12px; color: var(--navy); text-decoration: none; margin: 16px 0; }
+.article a.btn { display: inline-flex; min-height: 44px; padding: 0 18px; font-size: 14.5px; border-radius: 12px; color: var(--navy); text-decoration: none; margin: 16px 0; }
 .article .cta { margin: 16px 0; }
 .article .answer { font-size: 17px; line-height: 1.55; margin-top: 12px; }
 .article .notice { font-weight: 600; margin-top: 12px; }
@@ -294,8 +293,8 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .appcopy { min-width: 0; }
 .appcopy .row { flex-wrap: wrap; }
 .appcard h2 { font-size: 20px; margin-bottom: 4px; }
-.appbtns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
-.appbtns .btn { height: 46px; font-size: 15px; padding: 0 20px; }
+.appbtns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0 14px; }
+.appbtns .btn { min-height: 46px; font-size: 15px; padding: 0 20px; }
 .appshot { width: 100%; height: auto; border: 1.5px solid var(--navy); border-radius: 14px; box-shadow: 0 3px 0 var(--navy); background: #fff; }
 .app-hero { display: grid; grid-template-columns: 1fr 150px; gap: 18px; align-items: start; }
 .app-hero .lead { font-size: 17px; color: var(--navy); margin-bottom: 8px; }
@@ -464,6 +463,42 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 
 
 /* ===== C: system: links, motion, icons, mobile (agent C only) ===== */
+/* Wide screens: the page stops at 1280px, the canvas colour fills the sides. */
+html { background: var(--canvas); }
+body { max-width: 1280px; min-height: 100vh; margin: 0 auto; }
+
+/* Links come in two kinds. A link inside a sentence (.link, .article a) keeps a thin, faint underline that turns
+   solid on hover: link blue on navy text is about 2:1, so colour alone can't mark it (WCAG 1.4.1). A link that
+   stands alone (nav, .tlink, table actions, titles) has no underline until hover or keyboard focus. */
+.link:hover, .article a:hover, .which .tlink:hover { text-decoration-color: currentColor; }
+.which .tlink { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
+.w-table td > a.link, :is(h2, h3) > a.link, .appline .link, li > a.link:only-child { text-decoration: none; }
+:is(.tlink, .site-nav a, .w-table td > a, :is(h2, h3) > a.link, .appline .link, li > a.link:only-child):is(:hover, :focus-visible) {
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* A posting title gets its own line, so a badge or note next to it doesn't make it a link inside a sentence. */
+.w-table .role a { display: block; width: fit-content; }
+.w-table .role br { display: none; }
+.w-table .role .badge { margin: 4px 0 0; }
+.w-table .role .fw4 { display: block; }
+
+/* Tap targets of 44px with no change to the layout: the box grows and a negative margin gives the space back. */
+.brand, .crumbs a, .appline .link, :is(h2, h3) > a.link, li > a.link:only-child { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+.site-nav a, .chip { position: relative; }
+.site-nav a::after { content: ""; position: absolute; inset: -11px -4px; }
+.chip::after { content: ""; position: absolute; inset: -4px 0; }
+
+/* A folded section shows a chevron that turns when it opens. */
+summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 6px 4px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
+
+/* Phones: the /email form stacks, so the address field keeps its width. A wide table breaks long words. */
+@media (max-width: 520px) {
+  .signup-any .w-form { flex-direction: column; }
+  .signup-any .w-form .input { flex: none; }
+}
+.article :is(th, td) { overflow-wrap: anywhere; }
 
 /* ===== end C ===== */
 

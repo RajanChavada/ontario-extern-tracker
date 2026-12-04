@@ -179,7 +179,7 @@ const navLinks = (nav, flags, cls = '') => NAV.filter(([, , flag]) => !flag || f
 
 export function header({ nav = '', flags = SITE.flags } = {}) {
   // On a phone the nav lives in the footer; "Menu" jumps there with no script.
-  return `<header class="site-head"><a class="brand" href="/">${logo(42)}<span class="wordmark rd">${esc(SITE.contract.brand.name)}</span></a><nav class="site-nav" aria-label="Site">${navLinks(nav, flags)}</nav><a class="tlink menu-link" href="#foot-nav">${esc(SITE.contract.web.nav.menu)}</a></header>`;
+  return `<header class="site-head" data-zone="nav"><a class="brand" href="/">${logo(42)}<span class="wordmark rd">${esc(SITE.contract.brand.name)}</span></a><nav class="site-nav" aria-label="Site">${navLinks(nav, flags)}</nav><a class="tlink menu-link" href="#foot-nav">${esc(SITE.contract.web.nav.menu)}</a></header>`;
 }
 
 export function footer({ nav = '', flags = SITE.flags } = {}) {
@@ -196,7 +196,7 @@ export function footer({ nav = '', flags = SITE.flags } = {}) {
     `<a class="link" href="${GUIDES_PATH}">${esc(W.guidesLink)}</a>`,
     `<a class="link" href="/what-is-a-clinical-extern-ontario">${esc(W.explainerLink)}</a>`,
   ].filter(Boolean).join(' · ');
-  return `<footer class="w-foot">
+  return `<footer class="w-foot" data-zone="footer">
   <nav class="foot-nav" id="foot-nav" aria-label="Site, on a phone">${navLinks(nav, flags, 'tlink')}</nav>
   <div class="foot-top"><span>${esc(fill(c.brand.independentLine, { count: SITE.feed.hospitals.length }))}</span><span class="nowrap">${esc(SITE.feed.sample ? W.sampleData : day ? fill(W.lastFullCheck, { date: monthDay(day) }) : '')}</span></div>
   <p class="foot-links">${links}${flags.pass ? ` <button type="button" class="tlink" data-sign-out hidden>${esc(W.nav.signOut)}</button>` : ''}</p>
