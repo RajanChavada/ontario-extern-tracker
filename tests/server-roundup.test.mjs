@@ -185,14 +185,12 @@ async function cron(h, env, now = START) {
   return { calls, lines, error };
 }
 
-serverTest('the cron refuses to run, loudly, without a provider key or a real mailing address (CASL)', async () => {
+serverTest('the cron refuses to run, loudly, without a provider key or a valid auth secret', async () => {
   const h = await createHarness();
   await subscribe(h);
   for (const [env, reason] of [
-    [{ MAILING_ADDRESS: ADDRESS }, /RESEND_API_KEY/],
-    [{ RESEND_API_KEY: KEY }, /MAILING_ADDRESS/],
-    [{ RESEND_API_KEY: KEY, MAILING_ADDRESS: '   ' }, /MAILING_ADDRESS/],
-    [{ RESEND_API_KEY: KEY, MAILING_ADDRESS: ADDRESS, AUTH_SECRET: 'short' }, /AUTH_SECRET/],
+    [{}, /RESEND_API_KEY/],
+    [{ RESEND_API_KEY: KEY, AUTH_SECRET: 'short' }, /AUTH_SECRET/],
   ]) {
     const { calls, lines, error } = await cron(h, env);
     assert.match(error?.message ?? '', reason);
@@ -205,9 +203,9 @@ serverTest('the cron refuses to run, loudly, without a provider key or a real ma
 serverTest('the cron sends through Resend and logs counts only', async () => {
   const h = await createHarness();
   await subscribe(h);
-  const { calls, lines, error } = await cron(h, { RESEND_API_KEY: KEY, MAILING_ADDRESS: ADDRESS });
+  const { calls, lines, error } = await cron(h, { RESEND_API_KEY: KEY });
   assert.equal(error, null);
-  assert.deepEqual(lines, ['mail status: provider resend, mailer configured: yes, address set: yes', 'roundup runKey=2027-01-11 status=done sent=2 failed=0']);
+  assert.deepEqual(lines, ['mail status: provider resend, mailer configured: yes, address set: no', 'roundup runKey=2027-01-11 status=done sent=2 failed=0']);
   assert.ok(!lines.join('\n').includes('@') && !lines.join('\n').includes(KEY), 'no address and no key in the log');
   const mails = calls.filter((c) => c.url === 'https://api.resend.com/emails');
   assert.equal(mails.length, 2);
@@ -215,7 +213,8 @@ serverTest('the cron sends through Resend and logs counts only', async () => {
     const body = JSON.parse(init.body);
     assert.equal(init.headers.Authorization, `Bearer ${KEY}`);
     assert.match(init.headers['Idempotency-Key'], /^roundup\/[0-9a-f]{64}$/);
-    assert.ok(body.text.includes(`Mailing address: ${ADDRESS}`));
+    assert.ok(!body.text.includes('Mailing address:') && !body.text.includes(ADDRESS));
+    assert.match(body.text, new RegExp(`Contact: `));
     assert.equal(body.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
   }
   // The dry-run flag works with no key at all.

@@ -1,5 +1,6 @@
 // Email templates, the mailers, and createMailer, which picks one from the environment.
-// Every message ends with who sent it, why, how to reach us and the postal address.
+// Every message ends with who sent it, the contact email and, for list mail, how to unsubscribe.
+// Emails do not include a postal mailing address.
 // Production sends through Resend over fetch. Tests and the dev server use the fake mailer, which sends nothing.
 import { contract } from '../contract.js';
 import { readMailEnv } from '../env.js';
@@ -8,7 +9,7 @@ import { CONFIRM_LINK_DAYS } from '../domain/consent.js';
 
 const { brand, address, email: list, auth, feed } = contract;
 
-/** List mail (CASL marketing): needs an unsubscribe link, the one-click headers and a real postal address. */
+/** List mail (CASL marketing): needs an unsubscribe link and the one-click headers. */
 export const LIST_TEMPLATES = ['confirm-signup', 'welcome', 'roundup'];
 
 /** A send that did not happen. `code` says why, `status` is the provider's HTTP status. Never holds an address, a key or a reply body. */
@@ -97,22 +98,20 @@ const TEMPLATES = {
  * @param {'confirm-signup'|'sign-in-code'|'welcome'|'roundup'} template
  * @param {Record<string, any>} data  list templates also need `unsubscribeUrl` (the page) and `oneClickUrl` (the POST endpoint)
  * @param {{ mailingAddress?: string, requireAddress?: boolean }} [options]
- *   `mailingAddress` goes in the footer; without one the contract's visible placeholder is shown.
- *   `requireAddress` (the production mailers) refuses list mail without a real address: CASL requires one.
+ *   `mailingAddress` and `requireAddress` are accepted but ignored: emails never include a
+ *   postal line, and list mail is not refused when none is set.
  * @returns {import('../types.js').RenderedMail}
  */
-export function renderMail(template, data, { mailingAddress = '', requireAddress = false } = {}) {
+export function renderMail(template, data, { mailingAddress: _mailingAddress = '', requireAddress: _requireAddress = false } = {}) {
   if (!Object.hasOwn(TEMPLATES, template)) throw new Error(`mailer: unknown template "${template}"`);
   const isList = LIST_TEMPLATES.includes(template);
   if (isList) need(data, 'unsubscribeUrl', 'oneClickUrl');
-  if (isList && requireAddress && !hasMailingAddress(mailingAddress)) throw new MailerError('mailing_address_missing');
   const m = TEMPLATES[template](data);
   const links = [...(m.link ? [m.link] : []), ...(m.items ?? [])];
   const footer = [
     `Sent by ${brand.sender} (${brand.site}).`,
     m.purpose,
     `Contact: ${brand.contactEmail}`,
-    `Mailing address: ${hasMailingAddress(mailingAddress) ? mailingAddress.trim() : address.postal}`,
     `${brand.independentShort}.`,
   ];
   const unsubscribe = isList ? { label: 'Unsubscribe', url: data.unsubscribeUrl } : null;
@@ -177,7 +176,7 @@ export const unconfiguredMailer = {
 export function createResendMailer({ apiKey, from, replyTo, mailingAddress, fetch }) {
   return {
     async send({ to, template, data }) {
-      const mail = renderMail(template, data, { mailingAddress, requireAddress: true });
+      const mail = renderMail(template, data, { mailingAddress });
       const body = JSON.stringify({ from, to, subject: mail.subject, html: mail.html, text: mail.text, reply_to: replyTo, headers: mail.headers });
       let response;
       try {

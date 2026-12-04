@@ -25,8 +25,6 @@ migrations_dir = "../../server/migrations"
 [vars]
 SITE_URL = "https://ontarioexterns.ca"
 MAIL_FROM = "Extern Insider <alerts@ontarioexterns.ca>"
-# The full postal address, street line included. Empty or the placeholder: the Worker refuses to send (CASL).
-MAILING_ADDRESS = ""
 # Sends per firing. Cloudflare limits outside requests per Worker run, lower on the free plan.
 ROUNDUP_MAX_SENDS = "40"
 # "1": count what would be sent, send nothing, write nothing.

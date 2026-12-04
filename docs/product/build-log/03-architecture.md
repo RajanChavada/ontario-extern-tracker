@@ -177,7 +177,7 @@ docs/DESIGN.md (v0.4)   docs/product/BUILD.md   .dev.vars.example
   "brand": { "name": "Extern Insider", "site": "ontarioexterns.ca", "sender": "Rajan Chavada, Extern Insider",
              "contactEmail": "RajanChavada111@gmail.com",
              "independentLine": "…independent tracker… not affiliated with any hospital…" },
-  "address": { "postal": "[postal address pending: street line needed, postal code L7A 5B1]", "pending": true },
+  "address": { "postal": "", "pending": false },
   "legal":   { "draft": true },
   "pass": {
     "name": "Extern Insider Pass",

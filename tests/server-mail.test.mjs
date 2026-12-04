@@ -54,9 +54,10 @@ test('every list email has a visible unsubscribe link, the one-click headers, th
     assert.deepEqual(m.headers, { 'List-Unsubscribe': `<${LINKS.oneClickUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }, template);
     assert.ok(m.text.includes(`Unsubscribe:\n${LINKS.unsubscribeUrl}`), `${template}: unsubscribe link in the text`);
     assert.ok(m.html.includes(`href="${LINKS.unsubscribeUrl}"`), `${template}: unsubscribe link in the html`);
-    for (const piece of [contract.brand.sender, contract.brand.contactEmail, contract.brand.independentShort, 'You are getting this because', 'Mailing address:']) {
+    for (const piece of [contract.brand.sender, contract.brand.contactEmail, contract.brand.independentShort, 'You are getting this because']) {
       assert.ok(m.text.includes(piece) && m.html.includes(piece), `${template}: footer has "${piece}"`);
     }
+    assert.ok(!m.text.includes('Mailing address:') && !m.html.includes('Mailing address:'), `${template}: no mailing address line`);
     assert.match(m.html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
     assert.ok(!(m.subject + m.text + m.html).includes(String.fromCharCode(0x2014)), `${template}: no em dash`);
     assert.throws(() => renderMail(template, { ...SAMPLE[template], oneClickUrl: undefined }), /oneClickUrl/);
@@ -64,15 +65,22 @@ test('every list email has a visible unsubscribe link, the one-click headers, th
   }
 });
 
-test('the footer address comes from MAILING_ADDRESS; the contract no longer supplies a street address', async () => {
+test('the footer is sender, contact email and unsubscribe; it never includes a mailing address', async () => {
   const fallback = renderMail('welcome', SAMPLE.welcome).text;
   assert.equal(contract.address.postal, '');
-  assert.match(fallback, /Mailing address: \n/);
+  assert.doesNotMatch(fallback, /Mailing address:/);
   assert.doesNotMatch(fallback, /Agosto|L7A|5B1/);
-  assert.ok(renderMail('welcome', SAMPLE.welcome, { mailingAddress: ` ${ADDRESS} ` }).text.includes(`Mailing address: ${ADDRESS}\n`));
+  assert.match(fallback, new RegExp(`Sent by ${contract.brand.sender}`));
+  assert.match(fallback, new RegExp(`Contact: ${contract.brand.contactEmail}`));
+  assert.match(fallback, /Unsubscribe:/);
+  // Even if a mailing address is passed or set in the environment, it stays out of the email.
+  assert.doesNotMatch(renderMail('welcome', SAMPLE.welcome, { mailingAddress: ` ${ADDRESS} ` }).text, /Mailing address:/);
+  assert.ok(!renderMail('welcome', SAMPLE.welcome, { mailingAddress: ` ${ADDRESS} ` }).text.includes(ADDRESS));
   const { calls, fetch } = fakeFetch();
   await createMailer({ RESEND_API_KEY: KEY, MAILING_ADDRESS: ADDRESS }, { fetch }).send({ to: EMAIL, template: 'roundup', data: SAMPLE.roundup });
-  assert.ok(calls[0].body.text.includes(`Mailing address: ${ADDRESS}`) && calls[0].body.html.includes(ADDRESS));
+  assert.doesNotMatch(calls[0].body.text, /Mailing address:/);
+  assert.ok(!calls[0].body.text.includes(ADDRESS) && !calls[0].body.html.includes(ADDRESS));
+  assert.match(calls[0].body.text, new RegExp(`Contact: ${contract.brand.contactEmail}`));
 });
 
 test('the confirmation email states how long the link works and that nothing else comes first', () => {
@@ -172,15 +180,19 @@ test('a Resend error carries the status only, never the key, the address or the 
   assert.deepEqual(lines, []);
 });
 
-test('CASL: the production mailer refuses list mail without a real mailing address, and still sends the sign-in code', async () => {
+test('list mail and the sign-in code both send when no mailing address is set, and the body has no postal line', async () => {
   for (const mailingAddress of [undefined, '', '   ']) {
     const { calls, mailer } = resend({ mailingAddress });
     for (const template of LIST_TEMPLATES) {
-      await assert.rejects(mailer.send({ to: EMAIL, template, data: SAMPLE[template] }), { name: 'MailerError', code: 'mailing_address_missing' });
+      await mailer.send({ to: EMAIL, template, data: SAMPLE[template] });
     }
-    assert.equal(calls.length, 0, 'no list mail reached Resend');
     await mailer.send({ to: EMAIL, template: 'sign-in-code', data: SAMPLE['sign-in-code'] });
-    assert.equal(calls.length, 1, 'the sign-in code still goes');
+    assert.equal(calls.length, LIST_TEMPLATES.length + 1);
+    for (const call of calls) {
+      assert.doesNotMatch(call.body.text, /Mailing address:/);
+      assert.doesNotMatch(call.body.text, /Agosto|L7A|5B1/);
+      assert.match(call.body.text, new RegExp(`Contact: ${contract.brand.contactEmail}`));
+    }
   }
 });
 
@@ -209,17 +221,19 @@ serverTest('when mail cannot go out, sign-in and signup answer 503 email_not_sen
   assert.deepEqual(lines, ['mail not sent sign-in-code mailer_not_configured', 'mail not sent confirm-signup mailer_not_configured']);
 });
 
-serverTest('with Resend live but no mailing address: the sign-in code goes, the signup confirmation is refused', async () => {
+serverTest('with Resend live but no mailing address: the sign-in code and the signup confirmation both go', async () => {
   const h = await createHarness();
   const { calls, mailer } = resend({ mailingAddress: '' });
   h.ports.mailer = mailer;
   let lines = await captureLogs(async () => {
     assert.equal((await h.call('POST', '/api/auth/request-code', { body: { email: EMAIL }, ip: h.nextIp() })).status, 200);
-    assert.equal((await h.call('POST', '/api/signup', { body: signupBody(), ip: h.nextIp() })).status, 503);
+    assert.equal((await h.call('POST', '/api/signup', { body: signupBody(), ip: h.nextIp() })).status, 200);
   });
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
   assert.match(calls[0].body.subject, /^Your Extern Insider code is \d{6}$/);
-  assert.deepEqual(lines, ['mail not sent confirm-signup mailing_address_missing']);
+  assert.match(calls[1].body.subject, /Confirm your email/);
+  for (const call of calls) assert.doesNotMatch(call.body.text, /Mailing address:/);
+  assert.deepEqual(lines, []);
 
   // A Resend outage: 503, and the log has the status, no key and no address.
   h.ports.mailer = resend({ status: 500 }).mailer;

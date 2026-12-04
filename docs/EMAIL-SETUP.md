@@ -51,16 +51,9 @@ The key lets the site and the Worker ask Resend to send. A sending-only key cann
 - [ ] **Roundup Worker.** After the Worker exists (step f), run in a terminal from `workers/roundup/`: `npx wrangler secret put RESEND_API_KEY`, then paste the key when it asks.
 - [ ] Close the Resend window. If you lose the key, delete it in Resend and make a new one. Never reuse an old one from a chat or a note.
 
-## (e) Give a real postal mailing address (CASL)
+## (e) Do not put a mailing address in email or on the site
 
-Canada's anti-spam law (CASL) requires every list email to show a mailing address that works for at least 60 days after the email is sent. A PO box or a mailbox service address is commonly used instead of a home address; confirm with your lawyer.
-
-- [ ] **Pages project**, Production environment, **Variables and Secrets**: add `MAILING_ADDRESS`, type **Text**, with the full address, street line and postal code included.
-- [ ] **Roundup Worker**: put the same address in `workers/roundup/wrangler.toml` under `[vars]`, as `MAILING_ADDRESS = "..."`. It is not a secret: it is printed in every email.
-- [ ] **Contract**: replace the placeholder in `shared/contract.json` (`address.postal`) with the same address and set `address.pending` to `false`. While it is still pending, a `main` build with the **`signup`** launch flag on fails on purpose (see `releaseProblems` in `scripts/flags.mjs`), so the signup forms cannot launch with the placeholder.
-- [ ] After changing Pages variables, redeploy (Deployments, then the latest one, then **Retry deployment**). Variables only apply to new deployments.
-
-What happens if you skip this: the sign-in code still sends (it is not list mail), but the signup confirmation, the welcome and the roundup refuse to send and log `mailing_address_missing`. The roundup Worker stops with "MAILING_ADDRESS is not set or is still the placeholder (CASL)".
+Emails and web pages do not include a postal mailing address. The footer is the sender name, the contact email and, for list mail, an unsubscribe link. Do not add a `MAILING_ADDRESS` variable to the Pages project or the roundup Worker, and do not put a street address in `shared/contract.json`. Builds and launches do not require one.
 
 ## (f) Database, migrations and the roundup Worker
 
@@ -83,7 +76,7 @@ The Worker reads the subscriber list from the same D1 database the website uses,
 
 ## (g) Test checklist
 
-Test on a preview deployment first: add the same `RESEND_API_KEY`, `MAILING_ADDRESS` (and `MAIL_FROM` if you changed it) to the Pages **Preview** environment. Preview has its own database, so tests there never touch real subscribers.
+Test on a preview deployment first: add the same `RESEND_API_KEY` (and `MAIL_FROM` if you changed it) to the Pages **Preview** environment. Preview has its own database, so tests there never touch real subscribers. Do not add a mailing address variable.
 
 - [ ] **Sign-in code.** Ask for a code on the preview's sign-in page, or run `curl -X POST https://<preview address>/api/auth/request-code -H 'content-type: application/json' -d '{"email":"<your address>"}'`. The email arrives with the code in the subject: `Your Extern Insider code is 123456`.
 - [ ] **Inbox checks.** In Gmail, open that email, then the three-dot menu, then **Show original**. SPF, DKIM and DMARC should all say `PASS`.
@@ -165,7 +158,7 @@ When a hospital is added to `data/hospitals.json`, add its feed id to `HOSPITAL_
 
 These are text changes for `shared/contract.json` and the site and app. The QA fixes change (Dec 3, 2026) applied the web ones:
 
-- [ ] `address.postal` and `address.pending`: the real address, and `false` (step e). This is the launch blocker. Still open: only the owner has the address.
+- [x] A mailing address is not used on the site or in email (step e). `address.postal` stays empty. Do not add `MAILING_ADDRESS` to Pages or the Worker.
 - [x] `email.consentPageCards`, the "What we send" card: applied. It no longer mentions a receipt. It now names the confirm link (works for 7 days), the one welcome email, and the sign-in code.
 - [x] `email.sentBody` and `web.emailSentBody`: applied. Both end with "The link works for 7 days."
 - [x] Error text for the `email_not_sent` reply (503): applied on the web as `web.emailNotSent` ("We could not send the email just now. Nothing was sent. Try again in a few minutes."). The signup forms, the sign-in page and the roundup box on /pass/active show it for that reply only. Still open in the iPhone app: the iOS build is in App Review and was not changed.
@@ -182,5 +175,5 @@ These are text changes for `shared/contract.json` and the site and app. The QA f
 - **A crash mid-send** can skip up to 10 people for that week. Nobody ever gets the same roundup twice.
 - **No automatic bounce or complaint handling** yet: check Resend weekly (see above).
 - **Preview sends real email** once it has `RESEND_API_KEY`. Only testers sign up there, but keep it in mind.
-- **The address lives in three places** (Pages variable, Worker `wrangler.toml`, contract). Change all three together.
+- **Do not put a street address** in Pages variables, the Worker, the contract, or email footers.
 - **The roundup is only as fresh as the public feed.** If the site has not been rebuilt with new data, the roundup has nothing new and sends nothing.

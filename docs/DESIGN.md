@@ -42,7 +42,7 @@ One file owns every value: `shared/contract.json`, key `tokens`. The website's C
 6. **Practice questions always carry the label** "Practice questions, not the hospital's actual questions", the date they were generated, a "Sourced from" list, and how they were made.
 7. **Locked questions show a count and a category only.** Their text is never on the page.
 8. **The pass is one payment with no end date.** No subscription words, no countdowns, no buyer counts, no testimonials. The refund sentence comes from one constant.
-9. **Under every email form:** who sends the email, why, how to unsubscribe, a contact address and a postal address. No box is ticked in advance.
+9. **Under every email form:** who sends the email, why, how to unsubscribe, and a contact email. No postal mailing address. No box is ticked in advance.
 10. **Tap targets are at least 44 points.** Text follows the reader's text-size setting.
 11. **No `JobPosting` structured data.** The site is a tracker, not a job board.
 

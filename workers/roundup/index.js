@@ -191,7 +191,7 @@ export async function runAlerts(options) {
   return [day, await runRoundup({ ...options, cadence: 'weekly', maxSends: options.maxSends - day.sent - day.failed })];
 }
 
-/** The cron entry point. Refuses to send, loudly, when the mailer or the CASL mailing address is not set up. */
+/** The cron entry point. Refuses to send, loudly, when the mailer is not set up. */
 export async function scheduled(controller, env) {
   const status = mailStatus(env);
   console.log(status.line);
@@ -205,7 +205,6 @@ export async function scheduled(controller, env) {
   const authSecret = typeof env.AUTH_SECRET === 'string' ? env.AUTH_SECRET.trim() : '';
   if (!siteUrl || siteUrl === 'null' || authSecret.length < 32) throw new Error('roundup not run: SITE_URL or AUTH_SECRET is not set');
   if (!dryRun && !status.configured) throw new Error('roundup not run: no mail provider key (RESEND_API_KEY) is set');
-  if (!dryRun && !status.addressSet) throw new Error('roundup not run: MAILING_ADDRESS is not set or is still the placeholder (CASL)');
 
   const fetcher = (input, init) => fetch(input, init);
   const options = {

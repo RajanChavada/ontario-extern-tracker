@@ -39,9 +39,10 @@ The iPhone app: see `ios/README.md`. Simulator only.
 
 A `main` build with `EI_LAUNCH=1` fails on purpose while any of these is true:
 
-1. The postal address still says "pending". CASL needs a real mailing address in every email. Add the street line in `shared/contract.json` (`address.postal`) and set `address.pending` to `false`.
-2. The privacy and terms pages are still drafts (`legal.draft` is `true`).
-3. A question set marked `sample` would be included.
+1. The privacy and terms pages are still drafts (`legal.draft` is `true`).
+2. A question set marked `sample` would be included.
+
+Web pages and emails do not include a mailing address, and the build does not require one.
 
 ## Steps only the owner can do
 
@@ -74,7 +75,7 @@ In this order. None of them was done by the build.
 ### Email
 
 16. **Choose a mail provider** and write the real sender behind the `Mailer` port. Until then sign-in codes and confirmation emails cannot be sent, and those requests fail on the server.
-17. **Give the street line of the mailing address** (see "Build modes" above).
+17. **Do not add a mailing address** to the site, emails, or environment variables.
 
 ### Content and legal
 

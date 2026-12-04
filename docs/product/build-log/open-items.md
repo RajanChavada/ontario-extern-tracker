@@ -4,7 +4,7 @@ Every placeholder, stub, assumption and blocker from run `20261202-1617`. Newest
 
 ## Needs the owner before launch
 
-- **O-001. Postal street line (top item).** CASL needs a mailing address under every signup form and in every email. Only the postal code `L7A 5B1` was given. The code uses `POSTAL_ADDRESS = "[postal address pending: street line needed, postal code L7A 5B1]"` and `POSTAL_ADDRESS_PENDING = true`. A `main` build with signup on fails until this is filled in.
+- **O-001. Postal street line (closed).** A personal mailing address is not shown on the site or in email. Forms and email footers use the sender name and contact email only. The build and the mailer do not require a mailing address.
 - **O-002. Tax position (GST/HST).** Not decided. Stripe Checkout is created without tax settings. Apple handles tax on its side.
 - **O-003. Mail provider.** Not chosen. Only the `Mailer` interface, the templates and an in-memory fake exist. No email is sent.
 - **O-004. Backend host.** The handlers target Cloudflare Pages Functions + D1. Nothing is provisioned. Plan cost and setup are yours.

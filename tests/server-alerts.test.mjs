@@ -77,8 +77,8 @@ async function listStory({ env = {}, follow, roundup = {} } = {}) {
 const digest = (story) => createHash('sha256').update(JSON.stringify(story)).digest('hex');
 
 // sha256 of listStory() with no flags. Updated 4 Dec 2026 after the street address was removed from pages
-// and test emails started using TEST_MAILING_ADDRESS. If a change to the list is meant, take the new value from the failure message.
-const FLAGS_OFF = '65c2f971be1b1088049deb0369a2a27b7112181b2c6e490be8718cd116586509';
+// and email footers dropped the mailing address line. If a change to the list is meant, take the new value from the failure message.
+const FLAGS_OFF = '312407735944ee5dea44b0a99d4268117c43cf6d4dfa48387622e4c97ba220c2';
 
 serverTest('flags off: signup, consent records and the roundup are byte for byte what they were before the flags', async () => {
   const today = await listStory();
@@ -101,11 +101,12 @@ test('the shipped config keeps both flags off and the Tuesday schedule', () => {
   assert.match(toml, /^FOLLOW_HOSPITAL = "0"$/m);
 });
 
-/** Every list email: who sent it, why, how to reach us, the postal address and a working unsubscribe (CASL). */
+/** Every list email: who sent it, why, how to reach us, and a working unsubscribe. No mailing address. */
 function assertCasl(m) {
-  for (const piece of [`Sent by ${contract.brand.sender}`, 'You are getting this because', `Contact: ${contract.brand.contactEmail}`, `Mailing address: ${TEST_MAILING_ADDRESS }`, `Unsubscribe:\n${m.data.unsubscribeUrl}`]) {
+  for (const piece of [`Sent by ${contract.brand.sender}`, 'You are getting this because', `Contact: ${contract.brand.contactEmail}`, `Unsubscribe:\n${m.data.unsubscribeUrl}`]) {
     assert.ok(m.text.includes(piece), `${m.template} to ${m.to} lacks "${piece}"`);
   }
+  assert.ok(!m.text.includes('Mailing address:') && !m.text.includes(TEST_MAILING_ADDRESS), `${m.template} must not include a mailing address`);
   assert.equal(m.headers['List-Unsubscribe'], `<${m.data.oneClickUrl}>`);
 }
 
