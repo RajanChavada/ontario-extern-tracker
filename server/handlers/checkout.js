@@ -31,7 +31,11 @@ export async function createCheckout(request, config, ports) {
       successUrl: `${config.siteUrl}/pass/active`,
       cancelUrl: `${config.siteUrl}/pass`,
     }, `ei-checkout-${account.id}-${window}`);
-  } catch {
+  } catch (err) {
+    const type = err?.stripeErrorType ?? 'unknown';
+    const param = err?.stripeErrorParam;
+    const status = err?.stripeHttpStatus;
+    console.error(`checkout_unavailable ${type}${param ? ` ${param}` : ''}${status != null ? ` ${status}` : ''}`);
     throw new HttpError(502, 'checkout_unavailable');
   }
   await ports.store.batch([

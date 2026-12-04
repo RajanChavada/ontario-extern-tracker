@@ -79,9 +79,19 @@ serverTest('checkout answers 502 when Stripe fails and 500 when no key is set, w
   const h = await createHarness();
   const user = await h.signIn(EMAIL);
   h.stripe.fail = true;
-  const down = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
+  const logged = [];
+  const error = console.error;
+  console.error = (...args) => logged.push(args.map(String).join(' '));
+  let down;
+  try {
+    down = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
+  } finally {
+    console.error = error;
+  }
   assert.equal(down.status, 502);
   assert.equal(down.text, '{"error":"checkout_unavailable"}');
+  assert.deepEqual(logged, ['checkout_unavailable unknown']);
+  assert.ok(!logged.join(' ').includes(EMAIL) && !logged.join(' ').includes('fake stripe'));
 
   const noKey = await createHarness({ env: { STRIPE_SECRET_KEY: '' } });
   const user2 = await noKey.signIn(EMAIL);
@@ -110,7 +120,7 @@ serverTest('the Stripe adapter sends a one-time card payment for the price, the 
       client_reference_id: 'a'.repeat(32),
       customer_email: EMAIL,
       'metadata[app]': 'extern-insider',
-      'payment_method_types[0]': 'card',
+      'allowed_payment_method_types[0]': 'card',
       success_url: `${SITE_URL}/pass/active`,
       cancel_url: `${SITE_URL}/pass`,
     });
@@ -118,12 +128,20 @@ serverTest('the Stripe adapter sends a one-time card payment for the price, the 
     assert.equal(sent.idempotencyKey, 'idem-key-1');
     assert.equal(sent.contentType, 'application/x-www-form-urlencoded');
 
-    // Stripe's error body can repeat the email. The adapter's error must not.
-    fake.respondWith(400, { error: { message: `Invalid email address: ${EMAIL}` } });
+    // Stripe's error body can repeat the email. The adapter's error must not, and should still carry the type for logs.
+    fake.respondWith(400, { error: { type: 'invalid_request_error', param: 'payment_method_types', message: `Invalid email address: ${EMAIL}` } });
     await assert.rejects(stripe.createCheckoutSession({ priceId: 'p', clientReferenceId: 'c', customerEmail: EMAIL, metadataApp: 'm', successUrl: 's', cancelUrl: 'c' }, 'k'),
-      (err) => err.message === 'stripe_checkout_failed');
+      (err) => {
+        assert.equal(err.message, 'stripe_checkout_failed');
+        assert.ok(!err.message.includes(EMAIL) && !String(err.stack).includes(EMAIL));
+        assert.equal(err.stripeErrorType, 'invalid_request_error');
+        assert.equal(err.stripeErrorParam, 'payment_method_types');
+        assert.equal(err.stripeHttpStatus, 400);
+        return true;
+      });
     fake.respondWith(200, { id: 'cs_fake_no_url' });
-    await assert.rejects(stripe.createCheckoutSession({ priceId: 'p', clientReferenceId: 'c', customerEmail: EMAIL, metadataApp: 'm', successUrl: 's', cancelUrl: 'c' }, 'k'));
+    await assert.rejects(stripe.createCheckoutSession({ priceId: 'p', clientReferenceId: 'c', customerEmail: EMAIL, metadataApp: 'm', successUrl: 's', cancelUrl: 'c' }, 'k'),
+      (err) => err.message === 'stripe_checkout_failed' && err.stripeErrorType === undefined && err.stripeHttpStatus === 200);
   } finally {
     await fake.close();
   }
@@ -143,9 +161,21 @@ serverTest('the checkout route works end to end over the real adapter', async ()
     assert.equal(fake.requests[0].form.client_reference_id, user.id);
     assert.equal(fake.requests[0].form.mode, 'payment');
     assert.equal(fake.requests[0].idempotencyKey, `ei-checkout-${user.id}-${Math.floor(START / (24 * 60 * 60))}`);
-    fake.respondWith(500, { error: { message: 'boom' } });
+    fake.respondWith(400, { error: { type: 'invalid_request_error', param: 'payment_method_types', message: `Invalid email address: ${EMAIL}` } });
     h.clock.advance(24 * 60 * 60);
-    assert.equal((await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} })).status, 502);
+    const logged = [];
+    const error = console.error;
+    console.error = (...args) => logged.push(args.map(String).join(' '));
+    let failed;
+    try {
+      failed = await h.call('POST', '/api/checkout', { cookie: user.cookie, body: {} });
+    } finally {
+      console.error = error;
+    }
+    assert.equal(failed.status, 502);
+    assert.equal(failed.text, '{"error":"checkout_unavailable"}');
+    assert.deepEqual(logged, ['checkout_unavailable invalid_request_error payment_method_types 400']);
+    assert.ok(!logged.join(' ').includes(EMAIL) && !JSON.stringify(failed).includes(EMAIL));
   } finally {
     await fake.close();
   }
