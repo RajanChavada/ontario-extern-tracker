@@ -233,7 +233,7 @@ export function postingMain(p, h, feed, today, c, { cal = '', contact = '' } = {
   const stale = st.stale && day ? `<p class="notice stale" role="status"><b>${esc(fill(L.staleTitle, { hospital: h.short_name, date: monthDay(day) }))}</b> ${esc(L.staleBody)}</p>` : '';
   const https = /^https:\/\//.test(p.source_url || '');
   const action = open && p.apply_url
-    ? `<a class="btn primary" href="${esc(p.apply_url)}" ${out(p, h, 'open')} ${applyData(p, h, c)}>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote">${esc(L.applyNote)}${cal ? ` <a class="link" href="${esc(cal)}" data-hospital="${esc(h.id)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
+    ? `<a class="btn primary" href="${esc(p.apply_url)}" ${out(p, h, 'open')} ${applyData(p, h, c)}>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote" data-hospital="${esc(h.id)}">${esc(L.applyNote)}${cal ? ` <a class="link" href="${esc(cal)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
     : https ? `<a class="btn" href="${esc(p.source_url)}" ${out(p, h, st.status)}>${esc(W.hospitalPage)} ${icon('ext')}</a>` : '';
   const links = p.links.length ? `<ul class="plinks">${p.links.map((l) => `<li><a class="link" href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul>` : '';
   const facts = [[W.facts.firstSeen, p.first_seen && dateLong(p.first_seen)], [W.facts.unit, p.unit], [W.facts.openTo, p.open_to], [W.facts.pay, p.pay_text], [W.facts.positions, p.positions]]
