@@ -471,7 +471,7 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .fq .tips li { font-size: 15px; line-height: 1.4; }
 .fq .tips .i { margin-top: 1px; }
 .fq .reveal .from { margin-top: 4px; }
-.note { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+label.note { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .note textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 12px; border: 1.5px solid var(--navy); border-radius: 12px; background: #fff; font: 15px/1.4 var(--font-body); color: var(--navy); resize: vertical; }
 .qnav { display: flex; gap: 8px; margin-top: 12px; }
 .qnav .btn { flex: 1; height: 48px; font-size: 15px; }
@@ -525,8 +525,8 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .w-table .marks { gap: 6px; margin-top: 8px; }
 .w-table .mark { min-height: 30px; padding: 0 10px; border-radius: 10px; font-size: 12.5px; }
 /* "Not open right now": the closed and unconfirmed postings in one fold, one line per note. */
-.notopen > summary { display: list-item; min-height: 44px; padding: 10px 2px; cursor: pointer; }
-.notopen td.note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notopen > summary { display: flex; align-items: center; gap: 8px; font-weight: 700; min-height: 44px; padding: 10px 2px; cursor: pointer; }
+.notopen td.note { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .notopen-alert { margin: 10px 2px 4px; font-size: 14px; }
 /* Signup forms with a title, the apply panel and the follow form on a closed posting. */
 .signup-h { display: block; font-size: 16px; font-weight: 800; margin-bottom: 8px; }
