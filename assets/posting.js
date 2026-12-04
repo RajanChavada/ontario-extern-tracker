@@ -9,7 +9,8 @@ const main = document.getElementById('posting-main');
 const today = ontarioToday();
 
 main.addEventListener('click', (event) => {
-  if (event.target.closest('a[data-apply]')) track('posting_click', { hospital: main.dataset.posting, status: 'open' });
+  const out = event.target.closest('a[data-out]');
+  if (out) track('posting_click', { hospital: out.dataset.hospital, posting: main.dataset.posting, type: out.dataset.out });
 });
 
 if (today !== main.dataset.asOf) {

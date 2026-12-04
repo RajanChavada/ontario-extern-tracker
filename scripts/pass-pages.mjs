@@ -53,7 +53,7 @@ function practiceCard(h, mine, { contract: c, questions, flags }, from) {
   const n = questionCounts(general);
   const own = mine.length ? (() => { const k = questionCounts(mine); return `<a class="btn mt14" href="/questions/${esc(h.id)}">${esc(fill(W.hospitalSetLine, { hospital: h.short_name, total: k.total, free: k.free }))}</a>`; })() : '';
   const list = general.length ? `<p class="disc mt14">${esc(fill(W.practiceFallbackBody, { sets: n.sets, free: n.free }))}</p>${generalList(general, c)}` : '';
-  return `<div class="w-card passcard" data-question-set="${esc(mine[0]?.id || '')}"><h3>${esc(W.practiceFallbackTitle)}</h3><p class="disc">${esc(c.questions.label)}</p>${own}${list}${flags.pass ? getPassButton(c, from, 'btn primary mt14') : ''}</div>`;
+  return `<div class="w-card passcard" data-question-set="${esc(mine[0]?.id || '')}"><h3>${esc(W.practiceFallbackTitle)}</h3><p class="disc">${esc(c.questions.label)}</p>${own}${list}${flags.pass ? getPassButton(c, from, 'btn mt14') : ''}</div>`;
 }
 
 /** The practice-questions card on a posting page: the full card for desktop and the short one for a phone. */

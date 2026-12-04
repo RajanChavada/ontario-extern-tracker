@@ -357,7 +357,7 @@ export function practiceBlock(c, counts) {
   const W = c.web;
   return `<div class="w-card passrow practice-block">
       <div><h2>${esc(W.homePracticeTitle)}</h2><p>${esc(fill(W.homePracticeBody, { free: counts.free, sets: counts.sets }))} ${esc(c.questions.label)}</p></div>
-      <div class="center"><a class="btn primary fit" href="/questions#general-sets">${esc(W.homePracticeButton)}</a></div>
+      <div class="center"><a class="btn fit" href="/questions#general-sets">${esc(W.homePracticeButton)}</a></div>
     </div>`;
 }
 

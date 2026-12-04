@@ -70,6 +70,9 @@ const added = (p, c) => fill(c.feed.labels.added, { date: monthDay(p.first_seen)
 const tags = (r) => [r.group, r.isNew && r.group === 'open' ? 'new' : '', r.soon ? 'soon' : ''].filter(Boolean).join(' ');
 /** No closing date: a talent pool keeps its own words; any other posting says the date was not posted. */
 const noDate = (p, c, poolText) => (p.type === 'talent_pool' ? poolText : c.feed.labels.closingNotPosted);
+// A link to the hospital's site opens a new tab. data-out and data-hospital feed posting_click (home.js, posting.js):
+// type = posting | pool | unconfirmed. A closed posting's hospital page is not counted.
+const out = (p, h, status) => `target="_blank" rel="noopener"${status === 'closed' ? '' : ` data-out="${status === 'unconfirmed' ? 'unconfirmed' : p.type === 'talent_pool' ? 'pool' : 'posting'}" data-hospital="${esc(h.id)}"`}`;
 
 function tableRow(r, feed, today, c) {
   const { p, h, st } = r;
@@ -79,7 +82,7 @@ function tableRow(r, feed, today, c) {
   const checked = `<td class="muted">${esc(checkedShort(p.last_checked, today))}</td>`;
   if (r.group === 'closed') return `<tr class="closed" data-posting="${esc(p.id)}" data-tags="closed">${hospital}<td class="role">${title}</td><td>${esc(L.statuses.closed.charAt(0) + L.statuses.closed.slice(1).toLowerCase())}${p.closes_on ? ' ' + esc(dayShort(p.closes_on)) : ''}</td>${checked}<td>${esc(L.closedAction)}</td></tr>`;
   if (r.group === 'unconfirmed') {
-    const link = /^https:\/\//.test(p.source_url || '') ? `<a class="link strong" href="${esc(p.source_url)}" rel="noopener">${esc(c.web.hospitalPage)} ↗</a>` : '';
+    const link = /^https:\/\//.test(p.source_url || '') ? `<a class="link strong" href="${esc(p.source_url)}" ${out(p, h, 'unconfirmed')}>${esc(c.web.hospitalPage)} ↗</a>` : '';
     return `<tr data-posting="${esc(p.id)}" data-tags="unconfirmed">${hospital}<td class="role">${title}</td><td class="small muted">${esc(p.note || L.statuses.unconfirmed)}</td>${checked}<td>${link}</td></tr>`;
   }
   const badge = r.group === 'pools' ? (r.isNew ? ` <span class="badge gap">${esc(added(p, c))}</span>` : '') : r.isNew ? ` <span class="badge new gap">${esc(L.new)}</span>` : '';
@@ -87,7 +90,7 @@ function tableRow(r, feed, today, c) {
   const closes = p.closes_on
     ? `<td><b>${esc(dayShort(p.closes_on))}</b>${r.soon ? ` <span class="badge soon gap">${esc(leftBadge(st.daysLeft, c))}</span>` : ''}<br><span class="small muted">${esc(st.showTimeNotStated ? L.timeNotStated : clock(p.closes_at))}</span></td>`
     : `<td class="muted">${esc(noDate(p, c, L.noClosingDate))}</td>`;
-  const apply = p.apply_url ? `<a class="link strong" href="${esc(p.apply_url)}" rel="noopener" data-apply>${esc(applyText(p, c))} ↗</a>` : '';
+  const apply = p.apply_url ? `<a class="link strong" href="${esc(p.apply_url)}" ${out(p, h, 'open')} data-apply>${esc(applyText(p, c))} ↗</a>` : '';
   return `<tr data-posting="${esc(p.id)}" data-tags="${tags(r)}">${hospital}<td class="role">${title}${badge}${unstated}</td>${closes}${checked}<td>${apply}</td></tr>`;
 }
 
@@ -208,8 +211,8 @@ export function postingMain(p, h, feed, today, c, { cal = '', contact = '' } = {
   const stale = st.stale && day ? `<p class="notice stale" role="status"><b>${esc(fill(L.staleTitle, { hospital: h.short_name, date: monthDay(day) }))}</b> ${esc(L.staleBody)}</p>` : '';
   const https = /^https:\/\//.test(p.source_url || '');
   const action = open && p.apply_url
-    ? `<a class="btn primary" href="${esc(p.apply_url)}" rel="noopener" data-apply>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote">${esc(L.applyNote)}${cal ? ` <a class="link" href="${esc(cal)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
-    : https ? `<a class="btn" href="${esc(p.source_url)}" rel="noopener">${esc(W.hospitalPage)} ${icon('ext')}</a>` : '';
+    ? `<a class="btn primary" href="${esc(p.apply_url)}" ${out(p, h, 'open')} data-apply>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote">${esc(L.applyNote)}${cal ? ` <a class="link" href="${esc(cal)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
+    : https ? `<a class="btn" href="${esc(p.source_url)}" ${out(p, h, st.status)}>${esc(W.hospitalPage)} ${icon('ext')}</a>` : '';
   const links = p.links.length ? `<ul class="plinks">${p.links.map((l) => `<li><a class="link" href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul>` : '';
   const facts = [[W.facts.firstSeen, p.first_seen && dateLong(p.first_seen)], [W.facts.unit, p.unit], [W.facts.openTo, p.open_to], [W.facts.pay, p.pay_text], [W.facts.positions, p.positions]]
     .filter(([, value]) => value).map(([label, value]) => `<div><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('');

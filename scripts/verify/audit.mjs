@@ -20,7 +20,6 @@ import { QUESTIONS_INDEX_PATH } from '../questions.mjs';
 
 // Owner of each row that has not shipped. Shipping a row means deleting its line.
 const TODO = {
-  F1: 'F', F2: 'F', F4: 'F', F5: 'F',
   F6: 'C', F7: 'C', F8: 'C', F9: 'C', F19: 'C', F20: 'C', F21: 'C', F22: 'C', F23: 'C', F24: 'C', F25: 'C',
   F26: 'B', F27: 'B', F29: 'B', F31: 'B', F36: 'B', F56: 'B', F57: 'B',
   F39: 'A', F41: 'A', F42: 'A', F58: 'A',

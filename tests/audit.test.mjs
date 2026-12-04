@@ -12,7 +12,7 @@ import { ZONES } from '../assets/analytics.js';
 import { QUESTIONS_INDEX_PATH, loadGuide, guideOutline } from '../scripts/questions.mjs';
 
 const TODO = {
-  F3: 'F', F11: 'B', F12: 'D', F13: 'D', F16: 'C', F17: 'C', F18: 'C', F28: 'B', F30: 'B', F32: 'B', F33: 'B', F34: 'B', F35: 'B',
+  F11: 'B', F12: 'D', F13: 'D', F16: 'C', F17: 'C', F18: 'C', F28: 'B', F30: 'B', F32: 'B', F33: 'B', F34: 'B', F35: 'B',
   F36: 'B', F37: 'B', F39: 'A', F40: 'A', F42: 'A', F44: 'A', F45: 'A', F46: 'A', F47: 'A', F49: 'D', F52: 'D', F54: 'D',
 };
 const row = (name, fn) => {

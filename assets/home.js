@@ -26,8 +26,8 @@ function applyFilter(key) {
 results.addEventListener('click', (event) => {
   const chip = event.target.closest('.chip');
   if (chip) { applyFilter(chip.dataset.filter); track('filter_used', { field: chip.dataset.filter }); return; }
-  const apply = event.target.closest('a[data-apply]');
-  if (apply) track('posting_click', { hospital: apply.closest('[data-posting]')?.dataset.posting, status: 'open' });
+  const out = event.target.closest('a[data-out]');
+  if (out) track('posting_click', { hospital: out.dataset.hospital, posting: out.closest('[data-posting]')?.dataset.posting, type: out.dataset.out });
 });
 
 fetch('/feed/v1/postings.json').then((res) => (res.ok ? res.json() : null)).then((feed) => {
