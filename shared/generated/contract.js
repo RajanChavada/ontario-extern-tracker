@@ -13,8 +13,8 @@ export default {
   "heroLead": "A free tracker. One list of public extern postings, with the closing dates each hospital published and a link to the hospital's own posting."
  },
  "address": {
-  "postal": "[postal address pending: street line needed, postal code L7A 5B1]",
-  "pending": true
+  "postal": "12 Agosto Street, Brampton, ON L7A 5B1",
+  "pending": false
  },
  "legal": {
   "draft": true,
@@ -74,7 +74,7 @@ export default {
    "openQuestions": "Open practice questions",
    "seeWeb": "See the pass · {price}"
   },
-  "webRefundText": "Web purchases are processed by Stripe. Contact us at {contactEmail} about refunds.",
+  "webRefundText": "Web purchases are processed by Stripe. Email us at {contactEmail} within 14 days of purchase for a full refund. Your pass turns off when the refund goes through.",
   "webOnlyLine": "This pass opens on this website, for the email you buy with. The iPhone app has its own pass."
  },
  "questions": {

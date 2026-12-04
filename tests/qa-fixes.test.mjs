@@ -1,5 +1,5 @@
 // The QA review fixes (Dec 2026): honest pass copy by place, hospital practice sets, counts from the sets, the
-// phone layout, the locked guide, the neutral refund line and pages opened from the iPhone app.
+// phone layout, the locked guide, the 14-day web refund line and pages opened from the iPhone app.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -155,7 +155,7 @@ test('copy by place: no "both places", "Add email" or web sign-in copy while aut
   } finally { rmSync(b.out, { recursive: true, force: true }); }
 });
 
-test('the refund line is neutral on every web page, and the browser copy carries no app-only sentence', () => {
+test('the 14-day web refund line is on the terms page, and the browser copy carries no app-only sentence', () => {
   for (const b of [preview, main]) for (const f of builtFiles(b.out).filter((x) => /\.(html|js|txt)$/.test(x))) assert.equal(read(b, f).includes('All sales are final'), false, f);
   assert.ok(plain(read(preview, 'terms.html')).includes(contract.pass.webRefundText.replace('{contactEmail}', contract.brand.contactEmail)));
 });

@@ -61,26 +61,27 @@ const json = (p) => JSON.parse(readFileSync(root + p, 'utf8'));
 const contract = json('shared/contract.json');
 const data = json('data/hospitals.json');
 // The contract as it will be once the owner has filled in the address and the legal pages are approved.
-const READY = { ...contract, address: { postal: '1 Example Street, Example Town ON L7A 5B1', pending: false }, legal: { ...contract.legal, draft: false } };
+const READY = { ...contract, legal: { ...contract.legal, draft: false } };
+const PENDING_ADDRESS = { postal: '[postal address pending: street line needed, postal code L7A 5B1]', pending: true };
 const MAIN = { mode: 'main', flags: OFF };
 const LAUNCH = { mode: 'main', flags: ON };
 const only = (flag) => ({ mode: 'main', flags: { ...OFF, [flag]: true } });
 
 test('releaseProblems: a preview and a main build with the flags off are never stopped', () => {
-  assert.deepEqual([contract.address.pending, contract.legal.draft], [true, true], 'the committed contract is not ready to launch');
+  assert.deepEqual([contract.address.pending, contract.legal.draft], [false, true], 'the address is filled in; the legal pages are still drafts');
   assert.deepEqual(releaseProblems({ mode: 'preview', flags: ON }, contract, [{ id: 's', sample: true }]), []);
   assert.deepEqual(releaseProblems(MAIN, contract, []), []);
   assert.deepEqual(releaseProblems(LAUNCH, READY, [{ id: 'real' }]), []);
 });
 
 test('releaseProblems: signup on main needs the postal address, and the message names the street line and the fix', () => {
-  const [problem, ...rest] = releaseProblems(only('signup'), { ...READY, address: contract.address });
+  const [problem, ...rest] = releaseProblems(only('signup'), { ...READY, address: PENDING_ADDRESS });
   assert.deepEqual(rest, []);
   assert.match(problem, /postal address is pending: the street line is missing/);
   assert.match(problem, /address\.postal in shared\/contract\.json and set address\.pending to false/);
   // the address is only needed where a signup form is shown
-  assert.deepEqual(releaseProblems(only('pass'), { ...READY, address: contract.address }), []);
-  assert.deepEqual(releaseProblems(only('questions'), { ...READY, address: contract.address }), []);
+  assert.deepEqual(releaseProblems(only('pass'), { ...READY, address: PENDING_ADDRESS }), []);
+  assert.deepEqual(releaseProblems(only('questions'), { ...READY, address: PENDING_ADDRESS }), []);
   // a missing value is not "ready"
   assert.equal(releaseProblems(only('signup'), { ...READY, address: undefined }).length, 1);
   assert.equal(releaseProblems(only('signup'), { ...READY, address: { postal: 'x' } }).length, 1);
@@ -93,7 +94,7 @@ test('releaseProblems: any flag on main needs the legal pages out of draft', () 
     assert.match(problems[0], /privacy and terms pages are still drafts.*set legal\.draft to false in shared\/contract\.json/, flag);
   }
   assert.equal(releaseProblems(only('pass'), { ...READY, legal: undefined }).length, 1);
-  assert.equal(releaseProblems(LAUNCH, contract).length, 2, 'the address and the legal pages, both named');
+  assert.equal(releaseProblems(LAUNCH, contract).length, 1, 'the legal pages only, now that the address is filled in');
 });
 
 test('releaseProblems: a sample set in a main build is named, with or without flags', () => {
@@ -155,13 +156,12 @@ test('a preview build has the feed and the questions index, with the sample sets
   assert.deepEqual(extra.filter((f) => !/^(questions|email|pass|practice|privacy|terms|sign-in|guide)([./]|$)|^assets\/(site|email|pass|signin|practice|questions|guide)\.js$/.test(f)), []);
 });
 
-test('a main launch build fails while the postal address is pending, and names the street line', () => {
+test('a main launch build of the committed contract still fails while the legal pages are drafts', () => {
   for (const options of [{ mode: 'launch' }, { mode: 'main', extraEnv: { EI_LAUNCH: '1' } }]) {
     const { out, code, stderr } = buildSite(options);
     assert.equal(code, 1, JSON.stringify(options));
-    assert.match(stderr, /BUILD FAILED: postal address is pending: the street line is missing/);
-    assert.match(stderr, /address\.postal in shared\/contract\.json and set address\.pending to false/);
-    assert.match(stderr, /privacy and terms pages are still drafts/);
+    assert.match(stderr, /BUILD FAILED: the privacy and terms pages are still drafts.*set legal\.draft to false/);
+    assert.doesNotMatch(stderr, /postal address/);
     assert.deepEqual(builtFiles(out), [], 'a stopped build writes nothing');
     rmSync(out, { recursive: true, force: true });
   }

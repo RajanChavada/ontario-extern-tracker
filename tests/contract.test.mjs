@@ -17,9 +17,10 @@ test('the pass: the refund sentence, the price and the product ids are the agree
   assert.equal(contract.version, 1);
   // The iPhone app's sentence (App Store purchases). The web never shows it: it shows webRefundText.
   assert.equal(contract.pass.refundText, "One-time purchase. All sales are final, except where Apple's refund policy or applicable law requires otherwise.");
-  // TODO(owner): the web refund policy is not decided. Neutral until it is: no window, no promise, no Apple.
-  assert.equal(contract.pass.webRefundText, 'Web purchases are processed by Stripe. Contact us at {contactEmail} about refunds.');
-  assert.doesNotMatch(contract.pass.webRefundText, /apple|final|days|guarantee/i);
+  // Web refund policy (owner, 2026-12-04): full refund within 14 days, then the pass turns off. No Apple wording on the web.
+  assert.equal(contract.pass.webRefundText, 'Web purchases are processed by Stripe. Email us at {contactEmail} within 14 days of purchase for a full refund. Your pass turns off when the refund goes through.');
+  assert.doesNotMatch(contract.pass.webRefundText, /apple|final|guarantee/i);
+  assert.match(contract.pass.webRefundText, /14 days of purchase for a full refund/);
   assert.equal(contract.pass.priceCents, 999);
   assert.equal(contract.pass.currency, 'CAD');
   assert.equal(contract.pass.priceDisplay, `CA$${(contract.pass.priceCents / 100).toFixed(2)}`); // CA$9.99, from the cents
@@ -32,7 +33,7 @@ test('the pass: the refund sentence, the price and the product ids are the agree
   assert.doesNotMatch(JSON.stringify(contract), /sk_(live|test)_|rk_(live|test)_|pk_live_|whsec_|-----BEGIN/);
 });
 
-test('the postal address is the pending placeholder until the owner fills it in', () => {
+test('the postal address is filled in, with no placeholder text', () => {
   assert.equal(typeof contract.address.pending, 'boolean');
   if (contract.address.pending) assert.equal(contract.address.postal, '[postal address pending: street line needed, postal code L7A 5B1]');
   else assert.doesNotMatch(contract.address.postal, /pending|needed|[[\]]/i, 'a filled-in address has no placeholder text left');
