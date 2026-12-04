@@ -6,10 +6,10 @@ import { contract } from '../server/contract.js';
 import { MailerError, createFakeMailer } from '../server/ports/mailer.js';
 import { runRoundup, scheduled, weekOf } from '../workers/roundup/index.js';
 import { fakeD1 } from './helpers/fakeD1.mjs';
-import { captureLogs, createHarness, randomHex, serverTest, SITE_URL, START } from './helpers/harness.mjs';
+import { captureLogs, createHarness, randomHex, serverTest, SITE_URL, START, TEST_MAILING_ADDRESS } from './helpers/harness.mjs';
 
 const KEY = 're' + '_' + randomHex(12);
-const ADDRESS = '123 Example Street, Brampton ON L7A 5B1';
+const ADDRESS = '123 Example Street, Anytown ON A1A 1A1';
 const WEEK = 7 * 86400;
 const posting = (id, extra) => ({ id, hospital_id: 'h-1', title: `Extern ${id}`, type: 'vacancy', status: 'open', closes_on: null, url: `${SITE_URL}/p/${id}`, ...extra });
 const FEED = {
@@ -59,7 +59,7 @@ test('the run key is the Monday of the week, in UTC', () => {
 serverTest('the roundup goes to confirmed subscribers only, lists open postings with the talent pool labelled, and its one-click link unsubscribes', async () => {
   const h = await createHarness();
   await subscribe(h);
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   const fetched = [];
   assert.deepEqual(await fire(h, mailer, { fetched }), { runKey: '2027-01-11', status: 'done', sent: 2, failed: 0 });
   assert.deepEqual(fetched, [`${SITE_URL}/feed/v1/postings.json`]);
@@ -82,7 +82,7 @@ serverTest('the roundup goes to confirmed subscribers only, lists open postings 
 serverTest('a double firing, a retry and the later firings that morning send nothing twice', async () => {
   const h = await createHarness();
   await subscribe(h);
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   const both = await Promise.all([fire(h, mailer), fire(h, mailer)]);
   assert.equal(both[0].sent + both[1].sent, 2);
   assert.deepEqual(recipients(mailer), ['a@example.test', 'b@example.test']);
@@ -95,7 +95,7 @@ serverTest('a double firing, a retry and the later firings that morning send not
 serverTest('next week lists only what is new since the last roundup, and a week with nothing new sends nothing', async () => {
   const h = await createHarness();
   await subscribe(h);
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   await fire(h, mailer);
   assert.deepEqual(await fire(h, mailer, { now: START + WEEK }), { runKey: '2027-01-18', status: 'skipped', sent: 0, failed: 0 });
   assert.equal(mailer.messages.length, 2, 'no email for an empty week');
@@ -110,7 +110,7 @@ serverTest('next week lists only what is new since the last roundup, and a week 
 serverTest('one failing recipient does not stop the run, and a rate limit is retried with backoff', async () => {
   const h = await createHarness();
   await subscribe(h, { confirmed: ['a@example.test', 'b@example.test', 'c@example.test'] });
-  const fake = createFakeMailer();
+  const fake = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   let limited = false;
   const mailer = {
     async send(message) {
@@ -140,7 +140,7 @@ serverTest('an account-level error stops the run and releases everyone not reach
   assert.deepEqual(await sends(h), [], 'nobody is marked, so nobody is skipped');
   assert.equal((await h.store.first('SELECT status FROM roundup_runs')).status, 'sending');
 
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   assert.deepEqual(await fire(h, mailer, { now: START + 900 }), { runKey: '2027-01-11', status: 'done', sent: 2, failed: 0 });
   assert.deepEqual(recipients(mailer), ['a@example.test', 'b@example.test']);
 });
@@ -148,7 +148,7 @@ serverTest('an account-level error stops the run and releases everyone not reach
 serverTest('the per-firing cap leaves the run open, and someone who unsubscribes meanwhile gets nothing', async () => {
   const h = await createHarness();
   await subscribe(h, { confirmed: ['a@example.test', 'b@example.test', 'c@example.test'] });
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   assert.deepEqual(await fire(h, mailer, { maxSends: 1 }), { runKey: '2027-01-11', status: 'sending', stopped: null, sent: 1, failed: 0 });
   assert.deepEqual(recipients(mailer), ['a@example.test']);
 
@@ -162,7 +162,7 @@ serverTest('the per-firing cap leaves the run open, and someone who unsubscribes
 serverTest('a dry run counts, sends nothing and writes nothing', async () => {
   const h = await createHarness();
   await subscribe(h);
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   assert.deepEqual(await fire(h, mailer, { dryRun: true }), { runKey: '2027-01-11', status: 'dry-run', postings: 2, recipients: 2, sent: 0, failed: 0 });
   assert.equal(mailer.messages.length, 0);
   assert.equal(await h.count('roundup_runs'), 0);
@@ -191,7 +191,7 @@ serverTest('the cron refuses to run, loudly, without a provider key or a real ma
   for (const [env, reason] of [
     [{ MAILING_ADDRESS: ADDRESS }, /RESEND_API_KEY/],
     [{ RESEND_API_KEY: KEY }, /MAILING_ADDRESS/],
-    [{ RESEND_API_KEY: KEY, MAILING_ADDRESS: contract.address.postal }, /MAILING_ADDRESS/],
+    [{ RESEND_API_KEY: KEY, MAILING_ADDRESS: '   ' }, /MAILING_ADDRESS/],
     [{ RESEND_API_KEY: KEY, MAILING_ADDRESS: ADDRESS, AUTH_SECRET: 'short' }, /AUTH_SECRET/],
   ]) {
     const { calls, lines, error } = await cron(h, env);

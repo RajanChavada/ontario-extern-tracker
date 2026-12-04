@@ -78,8 +78,8 @@ if (strict && staleOpen.length) fail(`shown as open on a check older than 2 days
 if (age > 2) console.log(`note: the page's "Last full check" line reads ${data.dataset_checked} (the oldest entry check, ${age} days ago)`);
 const oldest = data.entries.map(e => e.last_verified).sort()[0];
 
-// 1b. Release gate for the flagged features (architecture 14). A main build stops here while the postal address
-// is pending, while the legal pages are drafts, or if a sample question set would be shown.
+// 1b. Release gate for the flagged features (architecture 14). A main build stops here while the legal
+// pages are drafts, or if a sample question set would be shown. Web pages do not require a mailing address.
 const contract = JSON.parse(readFileSync(process.env.ET_CONTRACT || root + 'shared/contract.json')); // ET_CONTRACT: tests only
 let questionSets; // every set under content/questions/, in full. Full sets are never written into dist/.
 let fullGuide;    // the whole interview guide. Only guideOutline(fullGuide) reaches a page.

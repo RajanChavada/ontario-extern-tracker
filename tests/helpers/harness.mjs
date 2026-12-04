@@ -20,6 +20,8 @@ export const sqliteStore = await import('../../server/ports/sqliteStore.js').the
 export const serverTest = (name, fn) => test(name, { skip: sqliteStore ? false : NO_SQLITE }, fn);
 
 export const SITE_URL = 'https://preview.example.test';
+/** CASL footer in test emails only. Not the owner's address, and never shown on web pages. */
+export const TEST_MAILING_ADDRESS = '123 Example Street, Anytown ON A1A 1A1';
 export const START = 1_800_000_000; // a fixed day, so no test depends on today's date
 
 export const randomHex = (bytes = 32) => toHex(crypto.getRandomValues(new Uint8Array(bytes)));
@@ -55,7 +57,7 @@ export async function createHarness({ env: overrides = {}, questionSets = QUESTI
   const clock = { now: () => now, advance: (seconds) => { now += seconds; } };
   const base = sqliteStore();
   const store = wrapDb ? wrapDb(base.db) : base;
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   const ca = await createTestAppleCa({ now });
   const stripe = {
     calls: [],

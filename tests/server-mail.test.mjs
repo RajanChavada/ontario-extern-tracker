@@ -11,7 +11,7 @@ import { captureLogs, createHarness, randomHex, serverTest, SITE_URL } from './h
 // The prefix is joined so the repo never holds a key-like string.
 const KEY = 're' + '_' + randomHex(12);
 const EMAIL = 'reader@example.test';
-const ADDRESS = '123 Example Street, Brampton ON L7A 5B1';
+const ADDRESS = '123 Example Street, Anytown ON A1A 1A1';
 const LINKS = { unsubscribeUrl: 'https://ontarioexterns.ca/email/unsubscribe?t=abc', oneClickUrl: 'https://ontarioexterns.ca/api/unsubscribe?t=abc' };
 const POSTINGS = [
   { id: 'v', hospital: 'Vacancy Health', title: 'Clinical Extern', type: 'vacancy', closesOn: '2027-01-20', url: 'https://ontarioexterns.ca/p/v' },
@@ -64,8 +64,11 @@ test('every list email has a visible unsubscribe link, the one-click headers, th
   }
 });
 
-test('the footer address comes from MAILING_ADDRESS, else the contract placeholder', async () => {
-  assert.ok(renderMail('welcome', SAMPLE.welcome).text.includes(`Mailing address: ${contract.address.postal}`));
+test('the footer address comes from MAILING_ADDRESS; the contract no longer supplies a street address', async () => {
+  const fallback = renderMail('welcome', SAMPLE.welcome).text;
+  assert.equal(contract.address.postal, '');
+  assert.match(fallback, /Mailing address: \n/);
+  assert.doesNotMatch(fallback, /Agosto|L7A|5B1/);
   assert.ok(renderMail('welcome', SAMPLE.welcome, { mailingAddress: ` ${ADDRESS} ` }).text.includes(`Mailing address: ${ADDRESS}\n`));
   const { calls, fetch } = fakeFetch();
   await createMailer({ RESEND_API_KEY: KEY, MAILING_ADDRESS: ADDRESS }, { fetch }).send({ to: EMAIL, template: 'roundup', data: SAMPLE.roundup });
@@ -170,7 +173,7 @@ test('a Resend error carries the status only, never the key, the address or the 
 });
 
 test('CASL: the production mailer refuses list mail without a real mailing address, and still sends the sign-in code', async () => {
-  for (const mailingAddress of [undefined, '', '   ', contract.address.postal]) {
+  for (const mailingAddress of [undefined, '', '   ']) {
     const { calls, mailer } = resend({ mailingAddress });
     for (const template of LIST_TEMPLATES) {
       await assert.rejects(mailer.send({ to: EMAIL, template, data: SAMPLE[template] }), { name: 'MailerError', code: 'mailing_address_missing' });
@@ -188,7 +191,7 @@ test('mailStatus says yes or no and never holds a value', () => {
   assert.equal(status.line, 'mail status: provider resend, mailer configured: yes, address set: yes');
   for (const value of Object.values(env)) assert.ok(!status.line.includes(value));
   assert.equal(mailStatus({}).line, 'mail status: provider resend, mailer configured: no, address set: no');
-  assert.equal(mailStatus({ RESEND_API_KEY: KEY, MAILING_ADDRESS: contract.address.postal }).addressSet, false, 'the placeholder is not an address');
+  assert.equal(mailStatus({ RESEND_API_KEY: KEY, MAILING_ADDRESS: '' }).addressSet, false, 'an empty mailing address is not set');
   assert.equal(mailStatus({ MAIL_PROVIDER: 'made-up-provider', RESEND_API_KEY: KEY }).line, 'mail status: provider unknown, mailer configured: no, address set: no');
 });
 

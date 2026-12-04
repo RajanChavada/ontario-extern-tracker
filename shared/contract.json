@@ -12,7 +12,7 @@
     "heroLead": "A free tracker. One list of public extern postings, with the closing dates each hospital published and a link to the hospital's own posting."
   },
   "address": {
-    "postal": "12 Agosto Street, Brampton, ON L7A 5B1",
+    "postal": "",
     "pending": false
   },
   "legal": {
@@ -225,7 +225,7 @@
     "consentPageCards": [
       {
         "title": "Who is emailing you",
-        "body": "Rajan Chavada, who runs Extern Insider, {postal}. Contact: {contactEmail}. We are independent and not part of any hospital."
+        "body": "Rajan Chavada, who runs Extern Insider. Contact: {contactEmail}. We are independent and not part of any hospital."
       },
       {
         "title": "What we send",

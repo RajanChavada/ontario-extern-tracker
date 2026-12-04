@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { contract } from '../server/contract.js';
 import { SURFACES, consentRecord } from '../server/domain/consent.js';
-import { createHarness, serverTest, SITE_URL, START } from './helpers/harness.mjs';
+import { createHarness, serverTest, SITE_URL, START, TEST_MAILING_ADDRESS } from './helpers/harness.mjs';
 
 const EMAIL = 'reader@example.test';
 const VERSION = contract.email.consentVersion;
@@ -33,7 +33,7 @@ serverTest('a new signup is pending, and one confirmation mail goes out with bot
   assert.equal(message.to, EMAIL);
   assert.ok(message.text.includes(message.data.confirmUrl) && message.text.includes(message.data.unsubscribeUrl));
   assert.ok(message.text.includes(contract.email.consentText));
-  assert.ok(message.text.includes(contract.brand.sender) && message.text.includes(contract.brand.contactEmail) && message.text.includes(contract.address.postal));
+  assert.ok(message.text.includes(contract.brand.sender) && message.text.includes(contract.brand.contactEmail) && message.text.includes(TEST_MAILING_ADDRESS));
   assert.ok(!JSON.stringify(row).includes(mailedToken(h, 'confirmed')), 'the confirm token is stored only as a hash');
 });
 

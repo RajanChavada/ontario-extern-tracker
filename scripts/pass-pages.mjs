@@ -523,7 +523,7 @@ function unsubscribePage({ contract: c, flags }) {
 
 // ---------------------------------------------------------------- draft legal pages (owner and a lawyer must review)
 function legalPage(kind, { contract: c, flags, heatmap }) {
-  const who = `${c.brand.sender}, ${c.address.postal}. Contact: ${c.brand.contactEmail}.`;
+  const who = `${c.brand.sender}. Contact: ${c.brand.contactEmail}.`;
   if (kind === 'privacy') {
     const body = `<div class="w-page prose">
     <h1 class="w-h1">${esc(c.web.privacyTitle)}</h1>

@@ -26,7 +26,7 @@ const PAGES = {
   'index.html': ['before they close.', contract.web.openingsTitle, contract.email.buttons.web, contract.pass.title, contract.pass.buttons.seeInside],
   'p/sunnybrook.html': ['Last checked', contract.feed.labels.finalWord, contract.questions.label, contract.questions.sourcedFromLead],
   'hospitals.html': ['hospitals we check'],
-  'email.html': [contract.email.cardTitle, contract.email.consentPageTitle, contract.email.unsubscribeButton, contract.address.postal],
+  'email.html': [contract.email.cardTitle, contract.email.consentPageTitle, contract.email.unsubscribeButton, contract.brand.contactEmail],
   'email/sent.html': [contract.email.sentTitleWeb, contract.web.backToPostings],
   'email/confirmed.html': [contract.email.confirmedTitle, contract.web.whatYoullGetTitle, contract.pass.title],
   'email/unsubscribe.html': [contract.web.unsubscribeTitle, contract.web.unsubscribeAction],
@@ -95,7 +95,7 @@ test('every page: header, nav, main, footer, one h1, no inline style or script, 
   }
 });
 
-test('signup forms: no checkbox, and the sender, purpose, unsubscribe, contact and postal address follow each one', () => {
+test('signup forms: no checkbox, and the sender, purpose, unsubscribe and contact email follow each one', () => {
   const forms = new Map(); // page -> the surfaces of its forms, in page order
   for (const file of htmlFiles(preview)) {
     const html = read(preview, file);
@@ -104,8 +104,11 @@ test('signup forms: no checkbox, and the sender, purpose, unsubscribe, contact a
       assert.doesNotMatch(m[0], /type="checkbox"/, `${file}: a signup form has a checkbox`);
       assert.ok(m[1].startsWith('web-') && SURFACES.includes(m[1]), `${file}: ${m[1]} is not a surface the server records`);
       const after = plain(html.slice(m.index + m[0].length, m.index + m[0].length + 1500));
-      for (const need of [contract.email.consentText, 'Unsubscribe any time', contract.brand.sender, contract.address.postal, contract.brand.contactEmail, contract.web.privacyLink]) {
+      for (const need of [contract.email.consentText, 'Unsubscribe any time', contract.brand.sender, contract.brand.contactEmail, contract.web.privacyLink]) {
         assert.ok(after.includes(need), `${file} (${m[1]}): "${need}" does not follow the form`);
+      }
+      for (const gone of ['Agosto', 'L7A', '5B1']) {
+        assert.equal(after.includes(gone), false, `${file} (${m[1]}): web forms must not show "${gone}"`);
       }
     }
   }
@@ -132,7 +135,8 @@ test('the roundup checkbox is on /pass/active (after paying), starts empty, and 
   assert.match(box[0], /type="checkbox"/);
   for (const file of htmlFiles(preview)) assert.doesNotMatch(read(preview, file), /<input\b[^>]*\schecked/, file);
   const after = plain(read(preview, 'pass/active.html').split(box[0])[1].slice(0, 700));
-  for (const need of [contract.email.roundupCheckbox, contract.brand.sender, contract.address.postal, contract.brand.contactEmail]) assert.ok(after.includes(need), need);
+  for (const need of [contract.email.roundupCheckbox, contract.brand.sender, contract.brand.contactEmail]) assert.ok(after.includes(need), need);
+  for (const gone of ['Agosto', 'L7A', '5B1']) assert.equal(after.includes(gone), false, gone);
 });
 
 test('a main build without launch has no flagged page, no link to one, no signup form and no pass card', () => {
@@ -146,7 +150,7 @@ test('a main build without launch has no flagged page, no link to one, no signup
     assert.doesNotMatch(html, /href="\/(pass|sign-in|questions|practice|email|terms)(["/?#])/, `${file}: links to a flagged page`);
     assert.doesNotMatch(html, /data-signup|passcard|type="email"|assets\/site\.js/, `${file}: a flagged part is on the page`);
     if (file !== 'privacy.html') assert.equal(html.includes(contract.brand.contactEmail), false, `${file}: the contact address`);
-    assert.equal(html.includes(contract.address.postal), false, `${file}: the pending postal address`);
+    for (const gone of ['Agosto', 'L7A', '5B1']) assert.equal(html.includes(gone), false, `${file}: must not show "${gone}"`);
     assert.match(plain(html), /not affiliated with any hospital/, file);
   }
   const nav = read(main, 'index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
@@ -210,7 +214,7 @@ test('analytics: the web pass events are allowed and carry nothing but "from"; p
 test('the privacy page is on a main build and says only what a build without the flags collects', () => {
   const text = plain(read(main, 'privacy.html'));
   for (const need of [contract.web.privacyTitle, 'Brampton, Ontario, Canada', contract.brand.contactEmail, 'Umami', 'Cloudflare', 'no analytics, no advertising and no tracking']) assert.ok(text.includes(need), need);
-  for (const gone of ['Stripe', 'Email roundup', '6-digit code', contract.legal.draftBanner, contract.address.postal, '\u2014']) assert.equal(text.includes(gone), false, `main privacy page must not say "${gone}"`);
+  for (const gone of ['Stripe', 'Email roundup', '6-digit code', contract.legal.draftBanner, 'Agosto', 'L7A', '5B1', '\u2014']) assert.equal(text.includes(gone), false, `main privacy page must not say "${gone}"`);
   assert.match(read(main, 'index.html'), /href="\/privacy"/, 'the footer links to it');
   assert.ok(read(main, 'sitemap.xml').includes('/privacy'), 'the sitemap lists it');
   assert.equal(builtFiles(main.out).includes('terms.html'), false, 'the terms stay unpublished');
@@ -222,5 +226,18 @@ test('returning to /pass with the checkout marker still set goes to /pass/active
   const src = readFileSync(root + 'assets/pass.js', 'utf8');
   assert.match(src, /store\.get\(CHECKOUT\)[\s\S]{0,80}location\.replace\('\/pass\/active'\)/);
   assert.doesNotMatch(src, /store\.get\(CHECKOUT\)[\s\S]{0,120}purchase_cancelled/);
+});
+
+
+test('no built file, on main or preview, contains the owner\'s street address or postal code', () => {
+  const needles = ['Agosto', 'L7A', '5B1'];
+  for (const build of [main, preview]) {
+    for (const file of builtFiles(build.out)) {
+      const text = read(build, file);
+      for (const gone of needles) {
+        assert.equal(text.includes(gone), false, `${build.mode ?? 'build'} ${file}: must not contain "${gone}"`);
+      }
+    }
+  }
 });
 

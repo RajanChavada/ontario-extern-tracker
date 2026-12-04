@@ -10,7 +10,7 @@ import { HOSPITAL_IDS } from '../server/domain/follow.js';
 import { createFakeMailer } from '../server/ports/mailer.js';
 import { runAlerts, runRoundup, scheduled } from '../workers/roundup/index.js';
 import { fakeD1 } from './helpers/fakeD1.mjs';
-import { captureLogs, createHarness, serverTest, SITE_URL, START } from './helpers/harness.mjs';
+import { captureLogs, createHarness, serverTest, SITE_URL, START, TEST_MAILING_ADDRESS } from './helpers/harness.mjs';
 
 const DAY = 86400;
 const WEEK = 7 * DAY;
@@ -61,7 +61,7 @@ async function listStory({ env = {}, follow, roundup = {} } = {}) {
   const uMail = h.mailer.messages.findLast((m) => m.to === 'u@example.test');
   replies.push((await h.call('POST', '/api/unsubscribe', { body: { token: new URL(uMail.data.unsubscribeUrl).searchParams.get('t') } })).status);
 
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   const runs = [];
   runs.push(await fire(h, mailer, roundup));
   runs.push(await fire(h, mailer, { now: START + 900, ...roundup }));
@@ -76,9 +76,9 @@ async function listStory({ env = {}, follow, roundup = {} } = {}) {
 }
 const digest = (story) => createHash('sha256').update(JSON.stringify(story)).digest('hex');
 
-// sha256 of listStory() with no flags, taken from the code before ROUNDUP_DAILY and FOLLOW_HOSPITAL existed
-// (commit 367d259). If a change to the list is meant, take the new value from the failure message.
-const FLAGS_OFF = '0aac7547e55434338c96b191df3c411e9e48d1ce70bf7cb11c6e906cf1a051cc';
+// sha256 of listStory() with no flags. Updated 4 Dec 2026 after the street address was removed from pages
+// and test emails started using TEST_MAILING_ADDRESS. If a change to the list is meant, take the new value from the failure message.
+const FLAGS_OFF = '65c2f971be1b1088049deb0369a2a27b7112181b2c6e490be8718cd116586509';
 
 serverTest('flags off: signup, consent records and the roundup are byte for byte what they were before the flags', async () => {
   const today = await listStory();
@@ -103,7 +103,7 @@ test('the shipped config keeps both flags off and the Tuesday schedule', () => {
 
 /** Every list email: who sent it, why, how to reach us, the postal address and a working unsubscribe (CASL). */
 function assertCasl(m) {
-  for (const piece of [`Sent by ${contract.brand.sender}`, 'You are getting this because', `Contact: ${contract.brand.contactEmail}`, `Mailing address: ${contract.address.postal}`, `Unsubscribe:\n${m.data.unsubscribeUrl}`]) {
+  for (const piece of [`Sent by ${contract.brand.sender}`, 'You are getting this because', `Contact: ${contract.brand.contactEmail}`, `Mailing address: ${TEST_MAILING_ADDRESS }`, `Unsubscribe:\n${m.data.unsubscribeUrl}`]) {
     assert.ok(m.text.includes(piece), `${m.template} to ${m.to} lacks "${piece}"`);
   }
   assert.equal(m.headers['List-Unsubscribe'], `<${m.data.oneClickUrl}>`);
@@ -138,7 +138,7 @@ serverTest('daily on: a daily reader gets one email on each day with news and no
   const h = await createHarness({ env: { ROUNDUP_DAILY: '1' } });
   await join(h, 'd@example.test', { consentVersion: DAILY });
   await join(h, 'w@example.test');
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   const at = []; // [day, recipient] for every email, to check "at most one a day"
   const day = async (offset, feed = FEED, firings = [0, 900, 3 * 3600]) => {
     for (const later of firings) {
@@ -239,7 +239,7 @@ serverTest("follow on: a follower's hospitals come first and the subject names t
     hospitals: [{ id: 'sickkids', name: 'SickKids' }, { id: 'cheo', name: 'CHEO' }],
     postings: [posting('s1', { hospital_id: 'sickkids' }), posting('c1', { hospital_id: 'cheo' }), posting('s2', { hospital_id: 'sickkids' })],
   };
-  const mailer = createFakeMailer();
+  const mailer = createFakeMailer({ mailingAddress: TEST_MAILING_ADDRESS });
   assert.equal((await fire(h, mailer, { feed, follow: true })).sent, 2);
   const [f, plain] = ['f@example.test', 'plain@example.test'].map((to) => mailer.messages.find((m) => m.to === to));
   assert.deepEqual(f.data.postings.map((p) => p.id), ['c1', 's1', 's2']);

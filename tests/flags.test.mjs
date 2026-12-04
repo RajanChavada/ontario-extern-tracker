@@ -74,29 +74,21 @@ const contract = json('shared/contract.json');
 const data = json('data/hospitals.json');
 // The contract as it will be once the owner has filled in the address and the legal pages are approved.
 const READY = { ...contract, legal: { ...contract.legal, draft: false } };
-const PENDING_ADDRESS = { postal: '[postal address pending: street line needed, postal code L7A 5B1]', pending: true };
 const MAIN = { mode: 'main', flags: OFF };
 const LAUNCH = { mode: 'main', flags: ON };
 const only = (flag) => ({ mode: 'main', flags: { ...OFF, [flag]: true } });
 
 test('releaseProblems: a preview and a main build with the flags off are never stopped', () => {
-  assert.deepEqual([contract.address.pending, contract.legal.draft], [false, false], 'the address is filled in and the owner took the legal pages out of draft (4 Dec 2026)');
+  assert.equal(contract.legal.draft, false, 'the owner took the legal pages out of draft (4 Dec 2026)');
   assert.deepEqual(releaseProblems({ mode: 'preview', flags: ON }, contract, [{ id: 's', sample: true }]), []);
   assert.deepEqual(releaseProblems(MAIN, contract, []), []);
   assert.deepEqual(releaseProblems(LAUNCH, READY, [{ id: 'real' }]), []);
 });
 
-test('releaseProblems: signup on main needs the postal address, and the message names the street line and the fix', () => {
-  const [problem, ...rest] = releaseProblems(only('signup'), { ...READY, address: PENDING_ADDRESS });
-  assert.deepEqual(rest, []);
-  assert.match(problem, /postal address is pending: the street line is missing/);
-  assert.match(problem, /address\.postal in shared\/contract\.json and set address\.pending to false/);
-  // the address is only needed where a signup form is shown
-  assert.deepEqual(releaseProblems(only('pass'), { ...READY, address: PENDING_ADDRESS }), []);
-  assert.deepEqual(releaseProblems(only('questions'), { ...READY, address: PENDING_ADDRESS }), []);
-  // a missing value is not "ready"
-  assert.equal(releaseProblems(only('signup'), { ...READY, address: undefined }).length, 1);
-  assert.equal(releaseProblems(only('signup'), { ...READY, address: { postal: 'x' } }).length, 1);
+test('releaseProblems: signup on main does not need a mailing address on the pages', () => {
+  assert.deepEqual(releaseProblems(only('signup'), { ...READY, address: { postal: '', pending: true } }), []);
+  assert.deepEqual(releaseProblems(only('signup'), { ...READY, address: undefined }), []);
+  assert.deepEqual(releaseProblems(LAUNCH, { ...READY, address: { postal: '', pending: true } }), []);
 });
 
 test('releaseProblems: any flag on main needs the legal pages out of draft', () => {

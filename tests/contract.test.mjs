@@ -33,11 +33,10 @@ test('the pass: the refund sentence, the price and the product ids are the agree
   assert.doesNotMatch(JSON.stringify(contract), /sk_(live|test)_|rk_(live|test)_|pk_live_|whsec_|-----BEGIN/);
 });
 
-test('the postal address is filled in, with no placeholder text', () => {
+test('the contract does not hold a street mailing address, so web pages cannot print one', () => {
   assert.equal(typeof contract.address.pending, 'boolean');
-  if (contract.address.pending) assert.equal(contract.address.postal, '[postal address pending: street line needed, postal code L7A 5B1]');
-  else assert.doesNotMatch(contract.address.postal, /pending|needed|[[\]]/i, 'a filled-in address has no placeholder text left');
-  assert.ok(text(contract.address.postal));
+  assert.equal(contract.address.postal, '');
+  assert.doesNotMatch(JSON.stringify(contract), /Agosto|L7A|5B1|postal address pending/i);
 });
 
 test('the legal draft flag is a boolean, and the draft banner text still says DRAFT', () => {
@@ -85,6 +84,7 @@ test('questions, feed, email and sign-in settings have the shapes the code expec
 test('copy: every {placeholder} is a known one, no string is empty, and the honesty lists are usable patterns', () => {
   const KNOWN = ['count', 'price', 'contactEmail', 'postal', 'hospital', 'unit', 'date', 'n', 'host', 'when', 'days', 'email', 'time', 'free', 'total', 'locked', 'sets', 'title', 'min', 'sources', 'i', 'text', 'm'];
   for (const [path, value] of strings(contract)) {
+    if (path === 'address.postal') { assert.equal(value, ''); continue; } // empty on purpose so web pages cannot print a street address
     assert.ok(value.trim() !== '', `${path} is empty`);
     assert.equal(value.includes(String.fromCharCode(0x2014)), false, `${path}: no long dash`);
     if (path.startsWith('honesty.')) continue; // regular expressions, where { } means something else
@@ -134,7 +134,7 @@ test('every contract key the server and the build read exists', () => {
     }
   }
   // the search really finds what the code reads today, written both ways
-  for (const key of ['feed.freshDays', 'feed.maxApplyHostLength', 'brand.contactEmail', 'email.placeholder', 'address.pending', 'legal.draft', 'questions']) assert.ok(read.has(key), `expected the build to read contract.${key}`);
+  for (const key of ['feed.freshDays', 'feed.maxApplyHostLength', 'brand.contactEmail', 'email.placeholder', 'legal.draft', 'questions']) assert.ok(read.has(key), `expected the build to read contract.${key}`);
   for (const key of ['pass.stripeMetadataApp', 'pass.appleProductId', 'apple.bundleId', 'auth.codeTtlSeconds', 'email.consentText', 'address.postal', 'brand.sender']) assert.ok(read.has(key), `expected the server to read contract.${key}`);
   // and it reports a key that is not there
   assert.deepEqual(contractPathsIn('x = contract.pass.priceCents.toFixed(2); y = contract.address?.pending; z = "../contract.js"; import c from "shared/contract.json";'), [['pass', 'priceCents', 'toFixed'], ['address', 'pending']]);

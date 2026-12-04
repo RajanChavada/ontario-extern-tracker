@@ -166,8 +166,8 @@ const SITE = { contract: null, feed: null, flags: {}, today: '' };
 export function configureSite({ contract, feed, build, today, appStoreLive = false }) { Object.assign(SITE, { contract, feed, flags: build.flags, today, appStoreLive }); }
 const anyFlag = (flags) => Object.values(flags || {}).some(Boolean);
 
-/** "Rajan Chavada, Extern Insider, <postal address> · <contact email>": who sends the email, under every form. */
-export const senderLine = (c) => `${esc(c.brand.sender)}, ${esc(c.address.postal)} · ${esc(c.brand.contactEmail)}`;
+/** "Rajan Chavada, Extern Insider · <contact email>": who sends the email, under every form. No street address on the web. */
+export const senderLine = (c) => `${esc(c.brand.sender)} · ${esc(c.brand.contactEmail)}`;
 /** Wraps one phrase of a title in <mark>, the yellow highlight. */
 export const marked = (text, phrase) => esc(text).replace(esc(phrase), `<mark>${esc(phrase)}</mark>`);
 // The header draws the logo at 28 to 42px, so it gets an 84px copy (6 KB, not the 66 KB original).

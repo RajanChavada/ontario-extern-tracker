@@ -18,7 +18,7 @@ export function resolveBuild(env = {}, argv = []) {
 
 /**
  * Why this build must not ship as it is: one line per problem, each naming the fix. Empty when it may ship.
- * Only a main build can fail here. A preview may show drafts, the pending address and sample sets.
+ * Only a main build can fail here. A preview may show drafts and sample sets.
  * A missing contract value counts as "not ready", so the safe answer is the default.
  * @param {{ mode: string, flags: Record<string, boolean> }} build from resolveBuild
  * @param {object} contract shared/contract.json
@@ -28,10 +28,6 @@ export function resolveBuild(env = {}, argv = []) {
 export function releaseProblems({ mode, flags }, contract, shownSets = []) {
   if (mode !== 'main') return [];
   const problems = [];
-  if (flags.signup && contract.address?.pending !== false) {
-    problems.push('postal address is pending: the street line is missing. Every signup form and email must show a full mailing address. '
-      + 'Fix: put the full address, street line included, in address.postal in shared/contract.json and set address.pending to false.');
-  }
   if (Object.values(flags).some(Boolean) && contract.legal?.draft !== false) {
     problems.push('the privacy and terms pages are still drafts. '
       + 'Fix: have the owner and a lawyer review them, then set legal.draft to false in shared/contract.json.');
