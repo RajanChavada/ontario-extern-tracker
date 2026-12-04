@@ -15,7 +15,7 @@ People never see the server. They see its effects: the pass turns on after payin
 ## Driving it with node:test
 
 - `npm test` runs everything. Server files are `tests/server-*.test.mjs`. One file: `node --test tests/server-entitlement.test.mjs`.
-- Tests use an in-memory database with the real migration (`server/migrations/0001_init.sql`), a fake mailer, a local fake Stripe, and a throwaway Apple certificate chain made at test time.
+- Tests use an in-memory database with the real migrations in `server/migrations/`, a fake mailer, a local fake Stripe, and a throwaway Apple certificate chain made at test time.
 - By hand: start the dev server and use `curl` against `http://127.0.0.1:8741/api/...`.
 - What must hold: every order of grant and refund ends in the same row. A refund before the purchase keeps the pass off. A replayed event does nothing. One Apple purchase belongs to one account. A live Stripe key outside production gives 500 on every route.
 

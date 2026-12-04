@@ -12,9 +12,9 @@ function assertCommonHeaders(reply, label) {
   assert.equal(reply.headers.get('access-control-allow-origin'), null, `${label}: no CORS header`);
 }
 
-serverTest('the route table is the thirteen routes of the design', () => {
+serverTest('the route table is the fourteen routes of the design', () => {
   assert.deepEqual(EVERY_ROUTE.map((r) => `${r.method} ${r.path}`).sort(), [
-    'GET /api/entitlement', 'GET /api/questions', 'POST /api/account/delete', 'POST /api/apple/link',
+    'GET /api/entitlement', 'GET /api/guide', 'GET /api/questions', 'POST /api/account/delete', 'POST /api/apple/link',
     'POST /api/apple/notifications', 'POST /api/auth/request-code', 'POST /api/auth/sign-out', 'POST /api/auth/verify-code',
     'POST /api/checkout', 'POST /api/signup', 'POST /api/signup/confirm', 'POST /api/stripe/webhook', 'POST /api/unsubscribe',
   ]);
@@ -60,6 +60,26 @@ serverTest('live-key guard: a live Stripe key in a preview environment gives 500
       assert.deepEqual(reply.body, { error: 'misconfigured' });
       assertCommonHeaders(reply, `${method} ${path}`);
     }
+  }
+});
+
+serverTest('a test Stripe key in production, or a live key in preview, is refused with a clear log that never contains the key', async () => {
+  const testKey = 'sk_' + 'test_' + randomHex(12);
+  const liveKey = 'sk_' + 'live_' + randomHex(12);
+  const cases = [
+    { env: { EI_ENV: 'production', EI_LAUNCH: '1', STRIPE_PRICE_ID: 'price_fake', STRIPE_SECRET_KEY: testKey }, key: testKey, kind: /test key/, where: /production/ },
+    { env: { STRIPE_SECRET_KEY: liveKey }, key: liveKey, kind: /live key/, where: /not production/ },
+  ];
+  for (const c of cases) {
+    let reply;
+    const lines = await captureLogs(async () => {
+      const h = await createHarness({ env: c.env });
+      reply = await h.call('GET', '/api/entitlement');
+    });
+    assert.equal(reply.status, 500);
+    assert.deepEqual(reply.body, { error: 'misconfigured' });
+    assert.ok(lines.some((line) => line.startsWith('api misconfigured ') && c.kind.test(line) && c.where.test(line)), lines.join('\n'));
+    assert.ok(lines.every((line) => !line.includes(c.key)), 'the key itself must not be logged');
   }
 });
 

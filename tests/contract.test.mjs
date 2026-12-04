@@ -15,7 +15,12 @@ const strings = (value, path = '') => (typeof value === 'string' ? [[path, value
 
 test('the pass: the refund sentence, the price and the product ids are the agreed ones', () => {
   assert.equal(contract.version, 1);
+  // The iPhone app's sentence (App Store purchases). The web never shows it: it shows webRefundText.
   assert.equal(contract.pass.refundText, "One-time purchase. All sales are final, except where Apple's refund policy or applicable law requires otherwise.");
+  // Web refund policy (owner, 2026-12-04): full refund within 14 days, then the pass turns off. No Apple wording on the web.
+  assert.equal(contract.pass.webRefundText, 'Web purchases are processed by Stripe. Email us at {contactEmail} within 14 days of purchase for a full refund. Your pass turns off when the refund goes through.');
+  assert.doesNotMatch(contract.pass.webRefundText, /apple|final|guarantee/i);
+  assert.match(contract.pass.webRefundText, /14 days of purchase for a full refund/);
   assert.equal(contract.pass.priceCents, 999);
   assert.equal(contract.pass.currency, 'CAD');
   assert.equal(contract.pass.priceDisplay, `CA$${(contract.pass.priceCents / 100).toFixed(2)}`); // CA$9.99, from the cents
@@ -23,19 +28,19 @@ test('the pass: the refund sentence, the price and the product ids are the agree
   assert.equal(contract.pass.appleProductId, `${contract.apple.bundleId}.pass`);
   assert.match(contract.pass.stripeTestPriceId, /^price_[A-Za-z0-9]+$/);
   assert.ok(text(contract.pass.stripeMetadataApp));
-  assert.equal(contract.pass.benefits.length, 4);
+  assert.equal(contract.pass.benefits.length, 3);
   // a price id is public. A key is not, and none belongs in this file.
   assert.doesNotMatch(JSON.stringify(contract), /sk_(live|test)_|rk_(live|test)_|pk_live_|whsec_|-----BEGIN/);
 });
 
-test('the postal address is the pending placeholder until the owner fills it in', () => {
+test('the postal address is filled in, with no placeholder text', () => {
   assert.equal(typeof contract.address.pending, 'boolean');
   if (contract.address.pending) assert.equal(contract.address.postal, '[postal address pending: street line needed, postal code L7A 5B1]');
   else assert.doesNotMatch(contract.address.postal, /pending|needed|[[\]]/i, 'a filled-in address has no placeholder text left');
   assert.ok(text(contract.address.postal));
 });
 
-test('the legal pages are marked as drafts with a boolean, and the draft banner says so', () => {
+test('the legal draft flag is a boolean, and the draft banner text still says DRAFT', () => {
   assert.equal(typeof contract.legal.draft, 'boolean');
   assert.match(contract.legal.draftBanner, /^DRAFT/);
 });
@@ -113,7 +118,7 @@ function contractPathsIn(source) {
     for (const part of names.split(',').map((s) => s.trim()).filter(Boolean)) {
       const [key, alias = key] = part.split(':').map((s) => s.trim());
       paths.push([key]);
-      for (const m of source.matchAll(new RegExp(`(?<![\\w.$])${alias}${dotted}`, 'g'))) paths.push([key, ...split(m[1])]);
+      for (const m of source.matchAll(new RegExp(`(?<![\\w.$'"\`/-])${alias}(?!\\.(?:json|js|mjs)\\b)${dotted}`, 'g'))) paths.push([key, ...split(m[1])]);
     }
   }
   return paths;

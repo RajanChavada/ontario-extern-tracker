@@ -143,9 +143,11 @@ test('every questions page has the practice label, the date, "Sourced from" and 
     assert.doesNotMatch(text, /\b(reviewed|verified|official)\b/i, file);
   }
   for (const set of index.sets) {
-    const file = set.scope === 'posting' ? `p/${set.postingId}.html` : `questions/${set.hospitalId}.html`;
+    const file = set.scope === 'posting' ? `p/${set.postingId}.html` : `questions/${set.scope === 'general' ? set.id : set.hospitalId}.html`;
     const text = plain(read(fresh, file));
-    assert.match(text, /Generated [A-Z][a-z]{2} \d{1,2}, \d{4}/, `${file}: the generated-on date`);
+    // a general set is for every posting, so it carries no season date; the others say when they were made
+    if (set.scope !== 'general') assert.match(text, /Generated [A-Z][a-z]{2} \d{1,2}, \d{4}/, `${file}: the generated-on date`);
+    else assert.ok(text.includes(contract.questions.howMadeGeneral), `${file}: how a general set was made`);
     for (const source of set.sources) assert.ok(text.includes(source.label), `${file}: source "${source.label}"`);
     for (const q of set.free) assert.ok(text.includes(q.prompt), `${file}: free question ${q.id}`);
     if (set.sample) assert.ok(text.includes(Q.sampleTag), `${file}: the word ${Q.sampleTag}`);
@@ -154,12 +156,17 @@ test('every questions page has the practice label, the date, "Sourced from" and 
   }
 });
 
-test('the pass: its name, one payment, and the refund sentence exactly as in the contract on both pass pages', () => {
-  for (const file of ['pass.html', 'pass/active.html']) {
+test('the pass: its name, one payment, and the 14-day web refund line exactly as in the contract on both pass pages', () => {
+  // Owner decision, 2026-12-04: full refund within 14 days of a web purchase, then the pass turns off.
+  const webRefund = contract.pass.webRefundText.replace('{contactEmail}', contract.brand.contactEmail);
+  assert.equal(contract.pass.webRefundText, 'Web purchases are processed by Stripe. Email us at {contactEmail} within 14 days of purchase for a full refund. Your pass turns off when the refund goes through.');
+  for (const file of ['pass.html', 'pass/active.html', 'terms.html']) {
     const html = read(fresh, file);
-    const shown = [...html.matchAll(/<span data-refund>([^<]*)<\/span>/g)].map((m) => plain(m[1]));
-    assert.deepEqual(shown, [contract.pass.refundText], file);
-    assert.equal(plain(html).split('All sales are final').length - 1, 1, `${file}: one refund sentence, the contract's`);
+    if (file !== 'terms.html') assert.deepEqual([...html.matchAll(/<span data-refund>([^<]*)<\/span>/g)].map((m) => plain(m[1])), [webRefund], file);
+    assert.ok(plain(html).includes(webRefund), file);
+    // Apple's sentence is for the iPhone app. No web page cites Apple's policy or says "final".
+    assert.doesNotMatch(plain(html), /All sales are final|Apple's refund|refund policy/i, file);
+    assert.match(plain(html), /14 days of purchase for a full refund/, file);
     assert.ok(plain(html).includes(contract.pass.name), file);
   }
   const pass = plain(read(fresh, 'pass.html'));

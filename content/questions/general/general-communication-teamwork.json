@@ -1,0 +1,202 @@
+{
+  "id": "general-communication-teamwork",
+  "scope": "general",
+  "title": "Communication, teamwork and conflict",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+      "id": "sbar",
+      "url": "https://www.ihi.org/library/tools/sbar-tool-situation-background-assessment-recommendation",
+      "title": "SBAR Tool: Situation-Background-Assessment-Recommendation | Institute for Healthcare Improvement",
+      "fetched_on": "2026-12-03",
+      "label": "the IHI's SBAR tool"
+    },
+    {
+      "id": "star",
+      "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result",
+      "title": "Situation, task, action, result - Wikipedia",
+      "fetched_on": "2026-12-03",
+      "label": "the STAR interview method"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you disagreed with someone you worked with. How did you handle it?",
+      "tips": [
+        "Choose a real disagreement that was handled well, not a story about a bad coworker.",
+        "Show that you listened to the other person's view before sharing yours.",
+        "Explain how you kept the conversation private, calm and focused on the shared goal.",
+        "End with how it was resolved and what you learned."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (working respectfully with the health care team)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A family member is upset and raising their voice at you about how long their parent has been waiting for help. What do you do?",
+      "tips": [
+        "Stay calm and listen. Let them know you hear their concern.",
+        "Do not argue, and do not make promises about care you cannot control.",
+        "Tell the RN or charge nurse about the concern right away, so the right person can follow up.",
+        "If you ever feel unsafe, step away and get help using the hospital's process."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (listening and responding to concerns)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Describe a time you had to communicate with someone who had trouble understanding you, for example because of language, hearing or confusion.",
+      "tips": [
+        "Describe what made communication hard and how you noticed.",
+        "Explain what you changed, such as simpler words, slower speech, gestures, writing or an interpreter.",
+        "Show how you checked that they understood.",
+        "End with the result and how you would use the same approach on a hospital unit."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (meeting communication needs)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A nurse speaks to you sharply in front of a patient. What do you do?",
+      "tips": [
+        "Stay professional in the moment and keep the focus on the patient.",
+        "Later, ask to talk privately. Calmly say how it came across and ask what they need from you.",
+        "Busy shifts can make people short, so give the person a fair chance to explain.",
+        "If it keeps happening or feels like harassment, tell your manager or follow the hospital's process."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (treating the health care team with respect)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you were new to a team. How did you settle in and learn how things worked?",
+      "tips": [
+        "Describe the team and what was new to you.",
+        "Explain what you did to learn quickly, such as asking questions and watching how others worked.",
+        "Show how you helped the team, even while you were still learning.",
+        "End with how your place on the team changed over time."
+      ],
+      "from": {
+        "source": "star",
+        "note": "a standard interview format (STAR)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Describe a time you handed over a task or important information to someone else. How did you make sure nothing was missed?",
+      "tips": [
+        "Explain what needed handing over and why it mattered.",
+        "Describe how you organized it, such as a written list or a structure like SBAR.",
+        "Say how you checked that the other person had what they needed.",
+        "End with the result and what you would do the same way at a shift change."
+      ],
+      "from": {
+        "source": "sbar",
+        "note": "the IHI's SBAR tool"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A friend texts you to ask how a neighbour, who is a patient on your unit, is doing. What do you do?",
+      "tips": [
+        "Do not share anything, not even that the person is a patient. That is private health information.",
+        "Reply politely that you cannot talk about anyone at the hospital.",
+        "Never look at a patient's record unless you need it for the care you are giving.",
+        "If you are unsure what you may share, follow the hospital's privacy policy or ask your manager."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (privacy of personal health information)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you asked for help. What made you ask, and how did you ask?",
+      "tips": [
+        "Show that asking for help was good judgement, not weakness.",
+        "Explain how you knew you needed help, and who you asked.",
+        "Describe how you asked clearly, with the key facts.",
+        "End with the result and what you learned from the person who helped."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (working within your knowledge and skill)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient tells you something that could affect their care, then asks you not to tell the nurse. What do you do?",
+      "tips": [
+        "Do not promise to keep a secret that could affect the patient's care or safety.",
+        "Explain kindly that you are part of a care team and may need to share it so they get the right help.",
+        "Tell the RN what the patient said, and no one who does not need to know.",
+        "Show respect for the patient's trust while putting their safety first."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (acting in the patient's best interest)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Describe a time you supported a teammate who was struggling.",
+      "tips": [
+        "Choose an example where you were kind and specific.",
+        "Explain how you noticed they were struggling, and how you chose the right time and place to help.",
+        "Describe what you said or did, staying within what you were able to do.",
+        "End with how the person responded and what changed."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (supporting the health care team)"
+      },
+      "free": false
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "id": "general-infection-prevention",
+  "scope": "general",
+  "title": "Infection prevention and control",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "pho-four-moments",
+      "url": "https://www.publichealthontario.ca/en/health-topics/infection-prevention-control/hand-hygiene/hand-hygiene-program/education",
+      "title": "Education | Public Health Ontario",
+      "fetched_on": "2026-12-03",
+      "label": "the hand hygiene education page from Public Health Ontario (the 4 Moments of Hand Hygiene)"
+    },
+    {
+      "id": "pho-hand-hygiene",
+      "url": "https://www.publichealthontario.ca/en/health-topics/infection-prevention-control/hand-hygiene",
+      "title": "Hand Hygiene | Public Health Ontario",
+      "fetched_on": "2026-12-03",
+      "label": "the hand hygiene page from Public Health Ontario"
+    },
+    {
+      "id": "pho-rpap",
+      "url": "https://www.publichealthontario.ca/en/health-topics/infection-prevention-control/routine-practices-additional-precautions",
+      "title": "Routine Practices and Additional Precautions | Public Health Ontario",
+      "fetched_on": "2026-12-03",
+      "label": "the routine practices and additional precautions page from Public Health Ontario"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You are about to help a patient sit up in bed, then carry their used meal tray out of the room. When do you clean your hands?",
+      "tips": [
+        "Clean your hands before you first touch the patient or anything in their environment.",
+        "Clean them again after you set the used tray down, before you touch anything else.",
+        "The 4 Moments start with two befores: before touching the patient or their environment, and before an aseptic procedure.",
+        "Then two afters: after a body fluid exposure risk, and after touching the patient or their environment.",
+        "Alcohol-based hand rub is the preferred choice. Use soap and running water when your hands are visibly soiled."
+      ],
+      "from": {
+        "source": "pho-four-moments",
+        "note": "Public Health Ontario's 4 Moments of Hand Hygiene"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Before you go into a patient's room, how do you decide what protection you need?",
+      "tips": [
+        "Describe a point-of-care risk assessment: before each task, think about the patient, the task and the setting.",
+        "Ask yourself what you might be exposed to, such as splashes, coughing or body fluids.",
+        "Choose PPE based on that risk and on any precautions sign on the door.",
+        "If you are unsure, ask the RN and follow the steps the hospital teaches before you go in."
+      ],
+      "from": {
+        "source": "pho-rpap",
+        "note": "Public Health Ontario's routine practices (point-of-care risk assessment)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you noticed a safety step, like hand hygiene, being skipped, by you or by someone else. What did you do?",
+      "tips": [
+        "Pick an example where you acted respectfully and the focus stayed on safety.",
+        "If it was your own slip, say how you corrected it right away.",
+        "If it was someone else, describe how you raised it politely or told the right person.",
+        "End with what you learned about keeping safety habits when you are busy."
+      ],
+      "from": {
+        "source": "pho-hand-hygiene",
+        "note": "Public Health Ontario's hand hygiene guidance"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "There is a precautions sign on a patient's door and you are not sure what it means. What do you do?",
+      "tips": [
+        "Do not go in until you understand what the sign asks of you.",
+        "Read the sign closely for the PPE it asks you to wear.",
+        "Ask the RN or charge nurse to explain, and follow the hospital's steps for putting on PPE.",
+        "Mention that additional precautions, such as contact, droplet or airborne, are used on top of routine practices."
+      ],
+      "from": {
+        "source": "pho-rpap",
+        "note": "Public Health Ontario's guidance on additional precautions"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You are asked to help a patient on airborne precautions, but you have not been fit-tested for an N95 respirator. What do you do?",
+      "tips": [
+        "Do not go into the room. An N95 respirator must be fit-tested for you to protect you as intended.",
+        "Tell the RN or charge nurse right away so someone else can help the patient.",
+        "Ask how to get fit-tested through the hospital's process.",
+        "Show that you put safety first, even when the team is busy."
+      ],
+      "from": {
+        "source": "pho-rpap",
+        "note": "Public Health Ontario's guidance on additional precautions"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You have finished helping a patient on contact precautions. Walk us through how you leave the room.",
+      "tips": [
+        "Take off your PPE carefully, in the order the hospital teaches, so you do not contaminate yourself.",
+        "Clean your hands when the hospital's steps say to, including after you take off your gloves.",
+        "Use the equipment set aside for that patient, or clean shared equipment as the hospital requires.",
+        "Say that you would ask if you were unsure of any step, rather than guess."
+      ],
+      "from": {
+        "source": "pho-rpap",
+        "note": "Public Health Ontario's guidance on additional precautions"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You wake up with a fever and a cough on the morning of a shift. What do you do?",
+      "tips": [
+        "Follow the hospital's policy for staff who are unwell. With a fever and cough, that usually means staying home.",
+        "Call in as early as you can, using the process your manager set.",
+        "Follow any steps the hospital's occupational health team asks of you.",
+        "Explain that staying home protects patients, who can be more at risk from infection."
+      ],
+      "from": {
+        "source": "pho-rpap",
+        "note": "Public Health Ontario's routine practices (preventing the spread of infection)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A visitor walks into a room with a precautions sign without putting on the PPE it asks for. What do you do?",
+      "tips": [
+        "Speak to the visitor kindly and explain that the sign is there to protect them and others.",
+        "Point out the hand rub and the PPE the sign asks for, as the hospital's visitor policy says.",
+        "If they refuse, or you are unsure what applies, tell the RN or charge nurse.",
+        "Stay calm and polite. The goal is safety, not blame."
+      ],
+      "from": {
+        "source": "pho-rpap",
+        "note": "Public Health Ontario's guidance on additional precautions"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you followed a routine exactly, even though a shortcut seemed faster.",
+      "tips": [
+        "Pick a routine that protected someone's safety, such as hand hygiene or a checklist.",
+        "Explain why the shortcut was tempting and why you did not take it.",
+        "Describe what you did, step by step.",
+        "End with the result and why routines matter on a busy unit."
+      ],
+      "from": {
+        "source": "pho-hand-hygiene",
+        "note": "Public Health Ontario's hand hygiene guidance"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "While you are helping a patient, some of their body fluid splashes onto your skin. What do you do?",
+      "tips": [
+        "Do the first aid steps the hospital teaches right away, such as washing or rinsing the area.",
+        "Report it right away to the charge nurse or your supervisor, even if you feel fine.",
+        "Follow the hospital's process for exposures, which often involves occupational health.",
+        "Explain that reporting quickly matters, because some follow-up care is time-sensitive."
+      ],
+      "from": {
+        "source": "pho-rpap",
+        "note": "Public Health Ontario's routine practices"
+      },
+      "free": false
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "id": "interview-guide",
+  "title": "The extern interview guide",
+  "updatedOn": "2026-12-03",
+  "sections": [
+    {
+      "id": "prepare",
+      "heading": "Before the interview",
+      "blocks": [
+        {
+          "text": "Good preparation matters more than perfect answers. Aim to show three things: that you understand the extern role, that you know a little about their hospital, and that you can talk about your own experience clearly. Start a few days ahead if you can."
+        },
+        {
+          "list": [
+            "Read the hospital's own public website. Look at its mission and values, the unit or program named in the posting, and any pages for students or new staff.",
+            "Re-read the posting closely. Note the unit, the duties it lists, the availability it asks for, and any certificates or documents it requires.",
+            "List your placements. For each one, write down the unit, the kinds of patients, what you did and what you learned.",
+            "Prepare 6 to 8 STAR stories from placements, jobs, school or volunteering. Try to cover teamwork, a mistake, feedback, a safety concern, a busy day and a time you helped someone who was upset.",
+            "Practise out loud, with a friend or by recording yourself. Saying an answer aloud is very different from thinking it through in your head.",
+            "Get your documents ready: an up-to-date resume, and anything the invitation asks you to bring."
+          ]
+        },
+        {
+          "text": "You do not need to memorize answers. Know your stories well enough that you can tell them naturally, and fit them to the question you are asked."
+        }
+      ]
+    },
+    {
+      "id": "how-interviews-run",
+      "heading": "What an interview can look like",
+      "blocks": [
+        {
+          "text": "Every hospital runs its own process. What follows is a general picture, not a description of any one hospital. The posting or your invitation email is the final word on what to expect."
+        },
+        {
+          "list": [
+            "The interview may be with a small panel. It might include a nurse manager, a clinical educator or a charge nurse.",
+            "It may be in person, by phone or by video.",
+            "Questions may be a mix of behavioural questions (tell us about a time), scenario questions (what would you do) and sometimes a prioritization exercise (which task comes first).",
+            "The length varies from one hospital to another.",
+            "Panel members may take notes while you talk. That is normal, so do not let it throw you.",
+            "Panels may end by asking if you have any questions for them."
+          ]
+        },
+        {
+          "text": "If the invitation does not say how long the interview will be or who will be there, it is fine to ask politely when you confirm your time."
+        }
+      ]
+    },
+    {
+      "id": "star-method",
+      "heading": "The STAR method",
+      "blocks": [
+        {
+          "text": "Behavioural questions ask about something you did in the past. They often start with \"Tell us about a time\". The STAR method gives your answer a clear shape, so the panel can follow it easily."
+        },
+        {
+          "list": [
+            "Situation: set the scene in one or two sentences. Where were you, and what was happening?",
+            "Task: what was your part, or what needed to be done?",
+            "Action: what you did, step by step. This should be the longest part of your answer.",
+            "Result: what happened in the end, and what you learned."
+          ]
+        },
+        {
+          "text": "Here is a short example. It is an illustration written for this guide, not a model answer from any hospital. The question is: Tell us about a time you noticed a safety concern."
+        },
+        {
+          "text": "Situation: On a medicine placement, I was helping an older patient who was unsteady on his feet. He kept trying to get out of bed on his own while my preceptor was with another patient. Task: I needed to help keep him safe until my preceptor could come. Action: I stayed with him and pressed the call bell. I asked what he needed, and he said he wanted to use the washroom. I told him help was on the way and kept talking with him so he stayed in bed. When my preceptor arrived, we helped him to the washroom together, and I told her exactly what I had seen. Result: He did not fall, and my preceptor arranged more frequent checks on him. I learned to raise a safety risk early instead of hoping it will settle down."
+        },
+        {
+          "text": "A few tips for STAR answers:"
+        },
+        {
+          "list": [
+            "Focus on your own actions. Say \"I\", not \"we\", when you describe what you did.",
+            "Keep each answer to about 2 minutes.",
+            "End with what you learned or what you would do differently next time.",
+            "Use real examples. Never share a patient's name or anything that could identify them.",
+            "If your mind goes blank, it is fine to ask for a moment to think."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scenario-and-safety",
+      "heading": "Scenario and safety questions",
+      "blocks": [
+        {
+          "text": "Scenario questions ask what you would do in a situation on the unit. Aim to show that you would keep the patient safe, that you know the limits of your role, and that you would tell the right person quickly."
+        },
+        {
+          "text": "Start by knowing your role. An extern is not working as a nurse. You are a student hired as an unregulated care provider, working under the supervision of regulated staff. The hospital's job description and policies decide what an extern may and may not do. This can be different from what you were allowed to do on placement."
+        },
+        {
+          "text": "A strong answer to a scenario question usually follows this order:"
+        },
+        {
+          "list": [
+            "First, make the patient safe within your role. For example, stay with them, lower the bed or put the call bell within reach.",
+            "Then tell the assigned RN, the charge nurse or your preceptor right away. In an emergency, call for help using the hospital's process and stay with the patient.",
+            "Give a clear report using SBAR: Situation, Background, Assessment (what you saw and why you are worried, not a diagnosis) and Recommendation (what you need, such as asking the RN to come now).",
+            "Follow hospital policy. If you are not sure what the policy says, say you would ask.",
+            "Document or report what happened, as the hospital's policy says."
+          ]
+        },
+        {
+          "text": "Never say you would do something outside your role to help, even with good intentions. That includes explaining test results, handing a patient any medication without the RN, or doing a skill the extern job description does not include. Saying no politely and getting the right person is the safe answer, and it shows good judgement."
+        },
+        {
+          "text": "For infection prevention questions, show you know the basics: clean your hands at the 4 Moments of Hand Hygiene, do a point-of-care risk assessment before each task, choose PPE based on the risk and on any precautions sign, and follow the steps the hospital teaches for putting on and taking off PPE."
+        }
+      ]
+    },
+    {
+      "id": "common-questions",
+      "heading": "Common questions",
+      "blocks": [
+        {
+          "text": "The practice sets in Extern Insider are grouped into the types below. They are general practice questions, not the hospital's actual questions."
+        },
+        {
+          "list": [
+            "Behavioural questions about teamwork, feedback, mistakes and stressful days. See Behavioural questions (STAR).",
+            "Prioritization questions about several tasks at once, and what you would do first and why. See Prioritization and clinical judgement.",
+            "Patient safety questions about falls, sudden changes and confused patients, and how you would report them. See Patient safety and escalation (SBAR).",
+            "Infection prevention questions about hand hygiene, precautions signs and PPE. See Infection prevention and control.",
+            "Communication questions about conflict, upset families and privacy. See Communication, teamwork and conflict.",
+            "Motivation and fit questions such as tell us about yourself, why this hospital and why this unit. See Why this hospital, this unit and you.",
+            "Questions about the extern role, what you can and cannot do, and how you learn on the job. See The extern and student role."
+          ]
+        },
+        {
+          "text": "Practise each type out loud. Aim for about 2 minutes for a STAR answer, and about 1 minute for a scenario or prioritization answer."
+        }
+      ]
+    },
+    {
+      "id": "questions-to-ask",
+      "heading": "Questions to ask the panel",
+      "blocks": [
+        {
+          "text": "Have three or four questions ready. Good questions show real interest, and the answers help you decide if the role is right for you. Here are some ideas:"
+        },
+        {
+          "list": [
+            "What does orientation look like for externs?",
+            "Will I work with a preceptor or a set group of nurses, or does that change from shift to shift?",
+            "How are externs supported when they are unsure about a task?",
+            "What does a typical shift look like for an extern on this unit?",
+            "How does scheduling work alongside school, exams and placements?",
+            "What learning opportunities are there for externs, such as education sessions?",
+            "How would you describe the team culture on the unit?",
+            "What helps an extern settle in well on this unit?",
+            "What are the next steps after today?"
+          ]
+        },
+        {
+          "text": "Skip questions the posting already answers. If something you need to know, such as hours, is not in the posting, it is fine to ask briefly and politely near the end."
+        }
+      ]
+    },
+    {
+      "id": "interview-day",
+      "heading": "Day of the interview",
+      "blocks": [
+        {
+          "text": "A little planning takes much of the stress out of the day."
+        },
+        {
+          "text": "For an in-person interview:"
+        },
+        {
+          "list": [
+            "Know the exact location, including the building, entrance and room. Hospitals can be large and hard to find your way around.",
+            "Plan your parking or transit ahead of time, and leave extra time for delays.",
+            "Arrive early, so you can find the room and settle your nerves.",
+            "Bring copies of your resume and any documents the invitation asks for, and ID if asked.",
+            "Dress neatly and simply, unless the invitation tells you something different."
+          ]
+        },
+        {
+          "text": "For a phone or video interview:"
+        },
+        {
+          "list": [
+            "Test your camera, microphone and internet the day before, using the app or link in the invitation.",
+            "Find a quiet, well-lit room, and ask the people you live with not to interrupt.",
+            "Keep your resume, the posting, a pen and paper nearby.",
+            "Join a few minutes early, and keep a phone number handy in case the connection drops.",
+            "Dress as you would for an in-person interview."
+          ]
+        },
+        {
+          "text": "Staying calm: nerves are normal, and panels expect them. Take a slow breath before you answer. It is fine to pause, to ask the panel to repeat a question, or to say you would like a moment to think. If you remember something later, you can go back to it: \"I would like to add one thing to my earlier answer.\""
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "heading": "After the interview",
+      "blocks": [
+        {
+          "list": [
+            "Send a short thank-you email within a day or two. Thank the panel for their time, and mention one thing you enjoyed learning about the unit.",
+            "If they gave you a timeline, wait until it has passed. Then send one polite follow-up email to ask about the status of your application.",
+            "If they did not give a timeline, wait a reasonable time before you send that one follow-up.",
+            "Keep applying to other postings while you wait.",
+            "Reflect while it is fresh. Write down the questions you remember, what went well and what you would change next time."
+          ]
+        },
+        {
+          "text": "If you are not offered a role, you can politely ask if they have any feedback. Not every hospital gives feedback, but asking is fine. Then take what you learned into your next interview."
+        }
+      ]
+    },
+    {
+      "id": "about-these-materials",
+      "heading": "A note on these materials",
+      "blocks": [
+        {
+          "list": [
+            "The practice questions are general practice. They are not the hospital's actual questions, and there is no answer key.",
+            "Extern Insider wrote this guide and the practice sets from public sources. No hospital has seen or approved this guide.",
+            "Some questions point to the College of Nurses of Ontario Code of Conduct. The Code is written for nurses. We use it as a general guide to professional behaviour. Your hospital sets an extern's duties.",
+            "Extern Insider is independent and is not affiliated with any hospital.",
+            "The pass cannot get you an interview, and it does not change your odds with any hospital.",
+            "Always follow the hospital's own instructions in the posting and your invitation. Where they differ from this guide, follow the hospital."
+          ]
+        }
+      ]
+    }
+  ]
+}

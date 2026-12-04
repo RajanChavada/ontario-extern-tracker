@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Frames: paywall, paywall-loading, paywall-unavailable, paywall-pending, paywall-restore-none, paywall-restore-success.
 /// One screen driven by the pass state. The price is only the store's `displayPrice`, and Buy stays hidden until it loads.
-/// Nothing here leads to a web payment: the only web link is "Sign in", for a pass bought elsewhere.
+/// Nothing here leads to a web payment: the only web link is "Sign in", for a pass bought elsewhere, shown only once web accounts are open.
 struct PassView: View {
     @Environment(AppModel.self) private var app
     let entry: PassEntry
@@ -27,7 +27,7 @@ struct PassView: View {
             Spacer(minLength: 8)
             if app.hasPass {
                 Badge(text: c["passActive"], kind: .pass)
-            } else {
+            } else if app.account.isAvailable {
                 Button { app.router.push(.signInCode(email: nil)) } label: {
                     Text(pass.buttons.signInWebBuyer).underline()
                         .passText(size: 13.5, weight: .semibold)
@@ -64,7 +64,7 @@ struct PassView: View {
         if app.passState == .pending {
             noteBox(Text(leadBold(c["pendingNote"])).textStyle(.small)).padding(.top, 8)
         } else if app.lastRestore == RestoreOutcome.none {
-            noteBox(Text(leadBold(c["restoreNone"])).textStyle(.small)).padding(.top, 8)
+            noteBox(Text(leadBold(c[app.account.isAvailable ? "restoreNone" : "restoreNoneApp"])).textStyle(.small)).padding(.top, 8)
         }
 
         PassBenefits().padding(.top, 10).padding(.bottom, 8)
@@ -236,7 +236,7 @@ struct PassPage<Header: View, Content: View, Footer: View>: View {
     }
 }
 
-/// The four benefits with yellow ticks, in a white card (the frames' `.ticks`).
+/// The benefits with yellow ticks, in a white card (the frames' `.ticks`).
 struct PassBenefits: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -259,7 +259,7 @@ struct PassBenefits: View {
     }
 }
 
-/// The bottom of a screen with the pass on: open the questions, go home, and Apple's refund line.
+/// The bottom of a screen with the pass on: open the practice sets, go home, and Apple's refund line.
 struct PassActiveActions: View {
     @Environment(AppModel.self) private var app
     let receipt: Bool
@@ -268,19 +268,13 @@ struct PassActiveActions: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PrimaryButton(title: Contract.shared.pass.buttons.openQuestions) { openQuestions() }
+            PrimaryButton(title: Contract.shared.pass.buttons.openQuestions) { app.router.open([.practiceSets], in: .openings) }
             TextLink(title: c["goHome"]) { app.router.open([], in: .openings) }
             Text((receipt ? c["receiptLine"] + " " : "") + Contract.shared.pass.appleRefundLine)
                 .textStyle(.tiny)
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
         }
-    }
-
-    private func openQuestions() {
-        guard let set = app.publicSets.first else { return app.router.open([], in: .openings) }
-        let target: QuestionsTarget = set.info.scope == .hospital ? .hospital(id: set.info.hospitalId) : .posting(id: set.info.postingId ?? "")
-        app.router.open([.questions(target, startAtLocked: false)], in: .openings)
     }
 }
 

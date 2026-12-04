@@ -39,9 +39,12 @@ struct PracticeSetView: View {
     private func content(_ set: QuestionSet) -> some View {
         let hospital = app.feed.hospital(set.info.hospitalId)?.shortName ?? ""
         let total = set.questions.count
+        let general = set.info.scope == .general
         return VStack(spacing: 0) {
             QuestionsView.setHeader(QuestionsView.setLine(set.info, hospital: hospital), isSample: set.info.isSample,
-                                    detail: c("openWithPass", ["date": DateText.monthDayYear(set.info.generatedOn), "total": total]))
+                                    detail: general
+                                        ? c("openWithPassGeneral", ["total": total])
+                                        : c("openWithPass", ["date": DateText.monthDayYear(set.info.generatedOn), "total": total]))
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -54,7 +57,7 @@ struct PracticeSetView: View {
                                 .padding(.bottom, 8)
                         }
                         sourcesLine(set)
-                        Text(QuestionsView.howMade(qc.howMadeLead, Contract.fill(qc.howMadeShort, ["hospital": hospital])))
+                        Text(QuestionsView.howMade(qc.howMadeLead, general ? qc.howMadeGeneral + " " + qc.noAnswerKey : Contract.fill(qc.howMadeShort, ["hospital": hospital])))
                             .textStyle(.tiny).foregroundStyle(Theme.muted)
                             .padding(.top, 6)
                     }
@@ -80,7 +83,7 @@ struct PracticeSetView: View {
     }
 }
 
-/// `.card.qcard`: one open question with its type badge, position, the question, its exercise and its source.
+/// `.card.qcard`: one open question with its type badge, position, the question, its exercise, its tips and its source.
 private struct QuestionCard: View {
     let question: Question
     let position: String
@@ -106,6 +109,18 @@ private struct QuestionCard: View {
             // `.qcard .q` is 14 pt with a 19.6 pt line; the closest style is 14.5 pt, so keep the 19.6 pt line.
             Text(question.prompt).textStyle(.row, lineHeight: 1.35).padding(.top, 5)
             if let exercise { Text(exercise).textStyle(.small).padding(.top, 5) }
+            if let tips = question.tips, !tips.isEmpty {
+                Text(Copy.block("questions")["tipsHeader"].uppercased()).textStyle(.label).tracking(0.69).foregroundStyle(Theme.muted)
+                    .padding(.top, 8)
+                ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("•")
+                        Text(tip)
+                    }
+                    .textStyle(.small)
+                    .padding(.top, 3)
+                }
+            }
             Text("\(qc.sourcedFromLead) \(question.from.note)")
                 .textStyle(.tiny).foregroundStyle(Theme.muted)
                 .padding(.top, 4)

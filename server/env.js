@@ -1,8 +1,15 @@
 // The one place the server reads its environment. Runs first on every request.
 import { contract } from './contract.js';
-import { HttpError } from './http.js';
+import { ConfigError, HttpError } from './http.js';
 
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
+
+/** 'live', 'test', or 'other'. Never returns or logs the key itself. */
+export function stripeKeyMode(key) {
+  if (/^(sk|rk)_live_/.test(key)) return 'live';
+  if (/^(sk|rk)_test_/.test(key)) return 'test';
+  return 'other';
+}
 
 /**
  * @param {Record<string, unknown>} env
@@ -16,9 +23,20 @@ export function readEnv(env) {
     : env.CF_PAGES_BRANCH === 'main' ? 'production' : 'preview';
   const production = environment === 'production';
 
-  // Live-key guard: a real Stripe key outside production means a preview could charge a real card.
+  // Live and test Stripe keys must stay in their own environment. The error names the setting, never the key.
   const stripeSecretKey = text(env.STRIPE_SECRET_KEY);
-  if (!production && /^(sk|rk)_live_/.test(stripeSecretKey)) throw new HttpError(500, 'misconfigured');
+  if (stripeSecretKey) {
+    const mode = stripeKeyMode(stripeSecretKey);
+    if (mode === 'live' && !production) {
+      throw new ConfigError('STRIPE_SECRET_KEY is a live key, but this environment is not production');
+    }
+    if (mode === 'test' && production) {
+      throw new ConfigError('STRIPE_SECRET_KEY is a test key, but this environment is production');
+    }
+    if (mode === 'other' && production) {
+      throw new ConfigError('STRIPE_SECRET_KEY in production must be a live key');
+    }
+  }
 
   // Launch flag: production serves nothing until the owner turns it on.
   if (production && env.EI_LAUNCH !== '1') throw new HttpError(404, 'not_found');
@@ -43,5 +61,21 @@ export function readEnv(env) {
     stripeMetadataApp: contract.pass.stripeMetadataApp,
     appleBundleId: contract.apple.bundleId,
     appleProductId: contract.pass.appleProductId,
+  };
+}
+
+/**
+ * The mail settings, read by createMailer (server/ports/mailer.js) and never by a handler. Nothing here is logged.
+ * @param {Record<string, unknown>} env
+ */
+export function readMailEnv(env) {
+  const provider = text(env.MAIL_PROVIDER).toLowerCase() || 'resend';
+  return {
+    provider,
+    // Another provider reads its own key here.
+    apiKey: provider === 'resend' ? text(env.RESEND_API_KEY) : '',
+    from: text(env.MAIL_FROM) || 'Extern Insider <alerts@ontarioexterns.ca>',
+    replyTo: text(env.MAIL_REPLY_TO) || contract.brand.contactEmail,
+    mailingAddress: text(env.MAILING_ADDRESS),
   };
 }

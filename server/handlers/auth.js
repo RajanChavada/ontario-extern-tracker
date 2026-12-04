@@ -5,7 +5,7 @@ import {
   base64Url, codeFromBytes, codeHash, emailKey, fromHex, normalizeEmail, timingSafeEqual, toHex, tokenHash,
 } from '../domain/auth.js';
 import { SELECT_BY_ACCOUNT, hasPass, toEntitlement } from '../domain/entitlement.js';
-import { clientIp, limit } from '../steps.js';
+import { clientIp, limit, sendMail } from '../steps.js';
 
 const CODE_TTL_SECONDS = contract.auth.codeTtlSeconds;
 const MAX_ATTEMPTS = contract.auth.maxAttempts;
@@ -37,7 +37,7 @@ export async function requestCode(request, config, ports) {
             code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0`,
     params: [key, toHex(await codeHash(key, code, config.authSecret)), ports.clock.now() + CODE_TTL_SECONDS],
   }]);
-  await ports.mailer.send({ to: email, template: 'sign-in-code', data: { code } });
+  await sendMail(ports, { to: email, template: 'sign-in-code', data: { code } });
   return json(200, { ok: true });
 }
 

@@ -1,0 +1,173 @@
+{
+  "id": "humber-river-health-hospital",
+  "scope": "hospital",
+  "hospitalId": "humber-river-health",
+  "title": "Humber River Health, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "hrh-mvv",
+      "url": "https://www.hrh.ca/who-we-are/about-us/mission-vision-values/",
+      "title": "Mission, Vision & Values - Hennick Humber Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "Humber River Health's mission, vision and values page on hrh.ca"
+    },
+    {
+      "id": "hrh-declaration",
+      "url": "https://www.hrh.ca/who-we-are/about-us/declaration-of-values/",
+      "title": "Declaration of Values - Hennick Humber Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "Humber River Health's Declaration of Values page on hrh.ca"
+    },
+    {
+      "id": "hrh-home",
+      "url": "https://www.hrh.ca/",
+      "title": "Home - Hennick Humber Hospital",
+      "fetched_on": "2026-12-03",
+      "label": "the Humber River Health homepage"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Humber River Health's values are Compassion, Professionalism and Respect. Which one do you most want patients to notice in you, and why?",
+      "tips": [
+        "Pick one value and say what it looks like in practice.",
+        "Give one short, real example of when you showed it.",
+        "Connect it to how you would care for patients and work with the team as an extern.",
+        "Keep it specific and honest."
+      ],
+      "from": { "source": "hrh-mvv", "note": "Humber River Health's values" },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Professionalism is one of Humber River Health's values. Tell us about a time you stayed calm and professional when someone was upset or rude to you.",
+      "tips": [
+        "Pick a real example with a patient, customer, family member or coworker.",
+        "Describe how you kept your tone calm and listened.",
+        "Explain what you did to help, and who you brought in if needed.",
+        "End with the result and what you would do the same way again."
+      ],
+      "from": { "source": "hrh-mvv", "note": "Humber River Health's values (Professionalism)" },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Humber River Health's Declaration of Values says patients have a right to confidentiality. A visitor in the hallway says they are a patient's cousin and asks why the patient is in hospital. What do you do?",
+      "tips": [
+        "Do not share any health information about the patient.",
+        "Be polite and explain that you cannot share patient information.",
+        "Direct the visitor to the RN, who can follow the hospital's privacy rules.",
+        "Stay kind but firm, even if the visitor is pushy."
+      ],
+      "from": { "source": "hrh-declaration", "note": "Humber River Health's Declaration of Values (confidentiality)" },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "Humber River Health's Declaration of Values says patients have a right to safe, quality care. A call bell is ringing, another patient asks you to find their glasses, and you see water on the floor right where a patient is about to walk to the washroom. What do you do first, and why?",
+      "tips": [
+        "Stop the patient from walking on the wet floor first. A fall is the biggest risk.",
+        "Make the spill safe the way the hospital teaches, such as a wet floor sign, and report it so it gets cleaned.",
+        "Answer the call bell next, or ask a teammate to, since you do not know what that patient needs.",
+        "Find the glasses once the urgent needs are covered, and tell the patient you have not forgotten."
+      ],
+      "from": { "source": "hrh-declaration", "note": "Humber River Health's Declaration of Values (safe, quality care)" },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Humber River Health describes itself as a fully digital hospital. Tell us about a time you had to learn a new technology or system quickly. How did you do it?",
+      "tips": [
+        "Name the tool or system and why you needed to learn it.",
+        "Explain your steps, such as watching others, asking questions and practising.",
+        "Show that you checked your work and asked for help when unsure.",
+        "Connect it to learning a hospital's systems as an extern."
+      ],
+      "from": { "source": "hrh-home", "note": "the Humber River Health homepage (a digital hospital)" },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "In a hospital with a lot of technology, a patient tells you staff seem to look at screens more than at them, and they feel ignored. What do you do?",
+      "tips": [
+        "Listen and thank them for telling you. Do not get defensive.",
+        "Make eye contact, use their name and explain what you are doing when you help them.",
+        "Ask if there is anything they need right now.",
+        "Tell the RN how the patient is feeling so the team knows."
+      ],
+      "from": { "source": "hrh-home", "note": "the Humber River Health homepage (a digital hospital)" },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Humber River Health's Declaration of Values says people should be treated as individuals, with their own needs and preferences. Tell us about a time you changed how you did something to fit a person's needs.",
+      "tips": [
+        "Pick a real example with a patient, client or customer.",
+        "Describe how you found out what the person needed, such as by asking.",
+        "Explain what you changed and how you kept it safe and within your role.",
+        "End with how the person responded."
+      ],
+      "from": { "source": "hrh-declaration", "note": "Humber River Health's Declaration of Values (individual needs)" },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Humber River Health's Declaration of Values says patients take part in decisions about their care. The RN asks you to help a patient go for a walk, but the patient says no. What do you do?",
+      "tips": [
+        "Respect the patient's choice. Do not pressure or force them.",
+        "Ask kindly why, since they may be in pain, tired or scared.",
+        "Tell the RN what the patient said and why.",
+        "Offer to try again later if the RN and the patient agree."
+      ],
+      "from": { "source": "hrh-declaration", "note": "Humber River Health's Declaration of Values (taking part in decisions)" },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Humber River Health's mission talks about working together with its community. Tell us about a time you volunteered or worked in a community setting. What did you learn that you would bring to patient care?",
+      "tips": [
+        "Pick one experience, such as volunteering, a community job or a student club.",
+        "Describe who you were helping and what you did.",
+        "Share what you learned about the people you served.",
+        "Link it to how you would care for patients and families at the hospital."
+      ],
+      "from": { "source": "hrh-mvv", "note": "Humber River Health's mission (working with its community)" },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Humber River Health's programs include Kidney Care, Mental Health, Cancer Care and Maternal & Child Care. Which area interests you most as a future nurse, and why?",
+      "tips": [
+        "Pick one area and give an honest reason, such as a placement or a personal experience.",
+        "Show what you already know about that kind of care.",
+        "Say what you hope to learn as an extern.",
+        "It is fine to say you are open to any unit. Explain what you would bring to each."
+      ],
+      "from": { "source": "hrh-home", "note": "the Humber River Health homepage (its programs)" },
+      "free": false
+    }
+  ]
+}

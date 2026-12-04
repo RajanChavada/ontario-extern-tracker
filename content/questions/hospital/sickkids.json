@@ -1,0 +1,211 @@
+{
+  "id": "sickkids-hospital",
+  "scope": "hospital",
+  "hospitalId": "sickkids",
+  "title": "SickKids, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "sk-about",
+      "url": "https://www.sickkids.ca/en/about/about-sickkids/",
+      "title": "About SickKids | SickKids",
+      "fetched_on": "2026-12-03",
+      "label": "the About SickKids page on sickkids.ca"
+    },
+    {
+      "id": "sk-nursing",
+      "url": "https://www.sickkids.ca/en/careers-volunteer/careers/nursing/",
+      "title": "Nursing | SickKids",
+      "fetched_on": "2026-12-03",
+      "label": "the Nursing at SickKids careers page"
+    },
+    {
+      "id": "sk-learners",
+      "url": "https://www.sickkids.ca/en/learning/student-centre/nursing-learners/",
+      "title": "Nursing Learners | SickKids",
+      "fetched_on": "2026-12-03",
+      "label": "SickKids' Nursing Learners page"
+    },
+    {
+      "id": "sk-care",
+      "url": "https://www.sickkids.ca/en/patients-visitors/care-philosophy/",
+      "title": "Our Care Philosophy | SickKids",
+      "fetched_on": "2026-12-03",
+      "label": "SickKids' Our Care Philosophy page"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "SickKids cares for children, youth and their families. Why do you want to be a nursing extern at SickKids, and what draws you to paediatrics?",
+      "tips": [
+        "Give a real reason you are drawn to caring for children and families.",
+        "Show that you know SickKids is a children's hospital that also teaches and does research.",
+        "Be honest about what you hope to learn as an extern.",
+        "Avoid a general answer that would fit any hospital."
+      ],
+      "from": {
+        "source": "sk-about",
+        "note": "About SickKids (children and their families)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Compassion is one of SickKids' values. Tell us about a time you showed compassion to a patient or family during a hard moment.",
+      "tips": [
+        "Pick one clear moment from a placement, a job or volunteering.",
+        "Describe what you noticed about how the person was feeling.",
+        "Explain what you said and did, including simply listening.",
+        "Share how the person responded and what it meant to you."
+      ],
+      "from": {
+        "source": "sk-about",
+        "note": "SickKids' values (compassion)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "SickKids' care philosophy describes partnering with teens as well as their families. A 15-year-old patient asks to talk with you without their parent in the room, and the parent looks upset. How do you handle it?",
+      "tips": [
+        "Respect the teen's request and stay kind to the parent.",
+        "Tell the RN, so the team can plan private time with the teen in the right way.",
+        "Do not promise to keep secrets, especially anything about safety.",
+        "Acknowledge the parent's feelings and keep them informed about what you can share."
+      ],
+      "from": {
+        "source": "sk-care",
+        "note": "SickKids' care philosophy (partnership with teens and families)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "As an extern you work under RN supervision. On a busy shift, a baby's monitor is alarming, a parent asks for help settling their crying toddler, a school-age child wants to go to the playroom, and your RN reminds you that vital signs are due. What do you do first?",
+      "tips": [
+        "Go to the baby with the alarming monitor first and call the RN right away.",
+        "Do not silence an alarm or change a setting yourself.",
+        "Take the vital signs that are due and report anything unusual to the RN.",
+        "Let the parent and the child know when you will be back to help them.",
+        "Explain your order: safety first, then time-sensitive care, then comfort and play."
+      ],
+      "from": {
+        "source": "sk-learners",
+        "note": "SickKids Nursing Learners (externs work under RN supervision)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Collaboration is one of SickKids' values. Tell us about a time you worked with others, including a patient or family if you can, to solve a problem.",
+      "tips": [
+        "Describe the problem and who was involved.",
+        "Spend most of your answer on your own part.",
+        "Show how you listened to others' ideas, including the patient or family.",
+        "End with the result and what you learned about working together."
+      ],
+      "from": {
+        "source": "sk-about",
+        "note": "SickKids' values (collaboration)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Communication is one of the principles in SickKids' care philosophy. Tell us about a time you had to explain something to someone who was confused or worried.",
+      "tips": [
+        "Describe who it was and why they were confused or worried.",
+        "Show how you used simple words that fit their age and situation.",
+        "Explain how you checked that they understood, such as asking them to say it back.",
+        "Mention bringing in the RN for anything outside your role."
+      ],
+      "from": {
+        "source": "sk-care",
+        "note": "SickKids' care philosophy (communication)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "SickKids Nursing describes a strengths-based model of care. What do you think it means to build on a child's and family's strengths, and how might you do that as an extern?",
+      "tips": [
+        "Explain the idea in your own words, such as noticing what a child and family already do well.",
+        "Give a small example, such as asking a parent how they usually comfort their child.",
+        "Show respect for families as experts on their own child.",
+        "Keep your example within the extern role."
+      ],
+      "from": {
+        "source": "sk-nursing",
+        "note": "Nursing at SickKids (a strengths-based model)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Inclusion is one of SickKids' values. Tell us about a time you made sure someone who was being left out was included.",
+      "tips": [
+        "Describe what you noticed and why the person was being left out.",
+        "Explain what you did, even if it was a small step.",
+        "Show that you respected the person's wishes and did not speak for them.",
+        "Share the result and what it taught you."
+      ],
+      "from": {
+        "source": "sk-about",
+        "note": "SickKids' values (inclusion)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You are helping a school-age child with lunch. They say their tummy hurts, and they look pale and sweaty. Their parent says this is new. What do you do?",
+      "tips": [
+        "Stop the meal and tell the RN right away. A new change matters.",
+        "Stay with the child or make sure someone is with them.",
+        "Share exactly what you saw and what the parent said, with the time.",
+        "Comfort the child and parent, and leave the assessment to the RN."
+      ],
+      "from": {
+        "source": "sk-learners",
+        "note": "SickKids Nursing Learners (externs work under RN supervision)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "SickKids describes its Nursing Clinical Extern Program as a step between being a student and being an RN. What do you hope to learn as an extern that will help you as a new graduate nurse?",
+      "tips": [
+        "Name two or three specific things you want to learn or practise.",
+        "Show that you know the extern role has limits and works under RN supervision.",
+        "Explain how you would ask for feedback and track your growth.",
+        "Connect it to the kind of nurse you want to become."
+      ],
+      "from": {
+        "source": "sk-learners",
+        "note": "SickKids Nursing Learners (the Nursing Clinical Extern Program)"
+      },
+      "free": false
+    }
+  ]
+}

@@ -16,8 +16,8 @@ const PINNED_CSP = "default-src 'self'; script-src 'self' https://cloud.umami.is
 // What the site shipped before the pass work, plus the files this work adds.
 const ALLOWED = (file) => ['index.html', '404.html', 'what-is-a-clinical-extern-ontario.html', 'guides.html', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'llms.txt', '_headers', '_redirects',
   'data/hospitals.json', '_routes.json', 'feed/v1/postings.json', QUESTIONS_INDEX_PATH, 'assets/brand/logo.png', 'hospitals.html',
-  'email.html', 'email/sent.html', 'email/confirmed.html', 'email/unsubscribe.html', 'questions.html', 'practice.html', 'pass.html', 'pass/active.html', 'sign-in.html', 'privacy.html', 'terms.html'].includes(file)
-  || /^(assets\/[a-z]+\.(js|css)|cal\/[a-z0-9-]+\.ics|(guides|p|questions)\/[a-z0-9-]+\.html)$/.test(file);
+  'email.html', 'email/sent.html', 'email/confirmed.html', 'email/unsubscribe.html', 'questions.html', 'practice.html', 'pass.html', 'pass/active.html', 'sign-in.html', 'guide.html', 'privacy.html', 'terms.html', 'app.html'].includes(file)
+  || /^(assets\/[a-z]+\.(js|css)|assets\/app\/[a-z-]+\.webp|cal\/[a-z0-9-]+\.ics|(guides|p|questions)\/[a-z0-9-]+\.html)$/.test(file);
 
 const built = [];
 const build = (options) => { const b = buildSite(options); built.push(b.out); return b; };
@@ -63,6 +63,17 @@ test('leak scan: the contact address and the input hint pass, and they are the o
   // the addresses really are in the built files, so the scan passed them on purpose
   assert.ok(readFileSync(join(out, 'index.html'), 'utf8').includes(contract.brand.contactEmail));
   assert.ok(readFileSync(join(out, 'feed/v1/postings.json'), 'utf8').includes(contract.email.placeholder));
+});
+
+test('leak scan: a private research/ folder path fails the build; a public link with "-research/" in it passes', () => {
+  for (const path of ['see research/notes.md', 'from /Volumes/x/research/plan.md', 'file "research/q.json"']) {
+    const { code, stderr } = build({ mode: 'main', data: withText(path) });
+    assert.equal(code, 1, path);
+    assert.match(stderr, /matches private pattern .*research/, path);
+  }
+  const ok = build({ mode: 'main', data: withText('https://www.tehn.ca/education-research/learners-mgh') });
+  assert.equal(ok.code, 0, ok.stderr);
+  assert.ok(readFileSync(join(ok.out, 'index.html'), 'utf8').includes('education-research/learners-mgh'));
 });
 
 test('leak scan: any other address still fails the build', () => {

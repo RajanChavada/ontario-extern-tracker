@@ -61,26 +61,27 @@ const json = (p) => JSON.parse(readFileSync(root + p, 'utf8'));
 const contract = json('shared/contract.json');
 const data = json('data/hospitals.json');
 // The contract as it will be once the owner has filled in the address and the legal pages are approved.
-const READY = { ...contract, address: { postal: '1 Example Street, Example Town ON L7A 5B1', pending: false }, legal: { ...contract.legal, draft: false } };
+const READY = { ...contract, legal: { ...contract.legal, draft: false } };
+const PENDING_ADDRESS = { postal: '[postal address pending: street line needed, postal code L7A 5B1]', pending: true };
 const MAIN = { mode: 'main', flags: OFF };
 const LAUNCH = { mode: 'main', flags: ON };
 const only = (flag) => ({ mode: 'main', flags: { ...OFF, [flag]: true } });
 
 test('releaseProblems: a preview and a main build with the flags off are never stopped', () => {
-  assert.deepEqual([contract.address.pending, contract.legal.draft], [true, true], 'the committed contract is not ready to launch');
+  assert.deepEqual([contract.address.pending, contract.legal.draft], [false, false], 'the address is filled in and the owner took the legal pages out of draft (4 Dec 2026)');
   assert.deepEqual(releaseProblems({ mode: 'preview', flags: ON }, contract, [{ id: 's', sample: true }]), []);
   assert.deepEqual(releaseProblems(MAIN, contract, []), []);
   assert.deepEqual(releaseProblems(LAUNCH, READY, [{ id: 'real' }]), []);
 });
 
 test('releaseProblems: signup on main needs the postal address, and the message names the street line and the fix', () => {
-  const [problem, ...rest] = releaseProblems(only('signup'), { ...READY, address: contract.address });
+  const [problem, ...rest] = releaseProblems(only('signup'), { ...READY, address: PENDING_ADDRESS });
   assert.deepEqual(rest, []);
   assert.match(problem, /postal address is pending: the street line is missing/);
   assert.match(problem, /address\.postal in shared\/contract\.json and set address\.pending to false/);
   // the address is only needed where a signup form is shown
-  assert.deepEqual(releaseProblems(only('pass'), { ...READY, address: contract.address }), []);
-  assert.deepEqual(releaseProblems(only('questions'), { ...READY, address: contract.address }), []);
+  assert.deepEqual(releaseProblems(only('pass'), { ...READY, address: PENDING_ADDRESS }), []);
+  assert.deepEqual(releaseProblems(only('questions'), { ...READY, address: PENDING_ADDRESS }), []);
   // a missing value is not "ready"
   assert.equal(releaseProblems(only('signup'), { ...READY, address: undefined }).length, 1);
   assert.equal(releaseProblems(only('signup'), { ...READY, address: { postal: 'x' } }).length, 1);
@@ -88,12 +89,13 @@ test('releaseProblems: signup on main needs the postal address, and the message 
 
 test('releaseProblems: any flag on main needs the legal pages out of draft', () => {
   for (const flag of ['pass', 'questions', 'signup']) {
-    const problems = releaseProblems(only(flag), { ...READY, legal: contract.legal });
+    const problems = releaseProblems(only(flag), { ...READY, legal: { ...contract.legal, draft: true } });
     assert.equal(problems.length, 1, flag);
     assert.match(problems[0], /privacy and terms pages are still drafts.*set legal\.draft to false in shared\/contract\.json/, flag);
   }
   assert.equal(releaseProblems(only('pass'), { ...READY, legal: undefined }).length, 1);
-  assert.equal(releaseProblems(LAUNCH, contract).length, 2, 'the address and the legal pages, both named');
+  assert.deepEqual(releaseProblems(LAUNCH, contract), [], 'the committed contract may launch');
+  assert.equal(releaseProblems(LAUNCH, { ...contract, legal: { ...contract.legal, draft: true } }).length, 1, 'a draft flag still stops it');
 });
 
 test('releaseProblems: a sample set in a main build is named, with or without flags', () => {
@@ -108,6 +110,7 @@ test('releaseProblems: a sample set in a main build is named, with or without fl
 // ---------- The built site, by mode ----------
 const allSets = loadQuestionSets({ includeSamples: true }); // full sets, sample ones included
 const sampleSets = allSets.filter((s) => s.sample === true);
+const publishedSets = allSets.filter((s) => s.sample !== true);
 const read = (out, file) => readFileSync(join(out, file), 'utf8');
 // Undo the escapes an HTML or JSON file adds, so a plain search finds a prompt however it was written.
 const plain = (text) => text.replace(/&#39;|&#x27;|&apos;|\\u0027/g, "'").replace(/&quot;|\\"/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
@@ -142,46 +145,35 @@ test('a main build without launch: the feed is there, nothing from the flagged f
 test('a preview build has the feed and the questions index, with the sample sets as public views', () => {
   const { out, code, stdout, stderr } = previewSite();
   assert.equal(code, 0, stderr);
-  assert.match(stdout, /mode preview; flags pass ON, questions ON, signup ON; question sets shown: 2 \(sample sets, preview only\)/);
+  assert.match(stdout, new RegExp(`mode preview; flags pass ON, questions ON, signup ON; question sets shown: ${publishedSets.length + 2} \\(sample sets, preview only\\)`));
   assert.deepEqual(JSON.parse(read(out, 'feed/v1/postings.json')), JSON.parse(read(mainSite().out, 'feed/v1/postings.json')), 'the feed does not depend on the mode');
   const index = JSON.parse(read(out, QUESTIONS_INDEX_PATH));
   assert.deepEqual(index, questionsIndex(setsForBuild(allSets, 'preview')));
-  assert.deepEqual(index.sets.map((s) => [s.id, s.sample, s.total, s.free.length]), [['sunnybrook-hospital', true, 9, 4], ['sunnybrook-medicine', true, 12, 5]]);
-  for (const view of index.sets) assert.deepEqual(Object.keys(view), ['id', 'scope', 'hospitalId', ...(view.scope === 'posting' ? ['postingId'] : []), 'title', 'generatedOn', 'sample', 'sources', 'total', 'free', 'locked'], view.id);
+  assert.deepEqual(index.sets.filter((s) => s.sample).map((s) => [s.id, s.sample, s.total, s.free.length]), [['sunnybrook-hospital', true, 9, 4], ['sunnybrook-medicine', true, 12, 5]]);
+  for (const view of index.sets) assert.deepEqual(Object.keys(view), ['id', 'scope', ...(view.scope === 'general' ? [] : ['hospitalId']), ...(view.scope === 'posting' ? ['postingId'] : []), 'title', 'generatedOn', ...(view.sample ? ['sample'] : []), 'sources', 'total', 'free', 'locked'], view.id);
   // besides draft guides, a preview adds only the files of the flagged features
   const extra = builtFiles(out).filter((f) => !builtFiles(mainSite().out).includes(f) && !f.startsWith('guides/'));
   assert.ok(extra.includes(QUESTIONS_INDEX_PATH));
-  assert.deepEqual(extra.filter((f) => !/^(questions|email|pass|practice|privacy|terms|sign-in)([./]|$)|^assets\/(site|email|pass|signin|practice|questions)\.js$/.test(f)), []);
+  assert.deepEqual(extra.filter((f) => !/^(questions|email|pass|practice|privacy|terms|sign-in|guide)([./]|$)|^assets\/(site|email|pass|signin|practice|questions|guide)\.js$/.test(f)), []);
 });
 
-test('a main launch build fails while the postal address is pending, and names the street line', () => {
+test('a main launch build of the committed contract succeeds now that the address is in and the legal pages are out of draft', () => {
   for (const options of [{ mode: 'launch' }, { mode: 'main', extraEnv: { EI_LAUNCH: '1' } }]) {
     const { out, code, stderr } = buildSite(options);
-    assert.equal(code, 1, JSON.stringify(options));
-    assert.match(stderr, /BUILD FAILED: postal address is pending: the street line is missing/);
-    assert.match(stderr, /address\.postal in shared\/contract\.json and set address\.pending to false/);
-    assert.match(stderr, /privacy and terms pages are still drafts/);
-    assert.deepEqual(builtFiles(out), [], 'a stopped build writes nothing');
+    assert.equal(code, 0, `${JSON.stringify(options)} ${stderr}`);
+    assert.equal(existsSync(join(out, 'terms.html')), true);
+    assert.equal(read(out, 'terms.html').includes(contract.legal.draftBanner), false, 'no draft banner on the terms page');
     rmSync(out, { recursive: true, force: true });
   }
-});
-
-test('a main launch build with the address in still fails while the legal pages are drafts', () => {
-  const { out, code, stderr } = buildSite({ mode: 'launch', extraEnv: { ET_CONTRACT: join(tmp, 'address-only.json') } });
-  assert.equal(code, 1);
-  assert.match(stderr, /BUILD FAILED: the privacy and terms pages are still drafts.*set legal\.draft to false/);
-  assert.doesNotMatch(stderr, /postal address/);
-  assert.equal(existsSync(join(out, 'index.html')), false);
-  rmSync(out, { recursive: true, force: true });
 });
 
 test('a main build never contains a sample set, launched or not', () => {
   assert.equal(sampleSets.length, 2);
   const launched = launchedSite();
   assert.equal(launched.code, 0, launched.stderr);
-  assert.match(launched.stdout, /mode main; flags pass ON, questions ON, signup ON; question sets shown: 0/);
-  // launched with no published set: the index is there and it is empty
-  assert.deepEqual(JSON.parse(read(launched.out, QUESTIONS_INDEX_PATH)), { schema: 1, generated_on: null, sets: [] });
+  assert.match(launched.stdout, new RegExp(`mode main; flags pass ON, questions ON, signup ON; question sets shown: ${publishedSets.length}\\n`));
+  // launched: the index holds the published sets only
+  assert.deepEqual(JSON.parse(read(launched.out, QUESTIONS_INDEX_PATH)).sets.map((s) => s.id), publishedSets.map((s) => s.id));
   for (const { out } of [mainSite(), launched]) {
     for (const file of builtFiles(out)) {
       const text = plain(read(out, file));
@@ -198,7 +190,8 @@ test('a main build never contains a sample set, launched or not', () => {
 
 test('no locked prompt is in any built file, in any mode', () => {
   const locked = allSets.flatMap((set) => set.questions.filter((q) => q.free !== true).map((q) => ({ set: set.id, id: q.id, prompt: q.prompt })));
-  assert.equal(locked.length, 12, '7 locked in the posting set and 5 in the hospital set');
+  assert.equal(locked.length, allSets.reduce((n, set) => n + set.questions.length - set.questions.filter((q) => q.free).length, 0));
+  assert.ok(locked.length > 12, 'the published sets are checked too, not only the samples');
   for (const [name, { out, code, stderr }] of Object.entries({ main: mainSite(), preview: previewSite(), launched: launchedSite() })) {
     assert.equal(code, 0, stderr);
     const files = builtFiles(out);
@@ -207,7 +200,13 @@ test('no locked prompt is in any built file, in any mode', () => {
       const text = read(out, file);
       assert.deepEqual(lockedPromptsIn(text, allSets), [], `${name}: ${file}`);
       for (const q of locked) assert.ok(!plain(text).includes(q.prompt), `${name}: ${file} has the locked prompt ${q.set} ${q.id}`);
-      if (file === QUESTIONS_INDEX_PATH) for (const q of locked) assert.ok(!text.includes(`"${q.id}"`), `${name}: the index has the locked id ${q.id}`);
+      // question ids repeat across sets (q1, q2...), so the id check is per set
+      if (file === QUESTIONS_INDEX_PATH) {
+        for (const view of JSON.parse(text).sets) {
+          const lockedIds = locked.filter((q) => q.set === view.id).map((q) => q.id);
+          assert.deepEqual(view.free.filter((q) => lockedIds.includes(q.id)), [], `${name}: the index has a locked id of ${view.id}`);
+        }
+      }
     }
   }
 });

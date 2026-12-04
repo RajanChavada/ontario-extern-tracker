@@ -1,0 +1,219 @@
+{
+  "id": "cheo-hospital",
+  "scope": "hospital",
+  "hospitalId": "cheo",
+  "title": "CHEO, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "cheo-about",
+      "url": "https://www.cheo.on.ca/en/about-us/about-cheo/",
+      "title": "About CHEO | CHEO",
+      "fetched_on": "2026-12-03",
+      "label": "the About CHEO page on cheo.on.ca"
+    },
+    {
+      "id": "cheo-strategy",
+      "url": "https://www.cheo.on.ca/en/about-us/strategy-2024-2029/",
+      "title": "Strategy: 2024-2029 | CHEO",
+      "fetched_on": "2026-12-03",
+      "label": "CHEO's Strategy 2024-2029 page"
+    },
+    {
+      "id": "cheo-nursing",
+      "url": "https://www.cheo.on.ca/en/about-us/careers/nursing-health-human-resources-programs-students-and-clinical-externs/",
+      "title": "Nursing: Health Human Resources Programs, Students and Clinical Externs | CHEO",
+      "fetched_on": "2026-12-03",
+      "label": "CHEO's nursing, students and clinical externs page"
+    },
+    {
+      "id": "cheo-learners",
+      "url": "https://www.cheo.on.ca/en/about-us/for-learners-students-and-residents/",
+      "title": "For learners, students and residents | CHEO",
+      "fetched_on": "2026-12-03",
+      "label": "CHEO's page for learners, students and residents"
+    },
+    {
+      "id": "cheo-families",
+      "url": "https://www.cheo.on.ca/en/resources-and-support/family-and-caregiver-supports/",
+      "title": "Family and caregiver supports | CHEO",
+      "fetched_on": "2026-12-03",
+      "label": "CHEO's family and caregiver supports page"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "CHEO cares for children, youth and their families. Why do you want to work in paediatrics, and why at CHEO?",
+      "tips": [
+        "Give a real reason you are drawn to caring for children and families.",
+        "Show that you know CHEO is a children's hospital that also teaches and does research.",
+        "Be honest about what you hope to learn as an extern.",
+        "Connect one part of CHEO's vision or values to you, in your own words."
+      ],
+      "from": {
+        "source": "cheo-about",
+        "note": "About CHEO (care for children and youth)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "CHEO nurses give patient- and family-centred care. A parent wants to stay at the bedside and help with their child's care, but you are not sure what they are allowed to do. How do you handle it?",
+      "tips": [
+        "Welcome the parent as a partner in their child's care.",
+        "Ask how they usually help and what comforts their child.",
+        "Check with the RN about what the parent can safely do.",
+        "Keep the parent informed and thank them for their help."
+      ],
+      "from": {
+        "source": "cheo-nursing",
+        "note": "CHEO's nursing page (patient- and family-centred care)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "One of CHEO's values is respecting each other. Tell us about a time you showed respect to a coworker or classmate during a disagreement.",
+      "tips": [
+        "Describe the disagreement briefly and fairly.",
+        "Show that you listened before you responded.",
+        "Explain how you kept your tone calm and kind, even if you still disagreed.",
+        "Share how it ended and how you worked together afterwards."
+      ],
+      "from": {
+        "source": "cheo-about",
+        "note": "CHEO's values (respect)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are an extern on a children's unit. A toddler's IV pump is beeping, a teen asks for help getting to the washroom, a parent asks for a snack for their child, and the RN asks you to take a set of vital signs that are due. What do you do first?",
+      "tips": [
+        "Tell the RN about the beeping pump right away. Do not silence or adjust it yourself.",
+        "Help the teen to the washroom safely, since a fall is a real risk.",
+        "Take the vital signs that are due and report anything unusual to the RN.",
+        "Check with the RN before giving any food, since some children cannot eat before a test or procedure.",
+        "Explain your order: safety first, then time-sensitive care, then comfort."
+      ],
+      "from": {
+        "source": "cheo-learners",
+        "note": "CHEO's learner page (safe, family-centred care)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A family speaks little English and looks worried during your shift. How would you help make sure they understand what is going on?",
+      "tips": [
+        "Tell the RN so a professional interpreter can be arranged through the hospital's language services.",
+        "Do not ask the child or another family member to interpret about care.",
+        "Use simple words, a calm tone and gestures for everyday things, and check that they understood.",
+        "Show warmth so the family feels welcome while they wait for help."
+      ],
+      "from": {
+        "source": "cheo-families",
+        "note": "CHEO's family supports (Language and Interpretation Services)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "One of CHEO's values is supporting people on their journey. Tell us about a time you helped a child, or anyone who was scared, feel calmer.",
+      "tips": [
+        "Describe what you noticed that told you they were scared.",
+        "Explain what you did, using words and actions that fit their age.",
+        "Mention involving a parent or someone they trust.",
+        "Know when to bring in other help, such as the RN or the Child Life team.",
+        "Share how the person was doing afterwards."
+      ],
+      "from": {
+        "source": "cheo-about",
+        "note": "CHEO's values (supporting people on their journey)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Everyone belongs is one of the pillars of CHEO's strategy. What does that mean to you, and how would you help a patient, family or coworker feel they belong?",
+      "tips": [
+        "Say in your own words what belonging looks like in a hospital.",
+        "Give small, concrete actions, such as using a person's chosen name or asking about their needs.",
+        "Show that you think about differences in culture, language, ability and identity.",
+        "Share a real example if you have one."
+      ],
+      "from": {
+        "source": "cheo-strategy",
+        "note": "CHEO's Strategy 2024-2029 (Everyone belongs)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "One of CHEO's values is about innovating and challenging the status quo. Tell us about a time you suggested a better way to do something.",
+      "tips": [
+        "Describe the problem you noticed and why it mattered.",
+        "Explain how you raised your idea respectfully and with the right person.",
+        "Show that you stayed within policy and did not change things on your own.",
+        "Share the result, even if your idea was not used."
+      ],
+      "from": {
+        "source": "cheo-about",
+        "note": "CHEO's values (innovating and challenging the status quo)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "CHEO also provides child and youth mental health services. While you are helping a teen, they tell you they have been thinking about hurting themselves and ask you not to tell anyone. What do you do?",
+      "tips": [
+        "Stay calm and thank them for trusting you.",
+        "Do not promise to keep it a secret. Explain kindly that you need to share it to keep them safe.",
+        "Tell the RN right away, and do not leave the teen alone if you are worried about their safety.",
+        "Use gentle, non-judging words and let the team lead the next steps."
+      ],
+      "from": {
+        "source": "cheo-about",
+        "note": "About CHEO (child and youth mental health)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Strong team is one of the pillars of CHEO's strategy. Tell us about a time you helped a teammate who was falling behind or feeling overwhelmed.",
+      "tips": [
+        "Describe what you noticed and how you offered help.",
+        "Show that you checked your own work was safe and done before taking on more.",
+        "Explain how you stayed within your role while helping.",
+        "Share the result and what it taught you about teamwork."
+      ],
+      "from": {
+        "source": "cheo-strategy",
+        "note": "CHEO's Strategy 2024-2029 (Strong team)"
+      },
+      "free": false
+    }
+  ]
+}

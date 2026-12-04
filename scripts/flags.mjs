@@ -43,3 +43,11 @@ export function releaseProblems({ mode, flags }, contract, shownSets = []) {
   }
   return problems;
 }
+
+/**
+ * Whether the App Store listing is public. Off by default, in every mode, including a preview: the store button,
+ * the Smart App Banner and the schema installUrl appear only when the owner builds with APP_STORE_LIVE=1
+ * (or --app-store-live), after the app is released. Kept apart from the launch flags on purpose: it is not a
+ * feature of the site, and turning it on must not turn the pass, the questions or the signup on.
+ */
+export const isAppStoreLive = (env = {}, argv = []) => env.APP_STORE_LIVE === '1' || argv.includes('--app-store-live');

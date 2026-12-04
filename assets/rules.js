@@ -7,7 +7,7 @@
 export const DEFAULT_LIMITS = Object.freeze({ freeMax: 5, minSetSize: 3 });
 
 /** The order locked rows are listed in, everywhere. */
-export const CATEGORY_ORDER = Object.freeze(['behavioural', 'clinical_scenario', 'prioritization']);
+export const CATEGORY_ORDER = Object.freeze(['behavioural', 'clinical_scenario', 'prioritization', 'motivation']);
 
 /** How many questions of a set of n are free: fewer than half, at most freeMax, none below minSetSize. */
 export function freeCount(n, { freeMax = DEFAULT_LIMITS.freeMax, minSetSize = DEFAULT_LIMITS.minSetSize } = {}) {
@@ -44,14 +44,14 @@ export function publicView(set, limits) {
   return {
     id: set.id,
     scope: set.scope,
-    hospitalId: set.hospitalId,
+    ...(set.hospitalId !== undefined && { hospitalId: set.hospitalId }),
     ...(set.postingId !== undefined && { postingId: set.postingId }),
     title: set.title,
     generatedOn: set.generatedOn,
     ...(set.sample === true && { sample: true }),
     sources: (set.sources || []).map(s => ({ id: s.id, url: s.url, title: s.title, fetched_on: s.fetched_on, label: s.label })),
     total: n,
-    free: free.map(q => ({ id: q.id, category: q.category, format: q.format, prompt: q.prompt, from: { source: q.from.source, note: q.from.note }, free: true })),
+    free: free.map(q => ({ id: q.id, category: q.category, format: q.format, prompt: q.prompt, ...(Array.isArray(q.tips) && { tips: [...q.tips] }), from: { source: q.from.source, note: q.from.note }, free: true })),
     locked,
   };
 }

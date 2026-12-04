@@ -44,7 +44,8 @@ nonisolated struct Contract: Decodable, Sendable {
 
     struct Questions: Decodable, Sendable {
         let freeMax, minSetSize: Int
-        let label, sourcedFromLead, howMadeLead, howMade, howMadeShort, noAnswerKey, freeSample, sampleTag: String
+        let label, sourcedFromLead, howMadeLead, howMade, howMadeShort, howMadeGeneral, noAnswerKey, freeSample, sampleTag: String
+        let tipsLead: String
         let lockedMore, notGeneratedTitle, notGeneratedBadge, guideButton: String
         let categories: [String: CategoryCopy]
         let formats: [String: FormatCopy]
@@ -87,6 +88,8 @@ nonisolated struct Contract: Decodable, Sendable {
     struct Auth: Decodable, Sendable {
         let codeLength: Int
         let codeLabel, alreadyLinked, alreadyLinkedBody, noPassForEmail, deleteConfirm: String
+        /// False until the website's sign-in, linking and email list are live. Until then the app hides them.
+        let webAccountsOpen: Bool
     }
 
     struct Tokens: Decodable, Sendable {

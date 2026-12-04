@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Frame: settings. The pass, restore, sign in, alerts, the about links and delete my account.
+/// Frame: settings. The pass, restore, the practice sets and guide, alerts and the about links.
+/// Sign in, the account and delete my account show only once web accounts are open (`auth.webAccountsOpen`).
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.openURL) private var openURL
@@ -18,12 +19,22 @@ struct SettingsView: View {
                 FrameKit.SetGroup {
                     passRow
                     Button { Task { await app.restorePass() } } label: {
-                        FrameKit.SetRow(title: pass.buttons.restore, detail: c["restoreDetail"], divider: !app.hasPass) {
+                        FrameKit.SetRow(title: pass.buttons.restore, detail: c["restoreDetail"]) {
                             FrameKit.Go(title: c["restoreAction"])
                         }
                     }
                     .buttonStyle(.plain)
-                    if !app.hasPass {
+                    Button { app.router.push(.practiceSets) } label: {
+                        FrameKit.SetRow(title: c["practiceRow"]) { FrameKit.Go(title: c["open"]) }
+                    }
+                    .buttonStyle(.plain)
+                    Button { app.router.push(app.hasPass ? .guide : .pass(from: .settings)) } label: {
+                        FrameKit.SetRow(title: c["guideRow"], divider: !app.hasPass && app.account.isAvailable) {
+                            FrameKit.Go(title: c[app.hasPass ? "read" : "open"])
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    if !app.hasPass, app.account.isAvailable {
                         Button { app.router.push(.signInCode(email: nil)) } label: {
                             FrameKit.SetRow(title: c["webQ"], detail: c["webA"], divider: false) { FrameKit.Go(title: c["signIn"]) }
                         }
@@ -31,6 +42,7 @@ struct SettingsView: View {
                     }
                 }
 
+                if app.account.isAvailable {
                 FrameKit.Lab(text: c["account"])
                 FrameKit.SetGroup {
                     if let email = app.accountEmail {
@@ -44,6 +56,7 @@ struct SettingsView: View {
                             Icon.mail.image(size: 16)
                         } trailing: { EmptyView() }
                     }
+                }
                 }
 
                 FrameKit.Lab(text: c["alerts"])
@@ -72,13 +85,17 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.plain)
                     Button { if let url = URL(string: "mailto:\(Contract.shared.brand.contactEmail)") { openURL(url) } } label: {
-                        FrameKit.SetRow(title: c["contact"], detail: Contract.shared.brand.contactEmail) { FrameKit.Go(title: c["emailAction"]) }
+                        FrameKit.SetRow(title: c["contact"], detail: Contract.shared.brand.contactEmail, divider: app.account.isAvailable) {
+                            FrameKit.Go(title: c["emailAction"])
+                        }
                     }
                     .buttonStyle(.plain)
-                    Button { confirmsDelete = true } label: {
-                        FrameKit.SetRow(title: c["delete"], divider: false) { FrameKit.Go(title: c["deleteAction"]) }
+                    if app.account.isAvailable {
+                        Button { confirmsDelete = true } label: {
+                            FrameKit.SetRow(title: c["delete"], divider: false) { FrameKit.Go(title: c["deleteAction"]) }
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
 
                 VStack(spacing: 0) {
@@ -113,7 +130,7 @@ struct SettingsView: View {
                 FrameKit.SetRow(title: pass.name, detail: c["notActive"]) { LockTile() } trailing: { FrameKit.Go(title: pass.buttons.see) }
             }
             .buttonStyle(.plain)
-        } else if app.accountEmail == nil {
+        } else if app.account.isAvailable, app.accountEmail == nil {
             Button { app.router.push(.addEmail) } label: {
                 FrameKit.SetRow(title: pass.name, detail: c["active"]) { FrameKit.Go(title: Copy.block("pass")["addEmail"]) }
             }

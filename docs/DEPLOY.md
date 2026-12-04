@@ -15,8 +15,8 @@ Workers & Pages → Create → Pages → **Connect to Git** → GitHub → insta
 | Build command | `npm test && node scripts/check-data.mjs && node scripts/build-dist.mjs` |
 | Build output directory | `dist` |
 | Root directory | *(empty: repository root)* |
-| Environment variables, **Production** | `NODE_VERSION` = `22`; `UMAMI_WEBSITE_ID` = *(the UUID from Umami)* |
-| Environment variables, **Preview** | `NODE_VERSION` = `22` (no Umami id; preview builds force analytics off anyway) |
+| Environment variables, **Production** | `NODE_VERSION` = `22`; `UMAMI_WEBSITE_ID` = *(the UUID from Umami)*; runtime: `EI_ENV` = `production` (set this on the Production environment, R-5; Functions may not see `CF_PAGES_BRANCH`) |
+| Environment variables, **Preview** | `NODE_VERSION` = `22` (no Umami id; preview builds force analytics off anyway); runtime: `EI_ENV` = `preview`, with its own D1 binding, `AUTH_SECRET`, and Stripe test keys — never Production's |
 
 Cloudflare installs dependencies from `package-lock.json` before the build command. The only dependency, `puppeteer-core`, is used by the carousel tools and downloads no browser.
 
@@ -75,3 +75,8 @@ node scripts/check-data.mjs       # exits 1 on invalid data
 node scripts/build-dist.mjs       # dist/ for https://ontarioexterns.ca (--umami-id <uuid> to include analytics locally)
 ```
 Data refresh: REFRESH.md (checklist) and docs/DATA-WORKFLOW.md (full process), committed on a `preview/data-<date>` branch, reviewed, then merged.
+
+## 8. Before the web pass goes on (owner decisions still open)
+- [x] **Web refund policy (owner, 4 Dec 2026).** Full refund within 14 days of a web purchase, then the pass turns off. Copy is `pass.webRefundText` in `shared/contract.json`. The iPhone app keeps Apple's sentence (`pass.refundText`).
+- [ ] **iPhone links to the website.** See docs/IOS-EXTERNAL-LINK-RISK.md: the next app build should open website pages with `?from=app`.
+- [ ] **"One pass, both places".** That copy stays hidden until `auth.webAccountsOpen` is `true`, which should only happen once an iPhone build with web sign-in is live.

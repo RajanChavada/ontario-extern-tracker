@@ -33,7 +33,11 @@ results.addEventListener('click', (event) => {
 fetch('/feed/v1/postings.json').then((res) => (res.ok ? res.json() : null)).then((feed) => {
   if (!feed || !Array.isArray(feed.postings)) return;
   if (feed.as_of === results.dataset.asOf && today === results.dataset.asOf) return; // the page is already right for today
-  results.innerHTML = homeLists(feed, today, C, { poolGuide: results.dataset.poolGuide });
+  // The phone signup form sits between the live and the closed groups. Keep the same node (its submit handler
+  // is already attached) and put it back in its slot after the redraw.
+  const signup = document.getElementById('signup');
+  results.innerHTML = homeLists(feed, today, C, { poolGuide: results.dataset.poolGuide, flags: C.flags, between: signup ? '<div id="signup-slot"></div>' : '' });
+  if (signup) results.querySelector('#signup-slot').replaceWith(signup);
   results.dataset.asOf = today;
   const peek = document.querySelector('#peek .peek');
   if (peek) peek.outerHTML = homePeek(feed, today, C);

@@ -185,7 +185,21 @@ button.link { border: 0; background: none; }
 .which .tlink { padding-left: 0; font-size: 14px; }
 .w-form { display: none; }
 .casl { font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 6px; }
-.sec-head, .w-peek, .grp-note, .crumb { display: none; }
+.sec-head, .w-peek, .crumb { display: none; }
+.grp-note { margin: 6px 2px 0; }
+.menu-link { font-size: 14px; }
+.mfold summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.signup-any .w-form { display: flex; gap: 8px; }
+.signup-any .w-form .input { flex: 1; min-width: 0; }
+.signup-any .w-form .btn { width: auto; padding: 0 14px; white-space: nowrap; }
+.appline { margin-top: 18px; padding: 12px 16px; background: var(--tint); }
+.none-open { margin: 12px 0; }
+.guide-toc { list-style: decimal; padding-left: 22px; }
+.guide-toc li { padding: 3px 0; }
+/* Opened from the iPhone app (assets/appmode.js): no pass, sign-in or price link, so the app never leads to a
+   purchase outside the App Store. */
+.from-app a[href^="/pass"], .from-app a[href^="/sign-in"], .from-app [data-nav="pass"], .from-app [data-nav="signIn"],
+.from-app [data-pass-cta], .from-app [data-price], .from-app [data-sign-out] { display: none !important; }
 .grp-h { font-size: 14.5px; margin: 8px 2px 4px; }
 section.grp:first-of-type .grp-h { margin-top: 0; }
 .grp-h .aside { font-weight: 400; font-family: var(--font-body); letter-spacing: 0; }
@@ -275,7 +289,27 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
 .article .src { margin-top: 8px; }
 
 /* desktop */
+/* The iPhone app: the card on the home page and the /app page. */
+.w-card.appcard { background: var(--tint); margin-top: 18px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 16px; align-items: center; }
+.appcopy { min-width: 0; }
+.appcopy .row { flex-wrap: wrap; }
+.appcard h2 { font-size: 20px; margin-bottom: 4px; }
+.appbtns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+.appbtns .btn { height: 46px; font-size: 15px; padding: 0 20px; }
+.appshot { width: 100%; height: auto; border: 1.5px solid var(--navy); border-radius: 14px; box-shadow: 0 3px 0 var(--navy); background: #fff; }
+.app-hero { display: grid; grid-template-columns: 1fr 150px; gap: 18px; align-items: start; }
+.app-hero .lead { font-size: 17px; color: var(--navy); margin-bottom: 8px; }
+.appshots { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 10px; scroll-snap-type: x proximity; }
+.appshots img { flex: none; width: 190px; height: auto; border: 1.5px solid var(--navy); border-radius: 14px; box-shadow: 0 3px 0 var(--navy); scroll-snap-align: start; background: #fff; }
+.app-page ul + p, .app-page p + ul { margin-top: 8px; }
+
 @media (min-width: 861px) {
+  .w-card.appcard { grid-template-columns: minmax(0, 1fr) 150px; gap: 36px; padding: 24px 32px; margin-top: 28px; }
+  .appcard h2 { font-size: 26px; }
+  .app-hero { grid-template-columns: 1fr 260px; gap: 56px; }
+  .app-hero .lead { font-size: 20px; }
+  .appshots img { width: 230px; }
+
   body { font-size: 16px; }
   .m-only { display: none !important; }
   .d-only { display: revert !important; }
@@ -314,7 +348,7 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
   .brand .logo { width: 42px; height: 42px; }
   .wordmark { font-size: 24px; }
   .site-nav { display: flex; align-items: center; gap: 32px; }
-  .foot-nav { display: none; }
+  .foot-nav, .menu-link { display: none; }
   .w-foot { margin-top: 0; padding: 22px 56px; font-size: 13.5px; }
   .w-foot .foot-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
   .w-foot .foot-top .nowrap { white-space: nowrap; }
@@ -376,7 +410,8 @@ section.grp:first-of-type .grp-h { margin-top: 0; }
   .pfacts { margin-top: 18px; }
   .psource { margin-top: 14px; font-size: 15px; line-height: 1.4; }
   .qfull { display: block; }
-  .qmini, .pemail { display: none; }
+  .qmini { display: none; }
+  .pemail { grid-column: 1; text-align: left; margin-top: 14px; }
 
   .fill { display: block; min-height: 0; padding-bottom: 56px; }
   .hq h1 { font-size: 40px; line-height: 1.1; margin: 0; }

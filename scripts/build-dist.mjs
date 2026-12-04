@@ -19,11 +19,12 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { validateData, ontarioToday, daysBetween, staleOpenEntries, buildFeed } from '../assets/logic.js';
-import { GUIDES_PATH, ORG_NAME, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals } from './site-pages.mjs';
+import { GUIDES_PATH, ORG_NAME, brandTitle, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals, practiceBlock } from './site-pages.mjs';
 import { flaggedPages, publicLegalPages, passCard, postingQuestionsCard } from './pass-pages.mjs';
+import { appCard, appPages, smartBanner } from './app-page.mjs';
 import { stampParts } from '../assets/render.js';
-import { resolveBuild, releaseProblems } from './flags.mjs';
-import { QUESTIONS_INDEX_PATH, loadQuestionSets, setsForBuild, questionsIndex, lockedPromptsIn } from './questions.mjs';
+import { resolveBuild, isAppStoreLive, releaseProblems } from './flags.mjs';
+import { QUESTIONS_INDEX_PATH, loadQuestionSets, setsForBuild, questionsIndex, lockedPromptsIn, loadGuide, guideOutline, lockedGuideIn, questionCounts } from './questions.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -38,6 +39,8 @@ const branch = process.env.CF_PAGES_BRANCH || '';
 // Page renderers are handed `build` (see 3d). None of them reads process.env.
 const build = resolveBuild(process.env, process.argv);
 const isPreview = build.mode === 'preview';
+// The App Store listing is public only when the owner says so (APP_STORE_LIVE=1). Off in every mode by default.
+const appStoreLive = isAppStoreLive(process.env, process.argv);
 let umamiId = (opt('--umami-id') || process.env.UMAMI_WEBSITE_ID || '').trim();
 if (isPreview && umamiId) { console.log(`preview build (${branch || 'local'}): analytics forced OFF`); umamiId = ''; }
 if (umamiId && !/^[0-9a-f-]{36}$/i.test(umamiId)) fail('--umami-id must be the website UUID from Umami');
@@ -68,7 +71,8 @@ const oldest = data.entries.map(e => e.last_verified).sort()[0];
 // is pending, while the legal pages are drafts, or if a sample question set would be shown.
 const contract = JSON.parse(readFileSync(process.env.ET_CONTRACT || root + 'shared/contract.json')); // ET_CONTRACT: tests only
 let questionSets; // every set under content/questions/, in full. Full sets are never written into dist/.
-try { questionSets = loadQuestionSets({ includeSamples: true }); } catch (e) { fail(e.message); }
+let fullGuide;    // the whole interview guide. Only guideOutline(fullGuide) reaches a page.
+try { questionSets = loadQuestionSets({ includeSamples: true }); fullGuide = loadGuide(); } catch (e) { fail(e.message); }
 const shownSets = setsForBuild(questionSets, build.mode); // published sets, plus sample sets in a preview
 const notReady = releaseProblems(build, contract, shownSets);
 if (notReady.length) fail(notReady.join('\n  '));
@@ -84,13 +88,14 @@ const dist = (opt('--out') ? new URL(opt('--out').replace(/\/?$/, '/'), 'file://
 rmSync(dist, { recursive: true, force: true });
 const PUBLIC = [
   'index.html', 'what-is-a-clinical-extern-ontario.html', '404.html', 'favicon.svg',
-  'assets/home.js', 'assets/posting.js', 'assets/render.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/styles.css',
+  'assets/appmode.js', 'assets/home.js', 'assets/posting.js', 'assets/render.js', 'assets/logic.js', 'assets/analytics.js', 'assets/article.js', 'assets/styles.css',
   'assets/brand/logo.png',
+  ...readdirSync(root + 'assets/app').filter(f => f.endsWith('.webp')).map(f => 'assets/app/' + f),
   // Browser modules for the flagged features. A build with the flag off does not ship them.
   ...(build.flags.pass || build.flags.signup ? ['assets/site.js'] : []),
   ...(build.flags.signup ? ['assets/email.js'] : []),
   ...(build.flags.questions ? ['assets/questions.js', 'assets/practice.js'] : []),
-  ...(build.flags.pass ? ['assets/pass.js', 'assets/signin.js'] : []),
+  ...(build.flags.pass ? ['assets/pass.js', 'assets/signin.js', 'assets/guide.js'] : []),
   'data/hospitals.json',
   // Only calendar files for entries that still have a closing date (a removed posting must not leave a stale .ics behind).
   ...readdirSync(root + 'cal').filter(f => f.endsWith('.ics') && data.entries.some(e => e.deadline && `${e.id}.ics` === f)).map(f => 'cal/' + f),
@@ -119,11 +124,15 @@ const questions = questionsIndex(shownSets);
 if (build.flags.questions) writeJson(QUESTIONS_INDEX_PATH, questions);
 // Every page renderer gets the same object and decides from the flags. A renderer never reads process.env.
 //   build { mode, flags: { pass, questions, signup } } · contract · feed · questions (public views only) · site · today
-const pageContext = { build, contract, feed, questions, site, today };
+//   guide: the guide's headings and its one free section (guideOutline), never a locked section
+const pageContext = { build, contract, feed, questions, site, today, appStoreLive, guide: guideOutline(fullGuide) };
 configureSite(pageContext);
-// The copy the browser modules need, as a module (a browser cannot import JSON). No ids or keys go in it.
-const { priceCents: _cents, appleProductId: _apple, stripeTestPriceId: _stripe, stripeMetadataApp: _app, ...passCopy } = contract.pass;
-writeFileSync(dist + 'assets/contract.js', `// Generated by scripts/build-dist.mjs from shared/contract.json. Do not edit in dist/.\nexport const CONTRACT = ${JSON.stringify({ brand: contract.brand, pass: passCopy, questions: contract.questions, feed: contract.feed, email: contract.email, auth: contract.auth, web: contract.web, analytics: contract.analytics, flags: build.flags })};\n`);
+// The copy the browser modules need, as a module (a browser cannot import JSON). No ids or keys go in it, and no
+// copy only the iPhone app shows (Apple's refund sentence, "one pass, both places" before web accounts open, the
+// app's empty-set wording): a browser module never reads those.
+const { priceCents: _cents, appleProductId: _apple, stripeTestPriceId: _stripe, stripeMetadataApp: _app, refundText: _appleRefund, alwaysFree: _appFree, cantDo: _appCant, benefits: _appBenefits, bothPlaces: _both, bothPlacesLead: _bothLead, ...passCopy } = contract.pass;
+const { notGeneratedTitle: _ngTitle, notGeneratedBadge: _ngBadge, guideButton: _ngButton, ...questionsCopy } = contract.questions;
+writeFileSync(dist + 'assets/contract.js', `// Generated by scripts/build-dist.mjs from shared/contract.json. Do not edit in dist/.\nexport const CONTRACT = ${JSON.stringify({ brand: contract.brand, pass: passCopy, questions: questionsCopy, feed: contract.feed, email: contract.email, auth: contract.auth, web: contract.web, analytics: contract.analytics, flags: build.flags })};\n`);
 
 // 3b. Generated pages: guides hub + posts (content/guides/*.md), postings rendered into the home page's HTML,
 // llms.txt. Drafts appear on preview builds only, never on main.
@@ -145,10 +154,14 @@ for (const p of posts) {
 writeFileSync(dist + 'guides.html', renderHub(posts, standaloneGuides, site));
 const hubModified = [...posts.map(p => p.date_modified), guideModified].sort().pop();
 generated.push({ file: 'guides.html', path: GUIDES_PATH, lastmod: hubModified, type: 'website' });
-writeFileSync(dist + 'llms.txt', llmsTxt({ site, data, today, posts, guides: standaloneGuides }));
+const counts = questionCounts(questions.sets); // sets, questions and free questions, from the sets this build shows
+writeFileSync(dist + 'llms.txt', llmsTxt({ site, data, today, posts, guides: standaloneGuides, questions: build.flags.questions && counts.sets ? counts : null }));
 { // home page: the lists home.js draws are in the HTML too, from the same renderer, for crawlers and no-script readers
   const poolGuide = posts.some(p => p.slug === 'talent-pool-vs-vacancy') ? `${GUIDES_PATH}/talent-pool-vs-vacancy` : GUIDES_PATH;
-  const home = renderHomeMain({ feed, today, contract, flags: build.flags, poolGuide, passCard: build.flags.pass ? passCard(contract, contract.pass.cardLeadHome, 'home_card') : '' });
+  const home = renderHomeMain({ feed, today, contract, flags: build.flags, poolGuide,
+    practice: build.flags.questions && counts.sets ? practiceBlock(contract, counts) : '',
+    passCard: build.flags.pass ? passCard(contract, contract.pass.cardLeadHome, 'home_card') : '',
+    appCard: appCard(contract, { appStoreLive, passOn: build.flags.pass }) });
   const html = fillShell(readFileSync(dist + 'index.html', 'utf8'), { nav: 'openings', scripts: ['home.js'] }).replace('<!--home-->', () => home);
   if (!/id="results"[^>]*>\s*<div class="between sec-head"/.test(html)) fail('could not render the listings into index.html');
   writeFileSync(dist + 'index.html', html);
@@ -166,7 +179,7 @@ for (const p of feed.postings) {
 }
 writePage('hospitals.html', renderHospitals({ feed, today, contract, flags: build.flags }));
 generated.push({ file: 'hospitals.html', path: '/hospitals', lastmod: data.dataset_checked, type: 'website' });
-for (const page of [...publicLegalPages(pageContext), ...flaggedPages(pageContext)]) {
+for (const page of [...publicLegalPages(pageContext), ...appPages(pageContext), ...flaggedPages(pageContext)]) {
   writePage(page.file, page.html);
   generated.push({ file: page.file, path: page.path, lastmod: data.dataset_checked, type: 'website', noindex: page.noindex });
 }
@@ -200,7 +213,8 @@ for (const p of pages) {
     const h1 = html.match(/<h1>([^<]+)<\/h1>/)[1];
     html = html.replace('</head>', `  ${ldScript([...orgGraph(site), { '@type': 'Article', '@id': `${url}#article`, headline: h1, url, mainEntityOfPage: url, dateModified: guideModified, inLanguage: 'en-CA', author: { '@id': `${site}/#org` }, publisher: { '@id': `${site}/#org` } }, faqNode(url, faqFromHtml(html))])}\n</head>`);
   }
-  const title = html.match(/<title>([^<]+)<\/title>/)[1];
+  const title = brandTitle(html.match(/<title>([^<]+)<\/title>/)[1], { home: p.file === 'index.html' });
+  html = html.replace(/<title>[^<]+<\/title>/, `<title>${title}</title>`);
   const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
   const tags = `
   <link rel="canonical" href="${site}${p.path}">
@@ -209,7 +223,7 @@ for (const p of pages) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
   <meta property="og:url" content="${site}${p.path}">
-  <meta name="twitter:card" content="summary">${gscTag}${umamiTag}`;
+  <meta name="twitter:card" content="summary">${appStoreLive ? '\n  ' + smartBanner(contract) : ''}${gscTag}${umamiTag}`;
   html = html.replace('<link rel="stylesheet"', tags.trimStart() + '\n  <link rel="stylesheet"');
   // Link straight to the final URLs so clicks don't go through a redirect.
   html = html.replaceAll('href="what-is-a-clinical-extern-ontario.html"', 'href="/what-is-a-clinical-extern-ontario"').replaceAll('href="./"', 'href="/"');
@@ -277,7 +291,9 @@ if (extra.length) fail('unexpected files in dist: ' + extra.join(', '));
 // The only addresses a page may show: the contact address and the input hint, both from the contract. Exact
 // occurrences are taken out of the text before the scan. Any other address still fails the build.
 const SHOWN_ADDRESSES = [contract.brand.contactEmail, contract.email.placeholder].filter(a => typeof a === 'string' && a.includes('@'));
-const BAD = [/\/Users\/|\/home\/|[A-Z]:\\\\Users/, /research\//, /\.git\b/, /127\.0\.0\.1|localhost|192\.168\./, /DEBUG:\s*true/, /@[a-z0-9-]+\.(com|ca|org)\b/i];
+// research/ only where a path segment starts (/research/, "research/), so a public link such as
+// https://www.tehn.ca/education-research/... is not mistaken for the private research folder.
+const BAD = [/\/Users\/|\/home\/|[A-Z]:\\\\Users/, /(?<![\w-])research\//,/\.git\b/, /127\.0\.0\.1|localhost|192\.168\./, /DEBUG:\s*true/, /@[a-z0-9-]+\.(com|ca|org)\b/i];
 // Optional extra patterns (e.g. names of unrelated private projects), one regex per line, kept out of git.
 if (existsSync(root + '.leakscan.local')) for (const l of readFileSync(root + '.leakscan.local', 'utf8').split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('#'))) BAD.push(new RegExp(l, 'i'));
 for (const f of files) {
@@ -287,6 +303,9 @@ for (const f of files) {
   // Locked question text never ships, from any set on disk: sample, draft or published.
   const locked = lockedPromptsIn(raw, questionSets);
   if (locked.length) fail(`${f} contains locked question text (${locked.map(l => `${l.set} ${l.question}`).join(', ')}). Only the public view may be written into dist/. Fix: pass the set through publicView() in assets/rules.js before rendering it.`);
+  // The same for the interview guide: only its headings and its one free section may ship.
+  const lockedGuide = lockedGuideIn(raw, fullGuide);
+  if (lockedGuide.length) fail(`${f} contains locked interview guide text (sections ${lockedGuide.join(', ')}). Only guideOutline() in scripts/questions.mjs may reach a page.`);
 }
 for (const f of files.filter(f => f.endsWith('.html'))) if (/JobPosting/.test(readFileSync(dist + f, 'utf8'))) fail(`${f}: JobPosting structured data must not be used`);
 for (const f of files.filter(f => f.endsWith('.html'))) for (const m of readFileSync(dist + f, 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {

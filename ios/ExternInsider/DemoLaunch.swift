@@ -1,7 +1,7 @@
 #if DEBUG
 import Foundation
 
-/// Debug-only launch arguments, so each of the 29 app frames opens directly with fake services.
+/// Debug-only launch arguments, so each app frame opens directly with fake services.
 /// Compiled out of Release builds.
 ///
 ///   -EIScreen  <frame id without "screen-">   e.g. home, paywall-pending, questions-locked
@@ -33,8 +33,10 @@ enum DemoLaunch {
     private static let questions = Route.questions(.posting(id: sunnybrook), startAtLocked: false)
     private static let lockedQuestions = Route.questions(.posting(id: sunnybrook), startAtLocked: true)
     private static let paywall: [Route] = [.posting(id: sunnybrook), lockedQuestions, .pass(from: .lockedRow)]
+    // A published general set from content/questions/general, bundled in every build.
+    private static let generalSet = "general-behavioural-star"
 
-    /// All 29 app frames. apple-purchase-sheet is Apple's own sheet, so it opens the pass screen under it.
+    /// Every app frame. apple-purchase-sheet is Apple's own sheet, so it opens the pass screen under it.
     static let frames: [String: Frame] = [
         "home-first-run": Frame(),
         "onboarding": Frame(path: [.onboarding]),
@@ -64,6 +66,10 @@ enum DemoLaunch {
         "apple-purchase-sheet": Frame(path: paywall),
         "purchase-success": Frame(path: [.posting(id: sunnybrook), .purchaseSuccess], store: .purchased),
         "practice-set": Frame(path: [.posting(id: sunnybrook), .practiceSet(setID: "sunnybrook-medicine")], store: .purchased),
+        "practice-sets": Frame(path: [.practiceSets]),
+        "questions-general": Frame(path: [.practiceSets, .questions(.set(id: generalSet), startAtLocked: false)]),
+        "practice-set-general": Frame(path: [.practiceSets, .practiceSet(setID: generalSet)], store: .purchased),
+        "guide": Frame(path: [.practiceSets, .guide], store: .purchased),
         "add-email": Frame(path: [.purchaseSuccess, .addEmail], store: .purchased),
         "sign-in-code": Frame(tab: .more, path: [.pass(from: .settings), .signInCode(email: Contract.shared.email.placeholder)]),
         "settings": Frame(tab: .more),

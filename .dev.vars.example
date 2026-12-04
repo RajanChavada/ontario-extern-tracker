@@ -1,4 +1,5 @@
-# "production" or "preview". When empty, the branch decides: main is production, any other branch is preview.
+# "production" or "preview". Set this explicitly on each Cloudflare environment: Pages Functions may not
+# see CF_PAGES_BRANCH at run time. On Production set EI_ENV=production (R-5). On Preview set EI_ENV=preview.
 EI_ENV=
 # Production serves nothing (404 on every route) until this is 1.
 EI_LAUNCH=
@@ -6,9 +7,11 @@ EI_LAUNCH=
 SITE_URL=
 # A random string of 32 characters or more. It keys every stored hash, so changing it changes account ids.
 AUTH_SECRET=
-# Stripe secret key. Test mode only outside production: a live key in a preview makes every route answer 500.
+# Stripe secret key. Live keys (sk_live_ / rk_live_) are refused unless EI_ENV=production.
+# Test keys (sk_test_ / rk_test_) are refused in production. A mismatch is a 500 on every route; the log names the setting, never the key.
 STRIPE_SECRET_KEY=
 # The signing secret of the Stripe webhook endpoint that points at /api/stripe/webhook.
+# Preview and Production must use separate webhook endpoints and secrets, and separate D1 databases and AUTH_SECRET values.
 STRIPE_WEBHOOK_SECRET=
 # Stripe price id of the pass. Required in production. On any non-main build the default comes from shared/contract.json.
 STRIPE_PRICE_ID=

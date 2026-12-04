@@ -3,7 +3,7 @@ import { contract } from '../contract.js';
 
 /** The forms that can sign someone up. A consent record names the one that was used. */
 export const SURFACES = [
-  'web-home', 'web-mobile', 'web-pass-checkbox',
+  'web-home', 'web-mobile', 'web-email', 'web-pass-checkbox',
   'ios-first-open', 'ios-priming', 'ios-alerts-off', 'ios-add-email-checkbox',
 ];
 
@@ -24,6 +24,9 @@ export function consentRecord({ id, email, surface, consentVersion, at }) {
     grantedAt: isoTime(at),
   };
 }
+
+/** How long a confirmation link works. The confirmation email states it, and confirmSignup enforces it. */
+export const CONFIRM_LINK_DAYS = 7;
 
 /** Unix seconds to the ISO text the email-list tables store. */
 export const isoTime = (seconds) => new Date(seconds * 1000).toISOString();

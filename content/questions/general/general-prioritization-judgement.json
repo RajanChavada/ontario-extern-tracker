@@ -1,0 +1,205 @@
+{
+  "id": "general-prioritization-judgement",
+  "scope": "general",
+  "title": "Prioritization and clinical judgement",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+      "id": "extern-guide",
+      "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+      "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+      "fetched_on": "2026-12-03",
+      "label": "our public guide to the clinical extern role"
+    },
+    {
+      "id": "ontario-health",
+      "url": "https://www.ontariohealth.ca/news/enhanced-extern-program",
+      "title": "Building Tomorrow's Health Care Teams Through the Enhanced Extern Program | Ontario Health",
+      "fetched_on": "2026-12-03",
+      "label": "the Enhanced Extern Program page from Ontario Health"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "A bed alarm is going off, a patient asks for a warm blanket, the RN asks you to bring supplies to a room, and the supply cart needs restocking. Put these in order and explain why.",
+      "tips": [
+        "Start with the bed alarm. A patient may be getting up alone and could fall.",
+        "Next, the RN's request, since it is likely tied to care that is happening now.",
+        "Then the blanket. If you cannot go right away, tell the patient when you will be back.",
+        "Restocking can wait until the more pressing needs are met.",
+        "Say you would tell the RN if anything will take longer than expected."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (safe and timely care)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Two RNs each ask for your help at the same time, and you cannot do both. What do you do?",
+      "tips": [
+        "Quickly ask each RN what the task is and how urgent it is.",
+        "If one is a safety need, such as helping with a patient who is at risk of falling, that comes first.",
+        "Tell the other RN honestly when you can help, or that you cannot right now.",
+        "If you are still unsure, ask the charge nurse to help you decide."
+      ],
+      "from": {
+        "source": "ontario-health",
+        "note": "Ontario Health's description of externs working under the supervision of regulated professionals"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "A call bell rings, a patient tells you they need the washroom right now, a visitor asks you where the cafeteria is, and the water jugs need refilling. What order, and why?",
+      "tips": [
+        "A patient who needs the washroom now may try to go alone, so helping them safely comes first.",
+        "Check the patient's mobility needs or ask the RN if you are not sure how much help they need.",
+        "If you cannot get to the call bell, ask a teammate to answer it rather than letting it ring.",
+        "A quick, kind answer to the visitor takes seconds, so you can fit it in.",
+        "Routine tasks like water jugs come last, but tell the team if they will be late."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (responding to patients in your care)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you had to make a judgement call with very little time. How did you decide?",
+      "tips": [
+        "Describe the situation and why you had to decide quickly.",
+        "Explain what you weighed, such as safety, timing and who could help.",
+        "Show that you stayed within your role and asked for guidance when you could.",
+        "End with the result and what you would do the same way again."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (knowledge, skill and judgement)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "The RN asks you to take a specimen to the lab, a patient asks for help setting up their meal tray, and you see a spill on the floor outside a patient's room. What comes first?",
+      "tips": [
+        "The spill can cause a fall, so make the area safe first, such as with a wet floor sign.",
+        "Follow the hospital's process for getting it cleaned, especially if it could be a body fluid.",
+        "A specimen may need to reach the lab quickly, so ask the RN how urgent it is.",
+        "Setting up the tray takes a minute, and the patient may not be able to eat without help.",
+        "Explain your reasons. There can be more than one sensible order."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (safe and timely care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You are helping one patient when another patient down the hall calls out for help. What do you do?",
+      "tips": [
+        "Make the patient you are with safe before you step away, with the bed low and the call bell in reach.",
+        "Then go to the person calling out, or call for help if you cannot leave.",
+        "If the call sounds urgent, use the hospital's process to get help right away.",
+        "Tell the RN what happened with both patients."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (responding to patients in your care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "Near the end of your shift you are behind. You still need to help a patient walk as their care plan says, restock a supply room, and record care you gave. What order, and who do you tell?",
+      "tips": [
+        "Patient care comes before supply tasks. Help with the walk if it is still safe to do.",
+        "If your role includes recording care, do it before you leave, as the hospital's policy says.",
+        "Tell the RN early that you are behind, so the team can plan.",
+        "Hand over anything you could not finish, so nothing is missed."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (timely care and clear communication)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient has not touched their breakfast and seems much more tired than earlier in the shift. What do you do?",
+      "tips": [
+        "Treat a change from earlier in the shift as something the RN needs to know.",
+        "Ask the patient simply how they are feeling, and remember what they say.",
+        "Tell the RN right away, with what you saw and when.",
+        "Do not guess at the cause. Your job is to notice and report."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "the extern role (working under the supervision of regulated staff)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "Put these in order: a patient says they have new chest pain, another patient asks for help to the washroom, a visitor asks where to get a coffee, and a nurse asks you to bring a wheelchair.",
+      "tips": [
+        "New chest pain comes first. Stay with the patient and get the RN right away, using the call bell or the hospital's process.",
+        "Do not try to judge whether the pain is serious. That is for the RN and the team.",
+        "The washroom request is next, since the patient may try to go alone.",
+        "The wheelchair and the visitor can follow. Point the visitor to where they can get help."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (safe and timely care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Ten minutes before your shift ends, a patient asks you for help with something that will take a while. What do you do?",
+      "tips": [
+        "Do not leave the request without an answer. The patient should know what will happen.",
+        "If it is quick or a safety need, help if you can, then hand over the rest.",
+        "Tell the RN or the next shift so the task is handed over clearly.",
+        "Follow the hospital's rules on staying past your shift, and ask before you stay."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (timely care and clear communication)"
+      },
+      "free": false
+    }
+  ]
+}

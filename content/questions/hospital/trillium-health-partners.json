@@ -1,0 +1,213 @@
+{
+  "id": "trillium-health-partners-hospital",
+  "scope": "hospital",
+  "hospitalId": "trillium-health-partners",
+  "title": "Trillium Health Partners, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "thp-about",
+      "url": "https://www.thp.ca/aboutus/Pages/Overview.aspx",
+      "title": "Who We Are",
+      "fetched_on": "2026-12-03",
+      "label": "THP's Who We Are page on thp.ca"
+    },
+    {
+      "id": "thp-education",
+      "url": "https://www.thp.ca/education/Pages/Overview.aspx",
+      "title": "Education",
+      "fetched_on": "2026-12-03",
+      "label": "THP's Education page on thp.ca"
+    },
+    {
+      "id": "thp-scope",
+      "url": "https://www.thp.ca/staffphyscianprofessional/Pages/SCOPE.aspx",
+      "title": "SCOPE (Seamless Care Optimizing the Patient Experience)",
+      "fetched_on": "2026-12-03",
+      "label": "THP's SCOPE page on thp.ca"
+    },
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "Trillium Health Partners names compassion, excellence and courage as its values. Which one means the most to you, and where have you shown it?",
+      "tips": [
+        "Pick one value and say what it means to you in plain words.",
+        "Back it up with one real example from a placement, a job or volunteering.",
+        "Link it to the extern role, such as how you would show it on a busy unit.",
+        "Do not just repeat the value name. Show it through what you did."
+      ],
+      "from": {
+        "source": "thp-about",
+        "note": "THP's values: compassion, excellence and courage"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Courage is one of THP's values. Tell us about a time you spoke up or did the right thing when it felt uncomfortable.",
+      "tips": [
+        "Describe the situation and why it felt hard to speak up.",
+        "Explain what you said, who you said it to, and how you kept it respectful.",
+        "Show that it was about safety or fairness, not about being right.",
+        "Share the result and what you would do the same way next time."
+      ],
+      "from": {
+        "source": "thp-about",
+        "note": "THP's values (courage)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient's daughter stops you in the hallway. She says no one has told her what is happening with her father's care, and she is upset. What do you do?",
+      "tips": [
+        "Listen and say back her concern so she feels heard. Do not get defensive.",
+        "Protect privacy: do not share health information unless you know she is allowed to receive it.",
+        "Bring in the RN or the person responsible for his care to talk with her.",
+        "Tell her who is coming and follow up so she is not left waiting.",
+        "Stay within your role as an extern. The care team answers questions about the plan of care."
+      ],
+      "from": {
+        "source": "thp-about",
+        "note": "THP's Patient Declaration of Values (information and involving families)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "THP's Education program brings different health professions together to learn. Tell us about a time you worked with someone from another profession, such as a physiotherapist, pharmacist or social worker. What did you learn from them?",
+      "tips": [
+        "Name the role and what they added to the patient's care.",
+        "Show how you shared information with them or asked good questions.",
+        "Say what you learned that changed how you work.",
+        "Keep the focus on what it meant for the patient."
+      ],
+      "from": {
+        "source": "thp-education",
+        "note": "THP's Education page (interprofessional education)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are an extern on a busy medicine unit. In the same few minutes, a patient rings for help to the bathroom, another patient tells you they feel short of breath, a family asks for a blanket, and your RN asks you to restock supplies. What do you do first, and why?",
+      "tips": [
+        "Put the patient who feels short of breath first: stay with them and tell the RN right away.",
+        "Next, help the patient to the bathroom, since going alone can lead to a fall.",
+        "Let the family know when you will be back with the blanket.",
+        "Tell your RN where you are and restock once patients are safe.",
+        "Explain your order: safety first, then comfort, then tasks."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (safe care comes first)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "THP is a community-based teaching hospital serving Mississauga, West Toronto and nearby communities. Why do you want to be an extern here?",
+      "tips": [
+        "Show that you know what kind of hospital THP is and who it serves.",
+        "Link your answer to what you want to learn as an extern.",
+        "Mention a THP program or service that interests you, only if it is true for you.",
+        "Avoid a general answer that would fit any hospital."
+      ],
+      "from": {
+        "source": "thp-about",
+        "note": "THP's Who We Are page (a community-based teaching hospital)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "THP's Plan to 2030 includes building a diverse team. Tell us about a time you cared for or worked with someone whose background, language or beliefs were different from yours.",
+      "tips": [
+        "Describe the difference and how you learned what mattered to that person.",
+        "Show that you asked instead of assuming.",
+        "If language was a barrier, mention using an interpreter or other approved help.",
+        "Share what the experience taught you about yourself."
+      ],
+      "from": {
+        "source": "thp-about",
+        "note": "THP's Plan to 2030 (a diverse Team THP)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "THP offers seniors' care and rehabilitation. An older patient who is usually chatty seems confused and sleepy this afternoon. His wife says this is not like him. What do you do?",
+      "tips": [
+        "Treat a sudden change as important and tell the RN right away.",
+        "Keep the patient safe while you get help, such as the bed low and the call bell in reach.",
+        "Share exactly what you noticed and what his wife said, with times.",
+        "Leave the assessment to the RN. Do not give food, drink or anything else until the RN says it is safe.",
+        "Thank his wife for telling you. Family often notices changes first."
+      ],
+      "from": {
+        "source": "thp-about",
+        "note": "THP's Who We Are page (seniors' care and rehabilitation)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "THP works with community partners through SCOPE to connect patients with complex needs to the right care. Tell us about a time you helped a handoff go smoothly, such as at shift change or when someone moved to a new place of care.",
+      "tips": [
+        "Describe what information had to pass from one person to another.",
+        "Explain how you made sure nothing was missed, such as a checklist or repeating it back.",
+        "Show that you kept the patient or person informed.",
+        "Share the result and what you learned about clear handoffs."
+      ],
+      "from": {
+        "source": "thp-scope",
+        "note": "THP's SCOPE page (connecting hospital and community care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "THP has a long history of teaching students and offers simulation and interprofessional learning. As an extern, how would you make the most of learning on the unit while staying within your role?",
+      "tips": [
+        "Name specific habits, such as asking questions at good times, watching closely and asking for feedback.",
+        "Show that you know the limits of the extern role and work under RN supervision.",
+        "Mention how you would keep track of what you learn.",
+        "Connect it to the nurse you want to become."
+      ],
+      "from": {
+        "source": "thp-education",
+        "note": "THP's Education page (teaching and simulation)"
+      },
+      "free": false
+    }
+  ]
+}

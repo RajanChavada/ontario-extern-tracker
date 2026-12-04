@@ -68,6 +68,8 @@ const leftBadge = (n, c) => (n === 1 ? c.feed.labels.dayLeft : fill(c.feed.label
 const applyText = (p, c) => fill(p.type === 'talent_pool' ? c.feed.labels.joinPoolWeb : c.feed.labels.applyOn, { host: p.apply_host || c.feed.labels.applyOnFallbackHost });
 const added = (p, c) => fill(c.feed.labels.added, { date: monthDay(p.first_seen).toUpperCase() });
 const tags = (r) => [r.group, r.isNew && r.group === 'open' ? 'new' : '', r.soon ? 'soon' : ''].filter(Boolean).join(' ');
+/** No closing date: a talent pool keeps its own words; any other posting says the date was not posted. */
+const noDate = (p, c, poolText) => (p.type === 'talent_pool' ? poolText : c.feed.labels.closingNotPosted);
 
 function tableRow(r, feed, today, c) {
   const { p, h, st } = r;
@@ -84,7 +86,7 @@ function tableRow(r, feed, today, c) {
   const unstated = p.type === 'unstated' ? `<br><span class="small muted fw4">${esc(L.unstatedNote)}</span>` : '';
   const closes = p.closes_on
     ? `<td><b>${esc(dayShort(p.closes_on))}</b>${r.soon ? ` <span class="badge soon gap">${esc(leftBadge(st.daysLeft, c))}</span>` : ''}<br><span class="small muted">${esc(st.showTimeNotStated ? L.timeNotStated : clock(p.closes_at))}</span></td>`
-    : `<td class="muted">${esc(L.noClosingDate)}</td>`;
+    : `<td class="muted">${esc(noDate(p, c, L.noClosingDate))}</td>`;
   const apply = p.apply_url ? `<a class="link strong" href="${esc(p.apply_url)}" rel="noopener" data-apply>${esc(applyText(p, c))} ↗</a>` : '';
   return `<tr data-posting="${esc(p.id)}" data-tags="${tags(r)}">${hospital}<td class="role">${title}${badge}${unstated}</td>${closes}${checked}<td>${apply}</td></tr>`;
 }
@@ -98,7 +100,7 @@ function mobileRow(r, feed, c) {
   if (r.group === 'unconfirmed') return row('', esc(p.title), L.statuses.unconfirmed.toLowerCase(), '');
   const badge = r.soon ? `<span class="badge soon">${esc(leftBadge(st.daysLeft, c))}</span>`
     : r.isNew ? (r.group === 'pools' ? `<span class="badge">${esc(added(p, c))}</span>` : `<span class="badge new">${esc(L.new)}</span>`) : '';
-  return row('', esc(p.title), p.closes_on ? `closes ${dayShort(p.closes_on)}` : L.poolNoClosing, badge);
+  return row('', esc(p.title), p.closes_on ? `closes ${dayShort(p.closes_on)}` : noDate(p, c, L.poolNoClosing), badge);
 }
 
 const COLS = '<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>';
@@ -114,8 +116,12 @@ export function checkLine(feed, today, c, short = false) {
   return day ? fill(short ? c.web.oldestCheckShort : c.web.oldestCheck, { count, date: monthDay(day) }) : '';
 }
 
-/** Everything under "Openings": the filter chips, the stale banner and the groups, as tables and as phone lists. */
-export function homeLists(feed, today, c, { poolGuide = '/guides' } = {}) {
+/**
+ * Everything under "Openings": the filter chips, the stale banner and the groups, as tables and as phone lists.
+ * options: poolGuide (link for "What's the difference?"), flags (which features ship, for the empty state's links),
+ * between (markup placed after the live groups and before "Recently closed": the phone signup form).
+ */
+export function homeLists(feed, today, c, { poolGuide = '/guides', flags = {}, between = '' } = {}) {
   const v = viewRows(feed, today);
   const L = c.feed.labels;
   const W = c.web;
@@ -125,19 +131,32 @@ export function homeLists(feed, today, c, { poolGuide = '/guides' } = {}) {
   const staleRows = v.rows.filter((r) => r.st.stale && r.st.status === 'open');
   const stale = staleRows.length
     ? `<p class="notice stale" role="status">${esc(fill(W.staleHome, { count: new Set(staleRows.map((r) => r.h.id)).size, date: monthDay(staleRows.map((r) => stampParts(r.p.last_checked).day).sort()[0]) }))}</p>` : '';
-  const group = (key, rows, { cols, quiet = false, aside = '', note = '' }) => (rows.length ? `
+  // A quiet group (closed, not confirmed) folds into a native <details> on a phone, closed until tapped.
+  // The desktop table is outside it, so the desktop layout always shows the rows.
+  const group = (key, rows, { cols, quiet = false, aside = '', note = '' }) => {
+    if (!rows.length) return '';
+    const title = `${esc(W.groups[key])} (${rows.length})${aside}`;
+    const list = `<div class="mlist${quiet ? ' quiet' : ''}">${rows.map((r) => mobileRow(r, feed, c)).join('')}</div>`;
+    return `
       <section class="grp" data-group="${key}">
-        <h3 class="grp-h">${esc(W.groups[key])} (${rows.length})${aside}</h3>
+        <h3 class="grp-h${quiet ? ' d-only' : ''}">${title}</h3>
         <table class="w-table${quiet ? ' quiet' : ''}">${COLS}${cols ? `<thead><tr>${cols.map((t) => `<th scope="col">${esc(t)}</th>`).join('')}</tr></thead>` : ''}
           <tbody>${rows.map((r) => tableRow(r, feed, today, c)).join('')}</tbody>
         </table>
-        <div class="mlist${quiet ? ' quiet' : ''}">${rows.map((r) => mobileRow(r, feed, c)).join('')}</div>${note}
-      </section>` : '');
+        ${quiet ? `<details class="mfold m-only"><summary class="grp-h">${title}</summary>${list}</details>` : list}${note}
+      </section>`;
+  };
   const checkedCol = fill(L.lastChecked, { when: '' }).trim();
-  return head + stale
+  // Nothing open: say so, with the real oldest check (never "today" unless it is), and where to go next.
+  const { day } = stampParts(feed.oldest_check);
+  const actions = [flags.signup && `<a class="link" href="/email">${esc(W.noOpenActions[0])}</a>`, flags.questions && `<a class="link" href="/questions#general-sets">${esc(W.noOpenActions[1])}</a>`].filter(Boolean);
+  const none = v.open.length + v.pools.length ? '' : `
+      <p class="notice none-open" role="status">${esc(fill(W.noOpen, { count: feed.hospitals.length, date: day ? dateLong(day) : '' }))}${actions.length ? ` ${actions.join(', or ')}.` : ''}</p>`;
+  return head + stale + none
     + group('open', v.open, { cols: ['Hospital', 'Role', 'Closes', checkedCol, ''] })
     + group('pools', v.pools, { cols: ['Hospital', 'Pool', 'Closes', checkedCol, ''], aside: ` <span class="aside small muted">${esc(W.poolsAside)}</span>`,
       note: `<p class="small muted grp-note">${esc(L.poolWebNote)} <a class="link" href="${esc(poolGuide)}">${esc(W.poolDifference)}</a></p>` })
+    + between
     + group('closed', v.closed, { quiet: true })
     + group('unconfirmed', v.unconfirmed, { quiet: true, note: `<p class="small muted grp-note">${esc(fill(W.unconfirmedNote, { days: feed.stale_after_days }))}</p>` });
 }
@@ -154,7 +173,7 @@ export function homePeek(feed, today, c) {
   const posts = shown.filter((r) => r.group === 'open').length;
   const pools = shown.length - posts;
   const summary = [posts ? count(posts, 'posting', 'postings') : '', pools ? count(pools, 'talent pool', 'talent pools') : ''].filter(Boolean).join(' · ');
-  const row = (r) => `<a class="peek-row" href="/p/${esc(r.p.id)}"><span class="mono">${esc(r.h.initials)}</span><span class="t"><b>${esc(r.p.title)}</b><br><span class="small muted">${esc(r.h.short_name)} · ${esc(r.p.closes_on ? `closes ${monthDay(r.p.closes_on)}` : L.poolNoClosing)}</span></span>${
+  const row = (r) => `<a class="peek-row" href="/p/${esc(r.p.id)}"><span class="mono">${esc(r.h.initials)}</span><span class="t"><b>${esc(r.p.title)}</b><br><span class="small muted">${esc(r.h.short_name)} · ${esc(r.p.closes_on ? `closes ${monthDay(r.p.closes_on)}` : noDate(r.p, c, L.poolNoClosing))}</span></span>${
     r.group === 'pools' ? `<span class="rstack"><span class="badge pool">${esc(L.types.talent_pool)}</span>${r.isNew ? `<span class="badge">${esc(added(r.p, c))}</span>` : ''}</span>` : r.isNew ? `<span class="badge new">${esc(L.new)}</span>` : ''}</a>`;
   return `<div class="card peek"><div class="between peek-head"><span class="row"><b class="rd peek-title"><mark>${esc(fresh.length ? c.web.peekNew : c.web.peekNext)}</mark></b>${smp(c, feed.sample === true)}</span><span class="small muted">${esc(summary)}</span></div>${shown.map(row).join('')}<p class="small muted peek-foot">${esc(checkLine(feed, today, c))}</p></div>`;
 }
@@ -179,7 +198,7 @@ export function postingMain(p, h, feed, today, c, { cal = '', contact = '' } = {
     const line = p.closes_at ? fill(W.closesAt, { time: clock(p.closes_at) }) : st.daysLeft === 0 ? L.closesToday : `${L.timeNotStatedWeb} ${fill(L.applyBy, { date: monthDay(plusDays(p.closes_on, -1)) })}`;
     box = `<div class="box datebox"><div class="between"><span class="small muted">${esc(W.closingDate)}</span><span class="small muted">${esc(W.fromPosting)}</span></div><div class="between datebox-main"><span class="rd datebox-date">${esc(dayLong(p.closes_on))}</span>${left ? `<b class="d-only">${esc(left)}</b>` : ''}</div><div class="datebox-line">${esc(line)}${left ? ` <b class="m-only">${esc(left)}</b>` : ''}</div></div>`;
   } else if (open) {
-    box = `<div class="box datebox"><div class="between"><span class="small muted">${esc(W.closingDate)}</span><span class="small muted">${esc(W.fromPosting)}</span></div><div class="rd datebox-date">${esc(L.noClosingDate)}</div>${pool ? `<div class="datebox-line"><b>${esc(L.poolBoxTitle)}</b> ${esc(L.poolBoxBody)}</div>` : ''}</div>`;
+    box = `<div class="box datebox"><div class="between"><span class="small muted">${esc(W.closingDate)}</span><span class="small muted">${esc(W.fromPosting)}</span></div><div class="rd datebox-date">${esc(noDate(p, c, L.noClosingDate))}</div>${pool ? `<div class="datebox-line"><b>${esc(L.poolBoxTitle)}</b> ${esc(L.poolBoxBody)}</div>` : ''}</div>`;
   } else if (st.status === 'closed') {
     box = `<div class="box datebox"><div class="rd datebox-date">${esc(L.closedAction)}</div><div class="datebox-line">${p.closes_on ? `${esc(dayLong(p.closes_on))}. ` : ''}${esc(L.closedBody)}</div></div>`;
   } else {
@@ -189,7 +208,7 @@ export function postingMain(p, h, feed, today, c, { cal = '', contact = '' } = {
   const stale = st.stale && day ? `<p class="notice stale" role="status"><b>${esc(fill(L.staleTitle, { hospital: h.short_name, date: monthDay(day) }))}</b> ${esc(L.staleBody)}</p>` : '';
   const https = /^https:\/\//.test(p.source_url || '');
   const action = open && p.apply_url
-    ? `<a class="btn primary" href="${esc(p.apply_url)}" rel="noopener" data-apply>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote">${esc(L.applyNote)}${cal ? ` <a class="link d-only" href="${esc(cal)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
+    ? `<a class="btn primary" href="${esc(p.apply_url)}" rel="noopener" data-apply>${esc(applyText(p, c))} ${icon('ext')}</a><p class="small muted pnote">${esc(L.applyNote)}${cal ? ` <a class="link" href="${esc(cal)}">${esc(W.addToCalendar)}</a>` : ''}</p>`
     : https ? `<a class="btn" href="${esc(p.source_url)}" rel="noopener">${esc(W.hospitalPage)} ${icon('ext')}</a>` : '';
   const links = p.links.length ? `<ul class="plinks">${p.links.map((l) => `<li><a class="link" href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul>` : '';
   const facts = [[W.facts.firstSeen, p.first_seen && dateLong(p.first_seen)], [W.facts.unit, p.unit], [W.facts.openTo, p.open_to], [W.facts.pay, p.pay_text], [W.facts.positions, p.positions]]

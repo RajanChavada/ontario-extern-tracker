@@ -85,14 +85,26 @@ final class AppModel {
         switch target {
         case .posting(let id): publicSets.first { $0.info.scope == .posting(id: id) }
         case .hospital(let id): publicSets.first { $0.info.scope == .hospital && $0.info.hospitalId == id }
+        case .set(let id): publicSets.first { $0.id == id }
         }
     }
 
+    /// The general sets: practice for every posting, in the bundled index's order.
+    var generalSets: [PublicSet] { publicSets.filter { $0.info.scope == .general && $0.isShowable } }
+
     /// nil once the pass is off (refund, sign-out, account deleted), even for a set loaded earlier in this session.
+    /// Falls back to the sets bundled in the app, so a pass bought in the App Store opens them with no server.
     func fullSet(_ id: String) -> QuestionSet? {
         guard hasPass else { return nil }
-        return fullSets.first { $0.id == id }
+        return fullSets.first { $0.id == id } ?? questionsClient.bundled()?.sets.first { $0.id == id }
     }
+
+    /// Email signup forms show only once web accounts are open and the full postal address is in the contract,
+    /// because every signup form must show the sender's mailing address.
+    var emailSignupOpen: Bool { account.isAvailable && !Contract.shared.address.pending }
+
+    /// The interview guide. nil without an active pass.
+    var guide: InterviewGuide? { hasPass ? questionsClient.bundled()?.guide : nil }
 
     // MARK: Start and refresh
 

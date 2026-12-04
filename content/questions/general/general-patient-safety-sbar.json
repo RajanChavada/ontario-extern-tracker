@@ -1,0 +1,205 @@
+{
+  "id": "general-patient-safety-sbar",
+  "scope": "general",
+  "title": "Patient safety and escalation (SBAR)",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "sbar",
+      "url": "https://www.ihi.org/library/tools/sbar-tool-situation-background-assessment-recommendation",
+      "title": "SBAR Tool: Situation-Background-Assessment-Recommendation | Institute for Healthcare Improvement",
+      "fetched_on": "2026-12-03",
+      "label": "the IHI's SBAR tool"
+    },
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    },
+    {
+      "id": "extern-guide",
+      "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+      "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+      "fetched_on": "2026-12-03",
+      "label": "our public guide to the clinical extern role"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You walk into a room and find a patient on the floor. What do you do?",
+      "tips": [
+        "Stay with the patient and call for help right away, using the call bell or the hospital's emergency process.",
+        "Do not lift or move the patient yourself. The team checks them first and decides how to move them safely.",
+        "Speak calmly to the patient and keep them as safe and comfortable as you can where they are.",
+        "Tell the RN what you found, when, and anything the patient said.",
+        "Follow the hospital's process for reporting a fall."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (safe and competent care)"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you spoke up about a safety concern. What happened?",
+      "tips": [
+        "Describe what you noticed and why it worried you.",
+        "Say who you told and how you made your concern clear, even if it felt awkward.",
+        "Show that you spoke up respectfully and in time to make a difference.",
+        "End with the result and what you learned about speaking up."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (reporting unsafe situations)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient you are helping tells you they suddenly feel short of breath. Using SBAR, tell us what you would say to the RN.",
+      "tips": [
+        "This is a sudden change. Use the call bell to bring the RN now, and stay with the patient. If they look very unwell, use the hospital's emergency process.",
+        "Situation: who the patient is, where they are and what they told you.",
+        "Background: the short facts you know, such as how they were earlier in the shift.",
+        "Assessment: what you saw and why you are worried. You are not making a diagnosis.",
+        "Recommendation: say clearly what you need, such as asking the RN to come and see the patient now."
+      ],
+      "from": {
+        "source": "sbar",
+        "note": "the IHI's SBAR tool"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient you are helping suddenly becomes very drowsy and hard to wake. What do you do?",
+      "tips": [
+        "This is a sudden change. Call for help right away using the call bell or the hospital's emergency process.",
+        "Stay with the patient. Do not leave to go and find someone.",
+        "While you wait, do only what your training and the hospital's policy allow you to do.",
+        "When help arrives, tell them clearly what you saw and when it started."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "the extern role (working under the supervision of regulated staff)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient asks you for a drink of water, but there is a sign above the bed saying nothing by mouth. What do you do?",
+      "tips": [
+        "Do not give the drink. The sign is there for the patient's safety.",
+        "Explain kindly that you need to check with the nurse first.",
+        "Tell the RN about the request right away, since the patient may be thirsty or uncomfortable.",
+        "Ask the RN if there is anything you are allowed to offer for comfort, and do only that."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (safe and competent care)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient in pain asks you to hand them a bottle of pills from their bag. What do you do?",
+      "tips": [
+        "Do not hand the patient any medication, including their own. Decisions about medications belong to the RN under hospital policy.",
+        "Tell the patient kindly that you will get the nurse to help with their pain.",
+        "Tell the RN right away about the pain and about the pills in the bag.",
+        "Let the RN decide what happens with the patient's own medications."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "the extern role (an unregulated care provider, not a nurse)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You are about to hand a patient their meal tray when you notice the name on the tray does not match the patient's wristband. What do you do?",
+      "tips": [
+        "Stop. Do not hand over the tray until you know it is the right one.",
+        "Check the patient's identity the way the hospital teaches.",
+        "Tell the RN or the person who handles meals about the mix-up.",
+        "Report it if the hospital's policy says to, even though no harm was done."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (reporting errors whether or not harm occurred)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A confused patient keeps trying to climb out of bed on their own. What do you do?",
+      "tips": [
+        "Stay with the patient. Leaving them alone could lead to a fall.",
+        "Use the call bell or call out to get the RN or another team member.",
+        "Speak calmly, use their name and ask what they need. They may need the washroom or be in pain.",
+        "Do not hold the patient down or use any kind of restraint. Those decisions belong to the care team under hospital policy.",
+        "Tell the RN what you saw so the care plan can be updated."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (respecting dignity and safety)"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you noticed a small problem early and raised it before it became a bigger one.",
+      "tips": [
+        "Describe the small sign you noticed and why it caught your attention.",
+        "Say who you told and how you described it clearly.",
+        "Show that you did not wait to be sure before speaking up.",
+        "End with what happened and what it taught you about noticing early."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (reporting safety issues)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "You are with a patient who says they feel dizzy. At the same moment, another call bell rings and a nurse asks you to help with a lift. What do you do first, and why?",
+      "tips": [
+        "Stay with the dizzy patient and help them sit or lie down safely. Use the call bell to get the RN.",
+        "Tell the nurse who asked about the lift that you are with a patient who feels unwell.",
+        "Ask a teammate to answer the other call bell, rather than leaving it.",
+        "When the RN arrives, give a short SBAR report: what the patient said, when it started and what you saw."
+      ],
+      "from": {
+        "source": "sbar",
+        "note": "the IHI's SBAR tool"
+      },
+      "free": false
+    }
+  ]
+}

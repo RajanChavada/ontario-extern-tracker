@@ -360,7 +360,7 @@ struct PostingDetailView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             Badge(text: PassBadge.text, kind: .pass)
                         }
-                        .frame(minHeight: Theme.minTap - 1)
+                        .frame(minHeight: Theme.minTap)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -371,6 +371,24 @@ struct PostingDetailView: View {
             .padding(.top, 8 + Theme.border)
             .padding(.bottom, Theme.border)
             .card(tinted: true)
+        } else if !app.generalSets.isEmpty {
+            // No set for this posting: point to the practice sets for every posting.
+            Button { app.router.push(.practiceSets) } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(c["generalTitle"]).frameFont(14.5, .bold, rounded: true)
+                    Text(Contract.shared.questions.label).frameFont(10.5).foregroundStyle(Theme.muted)
+                    Text(c("generalBody", ["n": app.generalSets.count])).frameFont(13.5, .semibold).padding(.top, 4)
+                    Text(c["generalOpen"]).frameFont(12.5, .semibold, lineHeight: 1.68).underline().foregroundStyle(Theme.ink)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12 + Theme.border)
+                .padding(.top, 8 + Theme.border)
+                .padding(.bottom, 7 + Theme.border)
+                .card(tinted: true)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 

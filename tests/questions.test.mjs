@@ -139,8 +139,12 @@ test('validateQuestionSet: names each missing or wrong field', () => {
   assert.deepEqual(validateQuestionSet(null), ['a set must be a JSON object']);
   assert.deepEqual(validateQuestionSet([]), ['a set must be a JSON object']);
   assert.match(problems((s) => { s.id = 'Set X'; }), /id must be a slug/);
-  assert.match(problems((s) => { s.scope = 'unit'; }), /scope must be "posting" or "hospital"/);
+  assert.match(problems((s) => { s.scope = 'unit'; }), /scope must be "posting", "hospital" or "general"/);
   assert.match(problems((s) => { delete s.hospitalId; }), /hospitalId is needed/);
+  assert.deepEqual(validateQuestionSet((() => { const s = good(); s.scope = 'general'; delete s.hospitalId; return s; })()), [], 'a general set has no hospital');
+  assert.match(problems((s) => { s.scope = 'general'; }), /a general set must not carry hospitalId or postingId/);
+  assert.match(problems((s) => { s.questions[0].tips = []; }), /question 1: tips, when given, must be a list of short texts/);
+  assert.match(problems((s) => { s.questions[0].tips = ['ok', ' ']; }), /question 1: tips, when given/);
   assert.match(problems((s) => { s.scope = 'posting'; }), /a posting set needs postingId/);
   assert.match(problems((s) => { s.postingId = 'p-1'; }), /a hospital set must not carry postingId/);
   assert.match(problems((s) => { s.title = ' '; }), /title is needed/);
@@ -157,8 +161,8 @@ test('validateQuestionSet: names each missing or wrong field', () => {
   assert.match(problems((s) => { s.sources.push({ ...s.sources[0] }); }), /source 2: id is needed and must be unique/);
   assert.match(problems((s) => { delete s.questions; }), /questions must be a list/);
   assert.match(problems((s) => { s.questions[1].id = 'q1'; }), /question 2: id is needed and must be unique/);
-  assert.match(problems((s) => { s.questions[0].category = 'trivia'; }), /question 1: category must be one of behavioural, clinical_scenario, prioritization/);
-  assert.match(problems((s) => { s.questions[0].format = 'essay'; }), /question 1: format must be one of star, scenario, prioritization/);
+  assert.match(problems((s) => { s.questions[0].category = 'trivia'; }), /question 1: category must be one of behavioural, clinical_scenario, prioritization, motivation/);
+  assert.match(problems((s) => { s.questions[0].format = 'essay'; }), /question 1: format must be one of star, scenario, prioritization, open/);
   assert.match(problems((s) => { s.questions[2].prompt = ''; }), /question 3: prompt is needed/);
   assert.match(problems((s) => { s.questions[2].free = 'no'; }), /question 3: free must be true or false/);
   assert.match(problems((s) => { delete s.questions[0].from; }), /question 1: from is needed/);
@@ -168,8 +172,8 @@ test('validateQuestionSet: names each missing or wrong field', () => {
 });
 
 test('the two sample sets are valid and carry the counts and wording of the v3.1 screens', () => {
-  assert.deepEqual(loadQuestionSets(), [], 'no sample set unless asked for');
-  const sets = loadQuestionSets({ includeSamples: true });
+  assert.deepEqual(loadQuestionSets().filter((s) => s.sample), [], 'no sample set unless asked for');
+  const sets = loadQuestionSets({ includeSamples: true }).filter((s) => s.sample);
   const byId = Object.fromEntries(sets.map((s) => [s.id, s]));
   assert.deepEqual(Object.keys(byId).sort(), ['sunnybrook-hospital', 'sunnybrook-medicine']);
   for (const set of sets) {
@@ -179,11 +183,11 @@ test('the two sample sets are valid and carry the counts and wording of the v3.1
     assert.doesNotMatch(JSON.stringify(set), /\b(official|verified|reviewed|approved|real questions|actual interview)\b/i, set.id);
     assert.equal(JSON.stringify(set).includes(String.fromCharCode(0x2014)), false, `${set.id}: no long dash`);
   }
-  // total, free, then locked behavioural, scenarios, prioritization
-  assert.deepEqual(counts(publicView(byId['sunnybrook-medicine'])), [12, 5, 4, 2, 1]);
-  assert.deepEqual(counts(publicView(byId['sunnybrook-hospital'])), [9, 4, 3, 1, 1]);
+  // total, free, then locked behavioural, scenarios, prioritization, motivation
+  assert.deepEqual(counts(publicView(byId['sunnybrook-medicine'])), [12, 5, 4, 2, 1, 0]);
+  assert.deepEqual(counts(publicView(byId['sunnybrook-hospital'])), [9, 4, 3, 1, 1, 0]);
   const medicine = byId['sunnybrook-medicine'];
-  assert.deepEqual(CATEGORY_ORDER.map((c) => medicine.questions.filter((q) => q.category === c).length), [7, 3, 2]);
+  assert.deepEqual(CATEGORY_ORDER.map((c) => medicine.questions.filter((q) => q.category === c).length), [7, 3, 2, 0]);
   assert.deepEqual(publicView(medicine).free.map((q) => [q.prompt, q.from.note]), [
     ['Tell us about a time you noticed a change in a patient. What did you do first?', "a requirement in the hospital's posting"],
     ['Describe a time you got feedback you did not expect. What did you change?', 'a standard interview format (STAR)'],
@@ -235,7 +239,7 @@ test('setsForBuild: published sets everywhere, sample sets in a preview only, dr
   assert.deepEqual(setsForBuild(sets, 'main').map((s) => s.id), ['pub']);
   assert.deepEqual(setsForBuild(sets, 'preview').map((s) => s.id), ['pub', 'sample']);
   assert.deepEqual(setsForBuild(sets, 'anything else').map((s) => s.id), ['pub']);
-  assert.deepEqual(setsForBuild(loadQuestionSets({ includeSamples: true }), 'main'), [], 'a main build never gets a sample set');
+  assert.deepEqual(setsForBuild(loadQuestionSets({ includeSamples: true }), 'main').filter((s) => s.sample), [], 'a main build never gets a sample set');
 });
 
 test('questionsIndex: public views only, sets with fewer than 3 questions absent, free plus locked equals n', () => {
@@ -258,11 +262,11 @@ test('questionsIndex: public views only, sets with fewer than 3 questions absent
   // the real files: what a preview shows
   const all = loadQuestionSets({ includeSamples: true });
   const preview = questionsIndex(setsForBuild(all, 'preview'));
-  assert.equal(preview.sets.length, 2);
+  assert.equal(preview.sets.length, all.filter((s) => s.sample || s.status === 'published').length);
   for (const view of preview.sets) {
     const set = all.find((s) => s.id === view.id);
     assert.equal(view.free.length + lockedTotal(view), set.questions.length, view.id);
-    assert.equal(view.sample, true, view.id);
+    assert.equal(view.sample, set.sample === true ? true : undefined, view.id);
   }
   assert.deepEqual(lockedPromptsIn(JSON.stringify(preview), all), []);
 });

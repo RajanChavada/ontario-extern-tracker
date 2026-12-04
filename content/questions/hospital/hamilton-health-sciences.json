@@ -1,0 +1,213 @@
+{
+  "id": "hamilton-health-sciences-hospital",
+  "scope": "hospital",
+  "hospitalId": "hamilton-health-sciences",
+  "title": "Hamilton Health Sciences, hospital-wide",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "organization",
+      "url": "https://www.hamiltonhealthsciences.ca/about-us/our-organization/",
+      "title": "Our Organization",
+      "fetched_on": "2026-12-03",
+      "label": "HHS's mission, vision and values (Our Organization page)"
+    },
+    {
+      "id": "about",
+      "url": "https://www.hamiltonhealthsciences.ca/about-us/",
+      "title": "About Us",
+      "fetched_on": "2026-12-03",
+      "label": "the About Us page on hamiltonhealthsciences.ca"
+    },
+    {
+      "id": "learning",
+      "url": "https://www.hamiltonhealthsciences.ca/learning/",
+      "title": "Learning - Hamilton Health Sciences",
+      "fetched_on": "2026-12-03",
+      "label": "HHS's Learning page"
+    },
+    {
+      "id": "careers",
+      "url": "https://www.hhscareers.ca/",
+      "title": "Hamilton Health Sciences Recruitment",
+      "fetched_on": "2026-12-03",
+      "label": "HHS's careers site (hhscareers.ca)"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "HHS cares for people across the whole lifespan, from before birth to the end of life. Why do you want to be an extern at Hamilton Health Sciences?",
+      "tips": [
+        "Name something specific about HHS that draws you, such as a type of care you read about.",
+        "Link it to what you want to learn at this point in your nursing program.",
+        "Show you know the extern role is a paid job under supervision, separate from your school placement.",
+        "Say what you would bring to the team."
+      ],
+      "from": {
+        "source": "about",
+        "note": "how HHS describes the care it gives on its About Us page"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Accountability is one of HHS's values. Tell us about a time you took responsibility for something, including a time it did not go as planned.",
+      "tips": [
+        "Pick a real example from a placement, a job, school or volunteering.",
+        "Be clear about what you were responsible for.",
+        "If something went wrong, say how you owned it and told the right person.",
+        "End with what you changed or learned."
+      ],
+      "from": {
+        "source": "organization",
+        "note": "HHS's values (Accountability)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "HHS cares for children as well as adults. You are helping on a unit where a young child is scared and crying, and their parent looks stressed. What do you do?",
+      "tips": [
+        "Stay calm. Get down to the child's level and use simple, gentle words.",
+        "Include the parent. Ask what usually comforts their child.",
+        "Tell the RN, since the child may be in pain or need something you cannot provide.",
+        "Only do tasks you are trained for and allowed to do.",
+        "Show respect for the parent's role and worries."
+      ],
+      "from": {
+        "source": "about",
+        "note": "pediatric care named on HHS's About Us page"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Collaboration is one of HHS's values. Tell us about a time you worked with others to reach a shared goal.",
+      "tips": [
+        "Name the goal and the people involved.",
+        "Spend most of your answer on what you did.",
+        "Explain how you communicated and handled any disagreement.",
+        "End with the result and what you learned about teamwork."
+      ],
+      "from": {
+        "source": "organization",
+        "note": "HHS's values (Collaboration)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Compassion is one of HHS's values. Tell us about a time you helped someone who was upset or worried.",
+      "tips": [
+        "This can be a patient, a family member, a customer or a classmate.",
+        "Describe how you listened before you responded.",
+        "Show how you protected the person's privacy and dignity.",
+        "If the concern was beyond your role, say who you brought in.",
+        "End with how the person was doing afterwards."
+      ],
+      "from": {
+        "source": "organization",
+        "note": "HHS's values (Compassion)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "HHS describes itself as an academic teaching hospital with a culture of learning. What do you want to learn as an extern, and how will you go after it?",
+      "tips": [
+        "Name one or two skills you want to build, such as communication or time management.",
+        "Explain how you would learn them, such as asking questions and getting feedback.",
+        "Show that you would practise only within your role and under supervision.",
+        "Link your goals to the nurse you want to become."
+      ],
+      "from": {
+        "source": "careers",
+        "note": "the learning culture described on HHS's careers site"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "HHS describes its work on equity, diversity and inclusion, including plans for Black and Indigenous health. Tell us about a time you helped someone feel included or treated fairly.",
+      "tips": [
+        "Pick a specific moment, not a general belief.",
+        "Describe what you noticed and what you did about it.",
+        "Show that you listened to the person and respected how they wanted to be treated.",
+        "Mention something you learned about your own assumptions, if it fits."
+      ],
+      "from": {
+        "source": "organization",
+        "note": "HHS's equity, diversity and inclusion work"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "prioritization",
+      "format": "prioritization",
+      "prompt": "A patient you are helping suddenly has trouble speaking and one side of their face looks droopy. At the same moment, another patient asks for help to the washroom. What do you do first, and why?",
+      "tips": [
+        "A sudden change like this is an emergency. Call for help right away using the hospital's emergency process.",
+        "Stay with the patient. Do not leave to find someone.",
+        "Note the time you first noticed the change and tell the team when they arrive.",
+        "Ask the other patient to wait, or ask a teammate to help them, so they do not get up alone."
+      ],
+      "from": {
+        "source": "about",
+        "note": "stroke care named on HHS's About Us page"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "HHS talks about learning together with patients, families, staff and students. Tell us about a time you learned something important from a patient, a family member or a coworker.",
+      "tips": [
+        "Name who you learned from and what the situation was.",
+        "Explain what they taught you, even if it was small.",
+        "Show how you changed what you do because of it.",
+        "End with why it still matters to you."
+      ],
+      "from": {
+        "source": "learning",
+        "note": "collaborative learning on HHS's Learning page"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "HHS provides palliative care. You are helping care for a very ill patient, and a family member quietly asks you if their loved one is dying. What do you do?",
+      "tips": [
+        "Do not guess or give medical information. That belongs to the RN and the care team.",
+        "Acknowledge their feelings kindly and stay with them for a moment if you can.",
+        "Tell them you will get the nurse, and do it right away.",
+        "Protect the patient's privacy and dignity throughout.",
+        "Afterward, look after yourself and talk to someone if it stays with you."
+      ],
+      "from": {
+        "source": "about",
+        "note": "palliative care named on HHS's About Us page"
+      },
+      "free": false
+    }
+  ]
+}

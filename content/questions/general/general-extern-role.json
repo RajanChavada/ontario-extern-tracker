@@ -1,0 +1,203 @@
+{
+  "id": "general-extern-role",
+  "scope": "general",
+  "title": "The extern and student role",
+  "generatedOn": "2026-12-03",
+  "status": "published",
+  "sources": [
+    {
+      "id": "extern-guide",
+      "url": "https://ontarioexterns.ca/what-is-a-clinical-extern-ontario",
+      "title": "What is a clinical extern in Ontario? Extern vs placement vs NGG",
+      "fetched_on": "2026-12-03",
+      "label": "our public guide to the clinical extern role"
+    },
+    {
+      "id": "ontario-health",
+      "url": "https://www.ontariohealth.ca/news/enhanced-extern-program",
+      "title": "Building Tomorrow's Health Care Teams Through the Enhanced Extern Program | Ontario Health",
+      "fetched_on": "2026-12-03",
+      "label": "the Enhanced Extern Program page from Ontario Health"
+    },
+    {
+      "id": "cno-code",
+      "url": "https://cno.org/protect-the-public/code-of-conduct-for-nurses/code-of-conduct-for-nurses",
+      "title": "Code of Conduct for Nurses",
+      "fetched_on": "2026-12-03",
+      "label": "the CNO's Code of Conduct for nurses"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "In your own words, what is a clinical extern, and how is it different from a clinical placement?",
+      "tips": [
+        "An extern is a student hired by the hospital as a paid employee, in an unregulated care provider role.",
+        "Externs work under the supervision of regulated staff, such as RNs. They are not working as nurses.",
+        "A placement is part of your program and arranged by your school. Extern work is a job outside your program.",
+        "The hospital's job description and policies set what an extern may do."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "our guide to what a clinical extern is"
+      },
+      "free": true
+    },
+    {
+      "id": "q2",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A busy nurse asks you to do a task that you know is not part of the extern role, and says it will only take a minute. What do you do?",
+      "tips": [
+        "Say no politely and clearly. Explain that it is outside your role as an extern.",
+        "Offer what you can do to help, such as getting supplies or staying with the patient.",
+        "Do not do it just because you did it on placement. Your extern role may allow less.",
+        "If you feel pressured, tell the charge nurse or your manager."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "the extern role (working under supervision, not as a nurse)"
+      },
+      "free": true
+    },
+    {
+      "id": "q3",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient asks you what their test results mean. What do you say?",
+      "tips": [
+        "Do not interpret the results or guess. That is not part of your role.",
+        "Tell the patient kindly that the nurse or doctor is the right person to explain.",
+        "Let the RN know the patient has questions, so they are not left waiting.",
+        "Show that you care about the question, even though you cannot answer it."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (referring needs that are outside your scope)"
+      },
+      "free": true
+    },
+    {
+      "id": "q4",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you had to say that something was outside what you could do. How did you handle it?",
+      "tips": [
+        "Describe the request and why it was outside your role, training or authority.",
+        "Explain how you said so respectfully and offered another way to help.",
+        "Say who you brought in to meet the need.",
+        "End with the result and what it taught you about knowing your limits."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (working within your limits)"
+      },
+      "free": true
+    },
+    {
+      "id": "q5",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "Imagine your role includes taking vital signs. A patient's readings look very different from earlier in the shift. What do you do?",
+      "tips": [
+        "Report the numbers to the RN right away. Do not wait until later in the shift.",
+        "Give the facts: the values, the time, and how the patient looked and said they felt.",
+        "If the patient looks unwell, use the call bell or the emergency process rather than leaving them.",
+        "Do not try to explain the change to the patient yourself.",
+        "If your role includes recording vital signs, record them the way the hospital's policy says."
+      ],
+      "from": {
+        "source": "extern-guide",
+        "note": "the extern role (working under the supervision of regulated staff)"
+      },
+      "free": false
+    },
+    {
+      "id": "q6",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You have been assigned a task you are not sure how to do, and the RN you are working with is busy. What do you do?",
+      "tips": [
+        "Do not guess. Wait, or ask another RN or the charge nurse.",
+        "Make sure the patient is safe and comfortable while you wait.",
+        "Ask clear, specific questions so you learn the task properly.",
+        "Afterwards, look at the hospital's policy or learning resources so you are ready next time."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (working within your knowledge and skill)"
+      },
+      "free": false
+    },
+    {
+      "id": "q7",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "You realize you forgot to put a patient's call bell back in reach after helping them. What do you do?",
+      "tips": [
+        "Go back and fix it right away.",
+        "Check that the patient is safe, and tell the RN what happened.",
+        "Report it if the hospital's policy says to, even though no harm was done.",
+        "Reflect on what led to it and what you will do differently, such as a last check before you leave a room."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (owning and reporting errors)"
+      },
+      "free": false
+    },
+    {
+      "id": "q8",
+      "category": "motivation",
+      "format": "open",
+      "prompt": "What does working within your role mean to you?",
+      "tips": [
+        "Explain that the hospital's job description and policies set what an extern may do.",
+        "Say that you only do tasks you are trained for and allowed to do in this role.",
+        "Show that you would ask before doing anything you are unsure about.",
+        "Link it to patient safety and to the team's trust in you."
+      ],
+      "from": {
+        "source": "ontario-health",
+        "note": "Ontario Health's description of externs in unregulated care provider roles"
+      },
+      "free": false
+    },
+    {
+      "id": "q9",
+      "category": "clinical_scenario",
+      "format": "scenario",
+      "prompt": "A patient you have helped all week offers you a gift card to say thank you. What do you do?",
+      "tips": [
+        "Thank the patient warmly for the thought.",
+        "Explain kindly that you need to follow the hospital's policy on gifts before you accept anything.",
+        "If you do not know what the policy says, ask your manager.",
+        "Show that you keep a professional relationship with patients while still being kind."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (professional boundaries)"
+      },
+      "free": false
+    },
+    {
+      "id": "q10",
+      "category": "behavioural",
+      "format": "star",
+      "prompt": "Tell us about a time you turned a hard day on placement into a learning moment.",
+      "tips": [
+        "Describe what made the day hard, briefly and professionally.",
+        "Explain how you reflected on it, alone or with your preceptor or instructor.",
+        "Name one specific change you made afterwards.",
+        "Show that you see learning on the job as part of being an extern."
+      ],
+      "from": {
+        "source": "cno-code",
+        "note": "the CNO Code of Conduct (self-reflection and continuous learning)"
+      },
+      "free": false
+    }
+  ]
+}
