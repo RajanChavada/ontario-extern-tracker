@@ -422,6 +422,90 @@ try {
     check('F57', state.save === 'true' && state.applied === 'true' && state.stored?.saved === true && /^\d{4}-\d{2}-\d{2}$/.test(state.stored?.applied || ''), `after reload: ${JSON.stringify(state)}`);
     await context.close();
   });
+  // ---------------------------------------------------------------- review fixes (R rows in the ledger)
+  const nextDay = new Date(Date.parse(feed.as_of) + 864e5).toISOString().slice(0, 10);
+  await session(['R6'], async () => {
+    const { context, page, go } = await open(1280);
+    const got = since();
+    for (const path of ['/sign-in', '/email/sent', '/pass/active', '/nowhere', '/']) { await go(path); await page.waitForTimeout(600); }
+    const depth = got().filter((e) => e.name === 'scroll_depth');
+    check('R6', !depth.length, depth.length ? `scroll_depth with no scroll: ${show(depth)}` : 'no scroll_depth on 5 page loads without a scroll (F49 has one after a scroll)');
+    await context.close();
+  });
+  await session(['R7'], async () => {
+    // A day after the build: home.js redraws the lists and the peek card, so their zones are new elements.
+    const { context, page, go } = await open(1280, { day: nextDay });
+    const got = since();
+    await go('/');
+    await page.waitForFunction((d) => document.getElementById('results').dataset.asOf === d, nextDay);
+    await page.locator('details.notopen').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    const views = got().filter((e) => e.name === 'zone_view' && e.props.page === '/');
+    const twice = [...new Set(views.map((e) => e.props.zone))].filter((z) => views.filter((e) => e.props.zone === z).length > 1);
+    check('R7', views.some((e) => e.props.zone === 'notopen') && !twice.length, `zone_view after the redraw: ${views.map((e) => e.props.zone).join(', ')}${twice.length ? `; twice: ${twice.join(', ')}` : ''}`);
+    await context.close();
+  });
+  await session(['R8'], async () => {
+    const { context, page, go } = await open(1280);
+    await go('/hospitals');
+    const got = since();
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { // the tab goes to the background
+      for (const [k, v] of [['visibilityState', 'hidden'], ['hidden', true]]) Object.defineProperty(document, k, { configurable: true, get: () => v });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.clock.fastForward(60000); // a minute in a background tab, then the tab is closed
+    await page.evaluate(() => dispatchEvent(new Event('pagehide')));
+    const dwell = got().filter((e) => e.name === 'zone_dwell');
+    check('R8', dwell.length && !dwell.some((e) => e.props.secs === '30+'), `zone_dwell after 1.5 s visible and 60 s hidden: ${show(dwell) || 'none'}`);
+    await context.close();
+  });
+  await session(['R10'], async () => {
+    const { context, page, go } = await open(1280);
+    const r = v.open[0];
+    // The live data has no closing dates, so no page has a calendar link. Draw one as posting.js redraws a posting.
+    const withCalendar = (id) => page.evaluate(async (pid) => {
+      const [{ postingMain }, { CONTRACT }] = await Promise.all([import('/assets/render.js'), import('/assets/contract.js')]);
+      const f = await (await fetch('/feed/v1/postings.json')).json();
+      const p = f.postings.find((x) => x.id === pid);
+      document.getElementById('posting-main').innerHTML = postingMain(p, f.hospitals.find((h) => h.id === p.hospital_id), f, f.as_of, CONTRACT, { cal: `/cal/${pid}.ics` });
+    }, id);
+    const clicks = [[`/p/${r.p.id}`, 'a[href^="/cal/"]', { name: 'calendar_add', props: { hospital: r.h.id, via: 'ics' } }],
+      ['/pass', 'main a[href^="/guide"]', { name: 'guide_click', props: {} }], ['/guides', 'a[href="/what-is-a-clinical-extern-ontario"]', { name: 'guide_click', props: {} }]];
+    for (const [path, link, want] of clicks) {
+      await go(path);
+      if (path.startsWith('/p/')) await withCalendar(r.p.id);
+      await page.evaluate(() => addEventListener('click', (e) => e.preventDefault())); // stay on the page, so its console is read
+      const got = since();
+      await page.locator(link).first().click();
+      check('R10', !missing(got(), [want]).length, `${path} ${link}: want ${show([want])}, got ${show(got().filter((e) => e.name !== 'ui_click')) || 'nothing'}`);
+    }
+    await context.close();
+  });
+  await session(['R11'], async () => {
+    const { context, page, go } = await open(1280);
+    await go('/hospitals');
+    const got = since();
+    await page.locator('p.lede').click({ clickCount: 3 });
+    const selected = await page.evaluate(() => String(getSelection()).length);
+    const triple = got().filter((e) => e.name === 'rage_click').length;
+    await page.evaluate(() => getSelection().removeAllRanges());
+    for (let i = 0; i < 3; i += 1) await page.mouse.click(20, 400); // nothing selected: three quick clicks on the empty margin
+    const rage = got().filter((e) => e.name === 'rage_click').length - triple;
+    check('R11', selected && !triple && rage === 1, `triple-click selecting ${selected} characters: ${triple} rage_click; 3 clicks on empty space: ${rage}`);
+    await context.close();
+  });
+  await session(['R12'], async () => {
+    const { context, page, go } = await open(1280);
+    await page.route('**/api/signup/confirm', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ email: EMAIL }) }));
+    const got = since();
+    await go('/email/confirmed?t=audit-token');
+    await page.waitForTimeout(300);
+    const want = { name: 'signup_step', props: { step: 'confirmed' } };
+    check('R12', !missing(got(), [want]).length, `/email/confirmed with a good token: want ${show([want])}, got ${show(got().filter((e) => e.name === 'signup_step')) || 'nothing'}`);
+    await context.close();
+  });
+
   // F55 runs over every event every session logged, so it goes last.
   const typed = events.filter((e) => Object.values(e.props).some((val) => /audit\.probe|not-an-email|@/.test(String(val))));
   check('F55', events.some((e) => e.name === 'signup_step') && !typed.length, typed.length ? `typed text in ${show(typed)}` : `${events.length} events, ${events.filter((e) => e.name === 'signup_step').length} from signup forms, none with typed text`);
@@ -432,7 +516,7 @@ try {
   await cleanup();
 }
 
-const order = (id) => (id === 'BUDGET' ? 999 : Number(id.slice(1)));
+const order = (id) => (id === 'BUDGET' ? 999 : (id[0] === 'R' ? 100 : 0) + Number(id.slice(1)));
 let failed = 0;
 console.log('\nID | status | detail');
 for (const [id, r] of [...rows].sort(([a], [b]) => order(a) - order(b))) {

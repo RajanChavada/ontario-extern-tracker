@@ -49,7 +49,7 @@ const ALLOWED = {
   zone_dwell: ['page', 'zone', 'secs'],   // secs = '1-3' | '3-10' | '10-30' | '30+'
   scroll_depth: ['page', 'pct'],          // pct = '25' | '50' | '75' | '100'
   rage_click: ['page', 'zone'],
-  signup_step: ['surface', 'step'],       // step = focus | submit | error | confirmed. Never the address.
+  signup_step: ['surface', 'step'],       // step = focus | submit | error | confirmed (no surface). Never the address.
   practice_step: ['set', 'step', 'n'],    // step = start | reveal | next | done
   saved_toggle: ['posting', 'state'],     // state = saved | unsaved | applied | unapplied
   calendar_add: ['hospital', 'via'],      // via = ics | google
@@ -64,10 +64,13 @@ const ALLOWED = {
   purchase_restored: [],
 };
 
+// Long enough for every page path and set id the site has (the longest is under 60), so scripts/hotzones.mjs can match them.
+const MAX_VALUE = 100;
+
 export function track(name, props = {}) {
   if (!(name in ALLOWED)) return;
   const clean = {};
-  for (const k of ALLOWED[name]) if (props[k] != null) clean[k] = String(props[k]).slice(0, 40);
+  for (const k of ALLOWED[name]) if (props[k] != null) clean[k] = String(props[k]).slice(0, MAX_VALUE);
   if (!enabled) { if (CONFIG.DEBUG) console.info('[analytics]', name, clean); return; }
   const send = () => window.umami && window.umami.track(name, clean);
   if (window.umami) send(); else setTimeout(send, 1500);
@@ -93,10 +96,10 @@ const RAGE = { clicks: 3, ms: 700, px: 30 };
  * Where readers go on this page, from one set of listeners. Every event carries the zone ([data-zone]), never
  * text: an element is named by its data-track value or its tag, and no input value is ever read.
  *   ui_click      a click on a link, button, summary or [data-track]
- *   zone_view     once per zone, when half of it (or half the screen) shows it
- *   zone_dwell    on leaving or hiding the page: seconds each zone was in view, as a bucket
- *   scroll_depth  once each at 25, 50, 75 and 100 percent of the page
- *   rage_click    3 clicks in 700 ms within 30 px
+ *   zone_view     once per zone name, when half of it (or half the screen) shows it; zones drawn later count too
+ *   zone_dwell    on leaving or hiding the page: seconds each zone was in view while the tab was visible, as a bucket
+ *   scroll_depth  once each at 25, 50, 75 and 100 percent of the page, only after the reader scrolls it
+ *   rage_click    3 clicks in 700 ms within 30 px, not counting clicks that select plain text (a triple-click)
  */
 function watchPage() {
   const page = location.pathname;
@@ -106,7 +109,10 @@ function watchPage() {
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const zone = zoneOf(event.target);
-    if (event.detail) { // a pointer click (a key press has no position)
+    // A pointer click (a key press has no position). Clicks on plain text that select it are a triple-click to copy,
+    // not rage; on a link or button they still count (a double-click there selects a word too).
+    const selecting = document.getSelection()?.isCollapsed === false && !event.target.closest('a, button, summary, label');
+    if (event.detail && !selecting) {
       recent = recent.filter((c) => event.timeStamp - c.t < RAGE.ms && Math.hypot(event.clientX - c.x, event.clientY - c.y) < RAGE.px);
       recent.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
       if (recent.length >= RAGE.clicks) { track('rage_click', { page, zone }); recent = []; }
@@ -117,17 +123,19 @@ function watchPage() {
     track('ui_click', { page, zone, el: el.dataset.track || el.tagName.toLowerCase(), hospital });
     const href = el.getAttribute('href') || '';
     if (href.startsWith('/cal/') || href.endsWith('.ics')) track('calendar_add', { hospital, via: 'ics' });
-    if (href.startsWith('/guides')) track('guide_click');
+    if (/^\/(guides?|what-is-a-clinical-extern-ontario)([/?#]|$)/.test(href)) track('guide_click');
   }, true);
 
-  // Dwell: `shown` holds the zone elements in view; count() adds the time since the last count to each zone name.
+  // Dwell: `shown` holds the zone elements in view; count() adds the time since the last count to each zone name,
+  // if the tab was visible for it. A tab left hidden and then closed adds nothing.
   const shown = new Set();
   const viewed = new Set();
   let time = {};
   let last = performance.now();
+  let visible = document.visibilityState === 'visible';
   const count = () => {
     const now = performance.now();
-    for (const zone of new Set([...shown].map((el) => el.dataset.zone))) time[zone] = (time[zone] || 0) + now - last;
+    if (visible) for (const zone of new Set([...shown].map((el) => el.dataset.zone))) time[zone] = (time[zone] || 0) + now - last;
     last = now;
   };
   // ponytail: thresholds every 10% catch "half the screen" for zones up to 10 screens tall; add steps if one is taller.
@@ -140,7 +148,10 @@ function watchPage() {
       if (!viewed.has(zone)) { viewed.add(zone); track('zone_view', { page, zone }); }
     }
   }, { threshold: Array.from({ length: 11 }, (_, i) => i / 10) });
-  for (const el of document.querySelectorAll('[data-zone]')) io.observe(el);
+  // Zones on the page now, and any drawn later (home.js redraws the peek card and "Not open right now").
+  const observe = (node) => { if (node instanceof Element) for (const el of [node, ...node.querySelectorAll('[data-zone]')]) if (el.matches('[data-zone]')) io.observe(el); };
+  observe(document.body);
+  new MutationObserver((changes) => { for (const change of changes) change.addedNodes.forEach(observe); }).observe(document.body, { childList: true, subtree: true });
   const flush = () => {
     count();
     for (const [zone, ms] of Object.entries(time)) {
@@ -150,13 +161,15 @@ function watchPage() {
     time = {};
   };
   addEventListener('pagehide', flush);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else last = performance.now(); });
+  document.addEventListener('visibilitychange', () => { count(); visible = document.visibilityState === 'visible'; if (!visible) flush(); });
 
+  // Only a scroll sends a depth, so a short page (or one still loading) sends none on load.
   const marks = [25, 50, 75, 100];
   const depth = () => {
-    const pct = Math.round(((scrollY + innerHeight) / document.documentElement.scrollHeight) * 100);
+    const { scrollHeight } = document.documentElement;
+    if (scrollHeight <= innerHeight) return; // a page that cannot scroll
+    const pct = Math.round(((scrollY + innerHeight) / scrollHeight) * 100);
     while (marks.length && pct >= marks[0]) track('scroll_depth', { page, pct: marks.shift() });
   };
   addEventListener('scroll', depth, { passive: true });
-  depth();
 }
