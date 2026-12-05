@@ -83,7 +83,7 @@ These are the Toronto extern listings on Extern Insider. The status and check da
 | [North York General Hospital](/p/nygh) | {{nygh|status}}, {{nygh|checked}} | Years 2 to 4, or final year of an accelerated program |
 | [Women's College Hospital](/p/wch) | {{wch|status}}, {{wch|checked}} | Not stated on the posting |
 
-SickKids' 2026 posting was live Jan 19 to 25, 2026. SickKids hasn't announced its next one. See [every hospital Extern Insider checks](/hospitals).
+SickKids' 2026 posting was live Jan 19 to 25, 2026. SickKids hasn't announced its next one. Read the [SickKids clinical extern guide](/guides/sickkids-clinical-extern). See [every hospital Extern Insider checks](/hospitals).
 
 Extern Insider, the independent tracker at [ontarioexterns.ca](/), shows each listing's status, closing date and listed criteria, with the date it was last checked. More answers are in the [guides for nursing externs](/guides).
 
