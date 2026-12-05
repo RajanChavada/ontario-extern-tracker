@@ -20,6 +20,7 @@
 // whole dataset is older than 7 days, or if dist/ contains anything that looks private.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { validateData, ontarioToday, daysBetween, staleOpenEntries, buildFeed } from '../assets/logic.js';
 import { GUIDES_PATH, ORG_NAME, brandTitle, loadGuides, renderPost, renderHub, llmsTxt, orgGraph, faqFromHtml, faqNode, ldScript, configureSite, fillShell, tokenProblems, renderHomeMain, renderPosting, renderHospitals, practiceBlock, signupForm } from './site-pages.mjs';
 import { flaggedPages, publicLegalPages, passCard, postingQuestionsCard } from './pass-pages.mjs';
@@ -329,6 +330,14 @@ writeFileSync(dist + '_redirects', Object.entries(LINKS.links).flatMap(([k, l]) 
 // 7. Leak scan: only allow-listed files, nothing private inside them
 const walk = d => readdirSync(d).flatMap(f => statSync(d + f).isDirectory() ? walk(d + f + '/') : [d + f]);
 const files = walk(dist).map(f => f.slice(dist.length));
+// 6c. Versioned asset URLs: pages ask for /assets/x.js?v=<hash of every asset> and modules import each other the
+// same way, so a cache can never mix two builds (Cloudflare served old CSS and JS with new pages after PR #24).
+const assetFiles = files.filter(f => /^assets\/[\w.-]+\.(js|css)$/.test(f)).sort();
+const assetHash = createHash('sha256');
+for (const f of assetFiles) assetHash.update(f).update(readFileSync(dist + f));
+const assetVersion = assetHash.digest('hex').slice(0, 10);
+for (const f of files.filter(f => f.endsWith('.html'))) writeFileSync(dist + f, readFileSync(dist + f, 'utf8').replace(/(["'])\/assets\/([\w.-]+\.(?:js|css))\1/g, `$1/assets/$2?v=${assetVersion}$1`));
+for (const f of assetFiles.filter(f => f.endsWith('.js'))) writeFileSync(dist + f, readFileSync(dist + f, 'utf8').replace(/(\bfrom\s*|\bimport\s*\(\s*)(["'])\.\/([\w.-]+\.js)\2/g, `$1$2./$3?v=${assetVersion}$2`));
 const allowed = new Set([...PUBLIC, ...GENERATED_DATA, 'assets/config.js', 'assets/contract.js', 'robots.txt', 'sitemap.xml', '_headers', '_redirects', 'llms.txt', ...generated.map(g => g.file)]);
 const extra = files.filter(f => !allowed.has(f));
 if (extra.length) fail('unexpected files in dist: ' + extra.join(', '));

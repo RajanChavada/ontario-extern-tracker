@@ -287,9 +287,9 @@ function scriptsOf(b, page) {
   const visit = (file) => {
     if (seen.has(file) || !existsSync(join(b.out, file))) return;
     seen.add(file);
-    for (const [, spec] of read(file, b).matchAll(/(?:\bfrom|\bimport\s*\(?)\s*['"](\.{1,2}\/[^'"]+)['"]/g)) visit(posix.join(posix.dirname(file), spec));
+    for (const [, spec] of read(file, b).matchAll(/(?:\bfrom|\bimport\s*\(?)\s*['"](\.{1,2}\/[^'"?]+)(?:\?[^'"]*)?['"]/g)) visit(posix.join(posix.dirname(file), spec));
   };
-  for (const [, src] of read(page, b).matchAll(/<script\b[^>]*\bsrc="\/([^"]+)"/g)) visit(src);
+  for (const [, src] of read(page, b).matchAll(/<script\b[^>]*\bsrc="\/([^"?]+)(?:\?[^"]*)?"/g)) visit(src);
   return [...seen];
 }
 
@@ -370,7 +370,7 @@ row('R2 heatmap opt-out: a button on /privacy (flag on only) sets et_no_heatmap,
   assert.equal(attrs['aria-pressed'], 'false');
   const tag = read('privacy.html', heat).match(/<button\b[^>]*id="heatmap-optout"[^>]*>/)?.[0];
   assert.ok(tag && /\shidden[\s>]/.test(tag), 'the button is in the page, hidden until heatmap.js shows it');
-  assert.match(read('privacy.html', heat), /<script type="module" src="\/assets\/heatmap\.js"><\/script>/, '/privacy loads heatmap.js to run it');
+  assert.match(read('privacy.html', heat), /<script type="module" src="\/assets\/heatmap\.js\?v=[0-9a-f]{10}"><\/script>/, '/privacy loads heatmap.js to run it');
   assert.doesNotMatch(read('privacy.html'), /heatmap-optout/, 'no button without the flag');
   assert.match(plain(read('privacy.html', heat)), /PostHog your IP address/, 'says PostHog receives the IP address');
 });

@@ -78,7 +78,7 @@ try {
     await context.clock.install({ time: new Date(`${day}T15:00:00Z`) });
     await context.route((url) => url.origin !== at, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>outside</title>' }));
     if (tap) {
-      await context.route('**/assets/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: DEBUG_CONFIG }));
+      await context.route(/\/assets\/config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'text/javascript', body: DEBUG_CONFIG }));
       await context.addInitScript(() => {
         const info = console.info.bind(console);
         console.info = (...a) => info(...(a[0] === '[analytics]' && typeof a[1] === 'string' ? [a[0], a[1], JSON.stringify(a[2] ?? {})] : a));

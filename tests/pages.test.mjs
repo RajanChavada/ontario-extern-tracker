@@ -84,7 +84,7 @@ test('every page: header, nav, main, footer, one h1, no inline style or script, 
     assert.equal(count(/<h1[\s>]/g), 1, `${file}: one h1`);
     assert.doesNotMatch(html, /\sstyle\s*=/, `${file}: no style attribute`);
     assert.doesNotMatch(html, /<style[\s>]/, `${file}: no style element`);
-    for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) assert.ok(/\ssrc="\/assets\/[a-z]+\.js"/.test(tag) || tag.includes('type="application/ld+json"'), `${file}: inline script ${tag}`);
+    for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) assert.ok(/\ssrc="\/assets\/[a-z]+\.js\?v=[0-9a-f]{10}"/.test(tag) || tag.includes('type="application/ld+json"'), `${file}: inline script ${tag}`);
     assert.doesNotMatch(html, /\son[a-z]+="/, `${file}: no inline event handler`);
     // A hidden input is not a control (and may not carry a label), so it is left out.
     for (const [tag] of html.matchAll(/<(input|select|textarea)\b(?![^>]*\stype="hidden")[^>]*>/g)) {
@@ -241,3 +241,16 @@ test('no built file, on main or preview, contains the owner\'s street address or
   }
 });
 
+
+test('pages and modules ask for every asset with one build version, so a cache never mixes two builds', () => {
+  for (const b of [preview, main]) {
+    const versions = new Set();
+    for (const f of builtFiles(b.out).filter((f) => f.endsWith('.html') || /^assets\/[\w.-]+\.js$/.test(f))) {
+      for (const m of read(b, f).matchAll(/["'](?:\/assets\/|\.\/)([\w.-]+\.(?:js|css))(?:\?v=([0-9a-f]{10}))?["']/g)) {
+        assert.ok(m[2], `${f}: ${m[1]} has no ?v=`);
+        versions.add(m[2]);
+      }
+    }
+    assert.equal(versions.size, 1, `one version per build, got ${[...versions]}`);
+  }
+});
