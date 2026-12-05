@@ -200,7 +200,7 @@ test('the pass page: one free question with its tips, the guide headings, a trus
 test('pages opened from the iPhone app (?from=app) hide every pass, sign-in and price link', () => {
   for (const b of [preview, main]) for (const f of html(b)) {
     const head = read(b, f).match(/<head>[\s\S]*?<\/head>/)[0];
-    assert.match(head, /<script src="\/assets\/appmode\.js"><\/script>/, `${f}: appmode.js`);
+    assert.match(head, /<script src="\/assets\/appmode\.js\?v=[0-9a-f]{10}"><\/script>/, `${f}: appmode.js`);
     assert.ok(head.indexOf('appmode.js') < head.indexOf('<script type="module"') || !head.includes('<script type="module"'), `${f}: appmode.js first`);
   }
   assert.ok(builtFiles(main.out).includes('assets/appmode.js'));
